@@ -1453,12 +1453,12 @@
   type: both
   path: designs/admin-config/sample-type-domain-classification.jsx
   spec: designs/admin-config/sample-type-domain-classification.md
-  category: admin-config
+  category: vector-surveillance
   description: Sample Type Domain Classification (S-04) — adds sampleDomain enum (CLINICAL/ENVIRONMENTAL/BOTH) to Sample Type entity, bulk assignment utility, and workflow toggle filtering. Addendum to OGC-296.
   links:
     github: https://github.com/DIGI-UW/openelis-work/issues/75
     jira: https://uwdigi.atlassian.net/browse/OGC-538
-    gallery: https://digi-uw.github.io/openelis-work/#/admin-config/sample-type-domain-classification
+    gallery: https://digi-uw.github.io/openelis-work/#/vector-surveillance/sample-type-domain-classification
   added: "2026-04-03"
 
 - id: environmental-order-entry
@@ -1484,6 +1484,57 @@
     jira: https://uwdigi.atlassian.net/browse/OGC-547
     gallery: https://digi-uw.github.io/openelis-work/#/results-validation/compliance-evaluation-engine
   added: "2026-04-04"
+
+- id: laporan-hasil-compliance-report
+  type: mockup
+  path: designs/reports/laporan-hasil-compliance-report.jsx
+  spec: designs/reports/laporan-hasil-compliance-report.md
+  category: vector-surveillance
+  description: >
+    Laporan Hasil (S-06) — formal Sertifikat Hasil Uji (Test Results Certificate) PDF generation
+    for validated environmental orders. Dual e-signature, batch ZIP download, shared Report Print
+    Configuration admin page.
+  links:
+    jira: ["OGC-552", "OGC-527"]
+    github_issue: 77
+    gallery: https://digi-uw.github.io/openelis-work/#/vector-surveillance/laporan-hasil-compliance-report
+  added: "2026-04-13"
+  status: draft
+  tags: ["environmental", "reports", "compliance", "PDF", "e-signature", "vector"]
+
+- id: environmental-dashboard
+  type: mockup
+  path: designs/reports/environmental-dashboard.jsx
+  spec: designs/reports/environmental-dashboard.md
+  category: vector-surveillance
+  description: >
+    Environmental Dashboard & Trend Analysis (S-07) — site-level compliance rate trends,
+    per-parameter drill-down, exceedance summary table, site comparison bar chart, CSV export.
+    Monthly aggregation with 12-month default view.
+  links:
+    jira: ["OGC-553", "OGC-527"]
+    github_issue: 78
+    gallery: https://digi-uw.github.io/openelis-work/#/vector-surveillance/environmental-dashboard
+  added: "2026-04-13"
+  status: draft
+  tags: ["environmental", "dashboard", "trends", "compliance", "reporting", "vector"]
+
+- id: environmental-qc-rules
+  type: mockup
+  path: designs/quality/environmental-qc-rules.jsx
+  spec: designs/quality/environmental-qc-rules.md
+  category: vector-surveillance
+  description: >
+    Environmental QC Rules (S-08) — field blank, trip blank, duplicate sample (RPD), spike recovery.
+    Per-standard QC protocol configuration, QC sample creation at order entry, inline QC results tab,
+    and QC warning with acknowledgment modal on validation.
+  links:
+    jira: ["OGC-554", "OGC-527"]
+    github_issue: 79
+    gallery: https://digi-uw.github.io/openelis-work/#/vector-surveillance/environmental-qc-rules
+  added: "2026-04-13"
+  status: draft
+  tags: ["environmental", "quality", "QC", "field-blank", "spike-recovery", "vector"]
 
 - id: tat-report
   type: mockup
@@ -1533,3 +1584,22 @@
     jira: ["OGC-527"]
     gallery: https://digi-uw.github.io/openelis-work/#/admin-config/barcode-config
   added: "2026-04-13"
+
+- id: patient-id-card-scanning
+  type: mockup
+  path: designs/patient/patient-id-card-scanning.jsx
+  frs_path: designs/patient/patient-id-card-scanning.md
+  preview_path: mockup-viewer/public/designs/patient/patient-id-card-scanning.html
+  category: patient
+  description: >
+    Patient ID card scanning and document management. Adds an Identification Documents
+    accordion to patient registration and edit screens, plus a document count column
+    and inline preview panel in patient search results. Supports file upload, camera
+    capture, and clipboard paste; stores documents as FHIR Patient attachments with
+    full audit trail and role-based permissions.
+  links:
+    jira: ["OGC-66"]
+    github_issue: 82
+  added: "2026-04-13"
+  status: draft
+  tags: ["patient", "document-management", "FHIR", "scanning", "registration"]
