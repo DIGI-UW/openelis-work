@@ -18,3 +18,6 @@ Thumbs.db
 # Environment
 .env
 .env.local
+
+# secret store (PAT for process-design pushes) — never commit
+.secrets/

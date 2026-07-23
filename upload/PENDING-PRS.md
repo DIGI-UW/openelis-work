@@ -393,6 +393,49 @@ drain source files to `processed/`; flag anything OPEN > 7 days.
   `v04-v1.5-ida-brief.md`, `v04-v1.5-jira-comment-draft.md`) left for Casey to post manually.
 - **Jira (Step 11):** nothing changed — no new or changed slugs → no gallery permalinks to post.
 
+## Reconciliation — 2026-06-26 (scheduled run)
+- **No OPEN or stranded PRs.** Every row in the ledger above is MERGED. Nothing was pending coming
+  into this run; no new PR opened (nothing genuinely new to register — see reconcile below).
+- **This run's own doc-only ledger PR:** branch `chore/ledger-reconcile-2026-06-26` pushed; connector
+  `create_pull_request` returned 403 (app lacks `pull_requests:write`) so the PR was not opened via API.
+  CI auto-opener should open it on push; one-click fallback compare URL:
+  https://github.com/DIGI-UW/openelis-work/compare/main...chore/ledger-reconcile-2026-06-26?expand=1
+  (auto-merge + required `test` check will land it). **Status: OPEN** — verify MERGED next run.
+- **ANOMALY — unpushed local commit on the workspace mount.** The mount's git HEAD is `5f97a34`
+  ("chore(gallery): archive superseded micro FRS-v1 docs + old single-screen mocks"), **1 commit
+  ahead of `origin/main` (`c4e94d3`) and not pushed.** It archives ~20 superseded microbiology
+  `*-frs-v1.md` + old single-screen mock files into `designs/_archive/2026-06-26/` and trims
+  MANIFEST.yaml (−191) + App.jsx (−204). Looks like legitimate cleanup from an interactive session
+  earlier today, left uncommitted-to-origin. **Not pushed by this run** (provenance is an interactive
+  session, not this upload run; archive intent not independently verified). → Casey: push it from the
+  Mac if intended (`git push origin main` from the mount, or open it as a PR).
+- **Canonical `upload/` reconcile (content md5 vs full `designs/` + `public/` tree, 546 files):**
+  | Upload file | Class | Action |
+  |---|---|---|
+  | V04-fhir-considerations-for-review.md | IDENTICAL → designs/vector-surveillance/vector-surveillance-reporting-fhir-considerations.md | drained to processed/ |
+  | amr-micro-workflow-flow.html | IDENTICAL → designs/microbiology/amr-micro-workflow-flow.html | drained |
+  | m-00/m-01/m-02/m-09/m-10/m-12 (6 micro FRS) | IDENTICAL → designs/microbiology/ | drained |
+  | preview-fhir-publication-settings.jsx | IDENTICAL → designs/system/fhir-outbound-push.jsx | drained |
+  | inventory-techdebt/inventory-item-type-management-mockup.jsx | IDENTICAL → designs/inventory/inventory-item-type-management.jsx (renamed slug) | drained |
+  | inventory-techdebt/inventory-item-type-management-preview.html | IDENTICAL → designs/inventory/inventory-item-type-management.html (+public mirror) | drained |
+  | order-entry-FRS-v3-three-workflows.md | gallery-NEWER (gallery 134 ln > upload 123; registered on main as order-entry-frs-v3-three-workflows.md) | drained (stale; do-not-push) |
+  | order-entry-developer-reference.md | gallery-NEWER (gallery 89 ln > upload 79; registered on main) | drained (stale) |
+  | V04-vector-surveillance-reporting-preview.html | gallery-NEWER (gallery vector-surveillance-reporting.html 1603 ln > upload 707) | drained (stale) |
+  | Aspect_GxAlert_to_OpenELIS_Gap_Analysis.docx | DUPLICATE of upload/processed/ copy (byte-identical) | could not remove ("operation not permitted") — left in place, harmless |
+- **Genuinely new design artifacts: NONE.** Everything design-like in `upload/` is already on `main`
+  (IDENTICAL) or superseded by a newer gallery version (stale). **→ no design push, no PR, no build.**
+- **Supporting / non-design files LEFT in `upload/` for Casey** (no gallery counterpart; not FRS/mockups):
+  OGC-1066 order-entry analysis docs (`clinical-order-entry-GATES.md`,
+  `order-entry-three-domain-crosswalk.md`, `order-entry-mockup-vs-delivered-UX-drift.md`) — these are
+  research/companion artifacts to the already-registered order-entry FRS v3 + dev-reference, not
+  standalone gallery entries (same precedent as analyze.md/breakdown.md in prior runs); the two
+  `inventory-techdebt/*-jira-story.md` Jira stories; `gallery-registration.md` (registration
+  instructions for the micro walkthrough — already executed; the HTML is landed);
+  `openelis-design-SKILL-updated.md` (a skill-file update, not a gallery design); and the three
+  carried-over non-design drafts (`s06-lhu-domain-variants-jira-comment-draft.md`,
+  `v04-v1.5-ida-brief.md`, `v04-v1.5-jira-comment-draft.md`) left for Casey to post manually.
+- **Jira (Step 11):** nothing changed — no new or changed slugs → no gallery permalinks to post.
+
 ## Reconciliation — 2026-06-23 (scheduled run)
 - **Both previously-open ledger items are now MERGED. No OPEN or stranded PRs remain.**
   - `design/minion-tbprofiler` (PR #183, was OPEN, pushed 2026-06-22 → 1 day old, not stranded) →
@@ -559,3 +602,5 @@ drain source files to `processed/`; flag anything OPEN > 7 days.
   per link-not-reparent convention. Added a comment with **clickable** gallery + FRS permalinks
   (verified rendered as `<a>` anchors). Permalink:
   `https://digi-uw.github.io/openelis-work/#/admin-config/test-catalog-microbiology-workflow-attribute`
+| fix/viewer-carbon-styles | https://github.com/DIGI-UW/openelis-work/pull/224 | 2026-07-15 | MERGED |
+| design/tcc-v2-shared-preview | https://github.com/DIGI-UW/openelis-work/pull/227 | 2026-07-17 | MERGED |

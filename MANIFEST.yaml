@@ -1858,6 +1858,26 @@
     jira: [OGC-436]
   added: "2026-03-23"
 
+- id: inventory-module-redesign
+  type: mockup
+  path: designs/inventory/inventory-redesign.html
+  category: inventory
+  description: Inventory module decision-support redesign — Items board (catalog + live stock, count mode, tags), scan-first Receive, Reorder suggestions with learned lead time, median run-out window, per-location visibility, CSV import
+  paired_with: inventory-module-redesign-spec
+  links:
+    jira: [OGC-438]
+  added: "2026-07-23"
+
+- id: inventory-module-redesign-spec
+  type: spec
+  path: designs/inventory/inventory-redesign.md
+  category: inventory
+  description: Inventory Module — Decision-Support Redesign FRS v1.9 (supersedes the reagent-forecasting facility spec)
+  paired_with: inventory-module-redesign
+  links:
+    jira: [OGC-438]
+  added: "2026-07-23"
+
 - id: fhir-outbound-push
   type: both
   path: designs/system/fhir-outbound-push.jsx

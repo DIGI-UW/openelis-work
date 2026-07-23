@@ -2094,6 +2094,18 @@ export const MOCKUP_REGISTRY = [
     tags: ['inventory', 'reagents', 'forecasting', 'stock'],
   },
   {
+    name: 'Inventory Module Redesign',
+    category: 'inventory',
+    component: null,
+    description: 'Decision-support redesign of the Inventory module — Items board (catalog + live stock, count mode, tags), scan-first Receive, Reorder suggestions with learned lead time, median-based run-out window, per-location visibility, CSV import. Coordinates with Results Entry reagent-usage (consumption + FEFO) and OGC-657 (shared storage).',
+    specPath: 'designs/inventory/inventory-redesign.md',
+    htmlUrl: 'designs/inventory/inventory-redesign.html',
+    added: '2026-07-23',
+    status: 'draft',
+    githubIssue: 237,
+    tags: ['inventory','decision-support','reorder','fefo','redesign','OGC-438'],
+  },
+  {
     name: 'Inventory Item-Type Management',
     category: 'inventory',
     component: React.lazy(() => import('@designs/inventory/inventory-item-type-management.jsx')),
