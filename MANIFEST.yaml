@@ -3960,3 +3960,26 @@
   links:
     github_issue: 245
   added: "2026-07-28"
+
+- id: analyzer-results-lab-unit-access
+  type: html
+  path: designs/system/analyzer-results-lab-unit-access-preview.html
+  spec: designs/system/analyzer-results-lab-unit-access-frs.md
+  category: system
+  description: >
+    Analyzer Results - Lab Unit Access (OGC-1178). Scopes the Analyzer Results Import screen by lab
+    unit using the per-lab-unit Results rights already governing Result Entry, Workplan, Validation
+    and Logbook. Two-level rule: the analyzer's assigned lab units gate the screen; the test behind
+    each row gates the row. Hidden rows shown as a count plus lab-unit name, never values; direct
+    URL to an unentitled analyzer returns access-denied with no result data. Backfills
+    analyzer.test_unit_ids (dormant since OGC-337, never writable in the UI) from existing test
+    mappings, and closes an authorization gap on /rest/AnalyzerResults where any authenticated user
+    could read or accept results by address alone. Analyser Import is not the gate - it belongs to
+    the bridge account, not bench staff.
+  paired_with: designs/system/analyzer-results-lab-unit-access-mockup.jsx
+  breakdown: designs/system/analyzer-results-lab-unit-access-breakdown.md
+  links:
+    github_issue: null
+    jira: "https://uwdigi.atlassian.net/browse/OGC-1178"
+    gallery: "https://digi-uw.github.io/openelis-work/#/system/analyzer-results-lab-unit-access"
+  added: "2026-08-11"

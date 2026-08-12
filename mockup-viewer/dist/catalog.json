@@ -1,7 +1,7 @@
 {
-  "generated": "2026-07-28T18:35:21.553Z",
+  "generated": "2026-08-12T05:53:09.614Z",
   "galleryUrl": "https://digi-uw.github.io/openelis-work/",
-  "totalDesigns": 216,
+  "totalDesigns": 217,
   "categories": [
     "admin-config",
     "analyzer-integration",
@@ -5127,6 +5127,46 @@
         "specRaw": "https://digi-uw.github.io/openelis-work/designs/system/analyzer-import-redesign-v2.md",
         "jsxRaw": "https://digi-uw.github.io/openelis-work/designs/system/analyzer-import-redesign-v2.jsx",
         "htmlRaw": "https://digi-uw.github.io/openelis-work/designs/system/analyzer-import-redesign-v2-preview.html"
+      }
+    },
+    {
+      "name": "Analyzer Results — Lab Unit Access",
+      "slug": "analyzer-results-lab-unit-access",
+      "category": "system",
+      "description": "Scopes the Analyzer Results Import screen by lab unit, reusing the per-lab-unit Results rights that already govern Result Entry, Workplan, Result Validation and Logbook. Two-level access: the analyzer\\",
+      "type": "html",
+      "added": "2026-08-11",
+      "status": "draft",
+      "tags": [
+        "analyzer",
+        "analyzer-integration",
+        "import",
+        "results",
+        "lab-unit",
+        "test-section",
+        "access-control",
+        "rbac",
+        "permissions",
+        "security",
+        "menu-filtering",
+        "migration",
+        "system"
+      ],
+      "jira": [
+        "OGC-1178",
+        "OGC-1057",
+        "OGC-1137",
+        "OGC-1151",
+        "OGC-288"
+      ],
+      "githubIssue": null,
+      "specPath": "designs/system/analyzer-results-lab-unit-access-frs.md",
+      "urls": {
+        "gallery": "https://digi-uw.github.io/openelis-work/#/system/analyzer-results-lab-unit-access",
+        "preview": "https://digi-uw.github.io/openelis-work/#/preview/system/analyzer-results-lab-unit-access",
+        "spec": "https://digi-uw.github.io/openelis-work/#/spec/system/analyzer-results-lab-unit-access",
+        "specRaw": "https://digi-uw.github.io/openelis-work/designs/system/analyzer-results-lab-unit-access-frs.md",
+        "htmlRaw": "https://digi-uw.github.io/openelis-work/designs/system/analyzer-results-lab-unit-access-preview.html"
       }
     },
     {
