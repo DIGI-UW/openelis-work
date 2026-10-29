@@ -1,14 +1,15 @@
 # Import Review: Functional Requirements Specification
 
-**Version:** 0.4 (design critique and rage pass 3, `import-review-critique.md`, Z-1 to Z-16: a **Before you apply** panel lists everything that needs the user, replacing the outcome tiles; review sections collapse, with one **Show** filter; every decision group uses one table; a unit or result-type change on a test with results is a decision with **Create a new version of this test** recommended (RD-24); a range-coverage warning; warnings checked in place; one control per record to be deactivated; a What changes column; **Discard this preview**; **Export with codes** and an Export panel; one term, "Not answered yet". v0.3: second `/analyze` and fury pass, `reference-data-config-analyze-2.md`: answers saved as given and Apply safe on a dropping connection; rows changed after the preview wait instead of blocking Apply (RD-20); later imports no longer block Undo (RD-21); catalog areas fully specified in section O (RD-22); "Replace" kept with always-visible help and an under-a-quarter question (RD-23); one count model; group answers show their reach and can be cleared; problems grouped by reason; French Excel files (semicolons, decimal commas); range bands shown as added, changed, removed; one tick per guarded field; localization rebuilt with reuse, whole-sentence area keys and translator notes. v0.2: sense checks, guarded changes, impact check, Undo's limits, Compare only. v0.1: first draft)
+**Version:** 0.5 (backend loads use this same mechanism, architecture 4.14 and RD-27: runs from server files appear in Recent imports with their source and the user "System"; unattended runs hold rows that need a person, FR-K5. v0.4: design critique and rage pass 3, `import-review-critique.md`, Z-1 to Z-16: a **Before you apply** panel lists everything that needs the user, replacing the outcome tiles; review sections collapse, with one **Show** filter; every decision group uses one table; a unit or result-type change on a test with results is a decision with **Create a new version of this test** recommended (RD-24); a range-coverage warning; warnings checked in place; one control per record to be deactivated; a What changes column; **Discard this preview**; **Export with codes** and an Export panel; one term, "Not answered yet". v0.3: second `/analyze` and fury pass, `reference-data-config-analyze-2.md`: answers saved as given and Apply safe on a dropping connection; rows changed after the preview wait instead of blocking Apply (RD-20); later imports no longer block Undo (RD-21); catalog areas fully specified in section O (RD-22); "Replace" kept with always-visible help and an under-a-quarter question (RD-23); one count model; group answers show their reach and can be cleared; problems grouped by reason; French Excel files (semicolons, decimal commas); range bands shown as added, changed, removed; one tick per guarded field; localization rebuilt with reuse, whole-sentence area keys and translator notes. v0.2: sense checks, guarded changes, impact check, Undo's limits, Compare only. v0.1: first draft)
 **Date:** 2026-10-20
 **Author:** Casey, Director of Product (drafted with Claude)
 **Status:** Draft, awaiting review
-**Parent:** Reference Data as Configuration, Architecture and Roadmap v0.6 (`reference-data-config/reference-data-config-frs.md`), slice P1b. Import rules R-1 to R-11 are defined there (section 4.8) and apply here, except R-7 (stale downloads) and R-6's row-signature check, which arrive with the workbook in P2; R-6's duplicate-identifier check applies now.
+**Parent:** Reference Data as Configuration, Architecture and Roadmap v0.7 (`reference-data-config/reference-data-config-frs.md`), slice P1b. Import rules R-1 to R-11 are defined there (section 4.8) and apply here, except R-7 (stale downloads) and R-6's row-signature check, which arrive with the workbook in P2; R-6's duplicate-identifier check applies now.
+**Jira:** Epic [OGC-1531](https://uwdigi.atlassian.net/browse/OGC-1531) (Piotr Mankowski), blocked by engine Epic [OGC-1530](https://uwdigi.atlassian.net/browse/OGC-1530).
 **First screen:** Locations & Organizations, Import / Export (OGC-1363). **Second:** Import Catalog (OGC-1194).
 **Mockup:** `import-review-mockup.jsx` (developer handoff, `@carbon/react` 1.118). **Preview:** `import-review-preview.html` v0.4. **Critique:** `import-review-critique.md`.
 **Evidence:** OGC-1420 (L&O deep test), OGC-1466 (catalog import), shipped `ImportExportView.jsx` and `CatalogImport.jsx` on develop `f72854e`, `/analyze` of 19 Oct (`reference-data-config-analyze.md`, pre-mortem H-1 to H-17).
-**Decisions:** RD-12 to RD-23 of the architecture document (RD-12 to RD-16 applied as recommended, provisional; RD-17 change control deferred; RD-18 no effective dating; RD-20 to RD-26 decided by Casey).
+**Decisions:** RD-12 to RD-23 of the architecture document (RD-12 to RD-16 applied as recommended, provisional; RD-17 change control deferred; RD-18 no effective dating; RD-20 to RD-27 decided by Casey).
 
 ---
 
@@ -173,9 +174,10 @@ No new pages. The component replaces the review part of two existing pages.
 
 | ID | Requirement | Notes |
 |---|---|---|
-| FR-K1 | A **Recent imports** table on each import page: date, user, file names, area, mode, type (**Import**, **Undo**, **Compare**), status (Running, Stopped, Preview ready, Applied, Applied with rows waiting, Undone, Undone with records kept, Expired, Discarded, Failed), counts. Sorted newest first, paged. | OGC-1420 9b |
+| FR-K1 | A **Recent imports** table on each import page: date, user ("System" for unattended runs), source (**Upload**, **Server files: start-up**, **Server files: reload API**, **Pack: {name} {version}**), file names, area, mode, type (**Import**, **Undo**, **Compare**), status (Running, Stopped, Preview ready, Applied, Applied with rows waiting, Undone, Undone with records kept, Expired, Discarded, Failed), counts. Sorted newest first, paged. | OGC-1420 9b |
 | FR-K2 | Opening a run shows its review (a preview not yet applied and less than 7 days old) or its result. A preview older than 7 days is Expired: it offers **Preview again with my answers**, which re-runs the kept files (FR-A2) with every answer whose row is unchanged. Every run offers **Download with problems** and, for applied runs, **Download result report**. Files are purged with their run after 90 days. | Y-11 |
 | FR-K3 | A run with rows waiting shows them in Needs your answer. Answering them re-previews only those rows (a row whose record changed since the run moves to Changed since preview), and applying applies only them, as a new run linked to the first. | M-3, Y-19d |
+| FR-K5 | **Runs from server files** (architecture 4.14, RD-27). Files loaded by the backend (start-up, the reload API, packs) use this same mechanism with no Preview step, unless the reload API asks for one, in which case the run waits as Preview ready for an admin to review and apply here. An unattended run applies what is ready and holds, as Not answered yet, every row that needs a person: decisions (section C), meaning changes (FR-O8) and guarded fields (FR-E6), rows with warnings (FR-G5), and deactivations of records that are in use (FR-D2, FR-D6). It deactivates a record only when the record has no dependencies (architecture 4.12). Opening the run shows these rows in this review, each with "Loaded from server files: this row needs a person and was not applied."; answering them works as FR-K3. When rows wait, users holding the area's import privilege get an in-app notification ("{count} rows from the server files loaded at {time} are waiting for your answer."). | RD-27 |
 | FR-K4 | **Waiting rows are not forgotten:** the import page and the area's list page (for L&O, the Organizations list) show "{count} rows have been waiting for your answer since {date}" with a link, while any exist. | Y-11 |
 
 ### L. Messages, language and accessibility
@@ -521,6 +523,14 @@ Until PR #3443 merges, the Admin role stands in for all of these.
 | `button.importReview.discard.confirm` | Discard preview | New (v0.4) | Discard confirmation |
 | `message.importReview.discard.done` | Preview discarded. Nothing was applied. It stays in Recent imports as Discarded. | New (v0.4) | Notification after discard |
 | `label.importReview.status.discarded` | Discarded | New (v0.4) | Run status (FR-K1) |
+| `label.importReview.column.source` | Source | New (v0.5) | Recent imports (FR-K1) |
+| `label.importReview.source.upload` | Upload | New (v0.5) | Run source |
+| `label.importReview.source.startup` | Server files: start-up | New (v0.5) | Run source |
+| `label.importReview.source.reload` | Server files: reload API | New (v0.5) | Run source |
+| `label.importReview.source.pack` | Pack: {name} {version} | New (v0.5) | Run source |
+| `label.importReview.user.system` | System | New (v0.5) | Run user for unattended runs |
+| `message.importReview.heldUnattended` | Loaded from server files: this row needs a person and was not applied. | New (v0.5) | Waiting reason (FR-K5) |
+| `message.importReview.serverRunWaiting` | {count, plural, one {# row from the server files loaded at {time} is waiting for your answer.} other {# rows from the server files loaded at {time} are waiting for your answer.}} | New (v0.5) | In-app notification (FR-K5) |
 | `label.importReview.warnings.ackOne` | I have checked this warning | New (v0.4) | Warning group tick (FR-G5) |
 | `label.importReview.warnings.ackMany` | I have checked these {count} warnings | New (v0.4) | Warning group tick (FR-G5) |
 | `label.importReview.warnings.heading` | Warnings (will be applied; check each group) | New (v0.4) | Problems section |
@@ -760,6 +770,7 @@ Count clauses, one pair per area (the summary and result join them; each is a wh
 23. **Export with codes** (FR-C6): the waiting rows written back in the file's columns with the closest record's code, using the possible-match routine (dependency 10).
 24. **Discarded** run status and who discarded it (FR-H7).
 25. **Before you apply** items computed on the server with the counts (FR-B3, FR-C11).
+26. **One import service and run source** for start-up, reload API, pack and upload runs, with unattended holding rules (architecture 4.14, FR-1.10, FR-K5).
 
 ---
 
@@ -786,7 +797,7 @@ Count clauses, one pair per area (the summary and result join them; each is a wh
 - **L&O and catalog exports:** apply architecture FR-4.4 (formula-injection escaping that leaves numbers and phone numbers intact) and write the filter line.
 - **Test Catalog Completion v2:** its completeness and catalog-health gate supplies the catalog sense checks (FR-O3).
 - **Analyzer Types & Mapping, Reflex rules, Panels, Label Presets, QC Targets, Test Catalog Alerts, Programs, Workplans:** each exposes a count query for the impact check (section O).
-- **Decision ledger and registry:** the amendments to D-108 (per-record and filtered Replace scope) and RD-20 to RD-26 are registered from the next free ledger ID: main stops at D-249 and the AMR v3 set holds D-250 to D-295, so from D-296 if that set lands first (architecture section 15); spec registry rows for this FRS and the architecture are added at registration.
+- **Decision ledger and registry:** the amendments to D-108 (per-record and filtered Replace scope) and RD-20 to RD-27 are registered from the next free ledger ID: main stops at D-249 and the AMR v3 set holds D-250 to D-295, so from D-296 if that set lands first (architecture section 15); spec registry rows for this FRS and the architecture are added at registration.
 
 ---
 
@@ -874,6 +885,11 @@ Count clauses, one pair per area (the summary and result join them; each is a wh
 80. In a catalog Replace that would take 47 tests out of use, the under-a-quarter question, the summary, the section header and the confirmation all say 47; **Keep all active** says "Answers all 47 records" and clears with **Clear this answer**.
 81. Every decision group (Possible renames, Several possible matches, Has active children, Changed since preview, Changes what past results mean, Possible matches) renders as one table with the columns of FR-C2, and every group answer is a tertiary button.
 82. The Apply bar shows Back on the left and Apply on the right; a Registry tag opens its toggletip by keyboard and mouse.
+83. A facilities file placed in the configuration directory and loaded at start-up appears in Recent imports with source "Server files: start-up" and user "System"; its counts, waiting rows and warnings equal those of the same file uploaded on the page with no answers given.
+84. In that start-up run, a possible rename, a row with a range-scale or coverage warning, a unit change on a test with results and the deactivation of a facility with open orders are not applied and show as Not answered yet with the held-from-server-files reason; every other row applies; users with the area's import privilege get the waiting notification.
+85. A start-up run whose scope drops a facility with no dependencies deactivates it; one whose scope drops a facility with past orders or wards does not, and holds it.
+86. Restarting the server with the same files does not run them again; changing one row of the file starts a new run that keeps the answers given for unchanged rows.
+87. The reload API with the preview flag leaves a Preview ready run that an admin opens, answers and applies on the import page; Undo on a start-up run restores the values it changed.
 
 ---
 

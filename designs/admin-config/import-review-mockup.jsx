@@ -1,5 +1,5 @@
 // Import Review: shared import preview for Locations & Organizations and the test catalog (developer handoff mockup)
-// FRS: import-review-frs.md (v0.4) · Architecture: reference-data-config-frs.md (v0.6) · Preview: import-review-preview.html (v0.4)
+// FRS: import-review-frs.md (v0.5) · Architecture: reference-data-config-frs.md (v0.7) · Preview: import-review-preview.html (v0.5)
 // Routes: /MasterListsPage/locations/import (Admin > Locations & Organizations > Import / Export)
 //         /MasterListsPage/CatalogImport (Admin > Test Catalogue Management > Import Catalog (CSV))
 // Author: Casey · Date: 2026-10-20 · Built and rendered with @carbon/react 1.118.0, React 18.3.1
@@ -55,6 +55,13 @@
 //   message.importReview.discard.body            Your answers are discarded and nothing is applied. The run stays in Recent imports as Discarded, so others no longer see it as open.
 //   button.importReview.discard.confirm         Discard preview
 //   message.importReview.discard.done            Preview discarded. (title) / Nothing was applied. It stays in Recent imports as Discarded. (subtitle)
+//   label.importReview.column.source             Source                      (v0.5, FR-K1)
+//   label.importReview.source.upload             Upload                      (v0.5)
+//   label.importReview.source.startup            Server files: start-up      (v0.5)
+//   label.importReview.source.reload             Server files: reload API    (v0.5)
+//   label.importReview.source.pack               Pack: {name} {version}      (v0.5)
+//   label.importReview.user.system               System                      (v0.5)
+//   message.importReview.heldUnattended          Loaded from server files: this row needs a person and was not applied. (v0.5, FR-K5)
 //   label.importReview.status.discarded        Discarded
 //   label.importReview.warnings.ackOne         I have checked this warning
 //   label.importReview.warnings.ackMany        I have checked these {count} warnings
@@ -956,22 +963,24 @@ function DecisionRow({ row, eff, kind, setAnswer, isCatalog }) {
 function RecentImports({ isCatalog, justApplied, undone, discarded }) {
   const files = isCatalog ? 'tests-hematology-chemistry.csv, result-limits-chemistry.csv' : 'organizations-png-2026-10.csv';
   const rows = [
-    ...(discarded ? [['2026-10-20 15:40', 'Casey', files, isCatalog ? 'Replace' : 'Add & update', 'Import', 'Discarded', '']] : []),
-    ...(justApplied || undone ? [['2026-10-20 15:44', 'Casey', files, isCatalog ? 'Replace' : 'Add & update', 'Import', undone ? 'Undone, 1 kept' : 'Applied', undone ? '' : 'undo']] : []),
-    ['2026-10-14 11:02', 'Joseph Kila', 'organizations-png-2026-09.csv', 'Add & update', 'Import', 'Applied with rows waiting', 'answer'],
-    ['2026-10-09 09:30', 'Casey', 'organizations-staging-export.csv', 'Compare only', 'Compare', 'Preview ready', 'diff'],
-    ['2026-10-02 16:15', 'Mary Kasu', 'sites-vector-2026.csv', 'Replace', 'Import', 'Expired', 'again'],
-    ['2026-09-28 10:05', 'Casey', 'organizations-png-2026-08.csv', 'Add & update', 'Undo', 'Applied', ''],
+    ...(discarded ? [['2026-10-20 15:40', 'Casey', files, isCatalog ? 'Replace' : 'Add & update', 'Import', 'Discarded', '', 'Upload']] : []),
+    ...(justApplied || undone ? [['2026-10-20 15:44', 'Casey', files, isCatalog ? 'Replace' : 'Add & update', 'Import', undone ? 'Undone, 1 kept' : 'Applied', undone ? '' : 'undo', 'Upload']] : []),
+    ['2026-10-14 11:02', 'Joseph Kila', 'organizations-png-2026-09.csv', 'Add & update', 'Import', 'Applied with rows waiting', 'answer', 'Upload'],
+    ['2026-10-12 06:02', 'System', 'organizations-png-national.csv', 'Add & update', 'Import', 'Applied with rows waiting', 'answer2', 'Server files: start-up'],
+    ['2026-10-09 09:30', 'Casey', 'organizations-staging-export.csv', 'Compare only', 'Compare', 'Preview ready', 'diff', 'Upload'],
+    ['2026-10-02 16:15', 'Mary Kasu', 'sites-vector-2026.csv', 'Replace', 'Import', 'Expired', 'again', 'Upload'],
+    ['2026-09-28 10:05', 'Casey', 'organizations-png-2026-08.csv', 'Add & update', 'Undo', 'Applied', '', 'Upload'],
   ];
   const tagFor = s => s === 'Preview ready' ? 'blue' : s.startsWith('Applied with') ? 'purple' : s.startsWith('Applied') ? 'green' : 'gray';
   return <div className="ir-panel" style={{ marginTop: '1.5rem' }}>
     <h3>{t('label.importReview.recent', 'Recent imports')}</h3>
-    <Table size="md"><TableHead><TableRow>{['Date', 'User', 'Files', 'Mode', 'Type', 'Status', ''].map((h, i) => <TableHeader key={i}>{h}</TableHeader>)}</TableRow></TableHead>
-      <TableBody>{rows.map((r, i) => <TableRow key={i}><TableCell>{r[0]}</TableCell><TableCell>{r[1]}</TableCell><TableCell>{r[2]}</TableCell><TableCell>{r[3]}</TableCell><TableCell>{r[4]}</TableCell>
+    <Table size="md"><TableHead><TableRow>{['Date', 'User', t('label.importReview.column.source', 'Source'), 'Files', 'Mode', 'Type', 'Status', ''].map((h, i) => <TableHeader key={i}>{h}</TableHeader>)}</TableRow></TableHead>
+      <TableBody>{rows.map((r, i) => <TableRow key={i}><TableCell>{r[0]}</TableCell><TableCell>{r[1] === 'System' ? t('label.importReview.user.system', 'System') : r[1]}</TableCell><TableCell>{r[7]}</TableCell><TableCell>{r[2]}</TableCell><TableCell>{r[3]}</TableCell><TableCell>{r[4]}</TableCell>
         <TableCell><Tag type={tagFor(r[5])} size="sm">{r[5]}</Tag></TableCell>
         <TableCell style={{ fontSize: 13 }}>
           {r[6] === 'undo' && <button className="ir-link">{t('button.importReview.undo', 'Undo this import')}</button>}
           {r[6] === 'answer' && <button className="ir-link">{t('button.importReview.answerWaiting', 'Answer the waiting rows')} (3)</button>}
+          {r[6] === 'answer2' && <button className="ir-link">{t('button.importReview.answerWaiting', 'Answer the waiting rows')} (2)</button>}
           {r[6] === 'diff' && <button className="ir-link">{t('button.importReview.differences', 'Download differences')}</button>}
           {r[6] === 'again' && <button className="ir-link">{t('button.importReview.previewAgain', 'Preview again with my answers')}</button>}
           {r[5] !== 'Discarded' && <> <button className="ir-link">{t('button.importReview.downloadProblems', 'Download with problems')}</button></>}

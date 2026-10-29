@@ -136,7 +136,7 @@
   </style>
 </head>
 <body class="cds--white">
-  <div class="preview-banner">Visual Preview: Import Review (Import Review FRS v0.4) | OpenELIS Design Mockup | Route: /MasterListsPage/locations/import and /MasterListsPage/CatalogImport | Not a live application</div>
+  <div class="preview-banner">Visual Preview: Import Review (Import Review FRS v0.5) | OpenELIS Design Mockup | Route: /MasterListsPage/locations/import and /MasterListsPage/CatalogImport | Not a live application</div>
   <div id="root"></div>
   <script type="text/babel">
     const { useState, useMemo, useEffect, useRef } = React;
@@ -921,20 +921,22 @@
 
     function RecentImports({ isCatalog, justApplied, undone, discarded }) {
       const rows = [
-        ...(discarded ? [['2026-10-20 15:40', 'Casey', isCatalog ? 'tests-hematology-chemistry.csv, result-limits-chemistry.csv' : 'organizations-png-2026-10.csv', isCatalog ? 'Replace' : 'Add & update', 'Import', 'Discarded', '']] : []),
-        ...(justApplied || undone ? [['2026-10-20 15:44', 'Casey', isCatalog ? 'tests-hematology-chemistry.csv, result-limits-chemistry.csv' : 'organizations-png-2026-10.csv', isCatalog ? 'Replace' : 'Add & update', 'Import', undone ? 'Undone, 1 kept' : 'Applied', undone ? '' : 'undo']] : []),
-        ['2026-10-14 11:02', 'Joseph Kila', 'organizations-png-2026-09.csv', 'Add & update', 'Import', 'Applied with rows waiting', 'answer'],
-        ['2026-10-09 09:30', 'Casey', 'organizations-staging-export.csv', 'Compare only', 'Compare', 'Preview ready', 'diff'],
-        ['2026-10-02 16:15', 'Mary Kasu', 'sites-vector-2026.csv', 'Replace', 'Import', 'Expired', 'again'],
-        ['2026-09-28 10:05', 'Casey', 'organizations-png-2026-08.csv', 'Add & update', 'Undo', 'Applied', ''],
+        ...(discarded ? [['2026-10-20 15:40', 'Casey', isCatalog ? 'tests-hematology-chemistry.csv, result-limits-chemistry.csv' : 'organizations-png-2026-10.csv', isCatalog ? 'Replace' : 'Add & update', 'Import', 'Discarded', '', 'Upload']] : []),
+        ...(justApplied || undone ? [['2026-10-20 15:44', 'Casey', isCatalog ? 'tests-hematology-chemistry.csv, result-limits-chemistry.csv' : 'organizations-png-2026-10.csv', isCatalog ? 'Replace' : 'Add & update', 'Import', undone ? 'Undone, 1 kept' : 'Applied', undone ? '' : 'undo', 'Upload']] : []),
+        ['2026-10-14 11:02', 'Joseph Kila', 'organizations-png-2026-09.csv', 'Add & update', 'Import', 'Applied with rows waiting', 'answer', 'Upload'],
+        ['2026-10-12 06:02', 'System', 'organizations-png-national.csv', 'Add & update', 'Import', 'Applied with rows waiting', 'answer2', 'Server files: start-up'],
+        ['2026-10-09 09:30', 'Casey', 'organizations-staging-export.csv', 'Compare only', 'Compare', 'Preview ready', 'diff', 'Upload'],
+        ['2026-10-02 16:15', 'Mary Kasu', 'sites-vector-2026.csv', 'Replace', 'Import', 'Expired', 'again', 'Upload'],
+        ['2026-09-28 10:05', 'Casey', 'organizations-png-2026-08.csv', 'Add & update', 'Undo', 'Applied', '', 'Upload'],
       ];
       const tagFor = s => s.startsWith('Applied with') ? 'purple' : s.startsWith('Applied') ? 'green' : 'gray';
       return <div className="panel" style={{ marginTop: '1.5rem' }}>
         <h3>Recent imports</h3>
-        <table className="dt"><thead><tr><th>Date</th><th>User</th><th>Files</th><th>Mode</th><th>Type</th><th>Status</th><th></th></tr></thead>
-          <tbody>{rows.map((r, i) => <tr key={i}><td>{r[0]}</td><td>{r[1]}</td><td>{r[2]}</td><td>{r[3]}</td><td>{r[4]}</td><td><Tag kind={r[5] === 'Preview ready' ? 'blue' : tagFor(r[5])}>{r[5]}</Tag></td>
+        <table className="dt"><thead><tr><th>Date</th><th>User</th><th>Source</th><th>Files</th><th>Mode</th><th>Type</th><th>Status</th><th></th></tr></thead>
+          <tbody>{rows.map((r, i) => <tr key={i}><td>{r[0]}</td><td>{r[1]}</td><td>{r[7]}</td><td>{r[2]}</td><td>{r[3]}</td><td>{r[4]}</td><td><Tag kind={r[5] === 'Preview ready' ? 'blue' : tagFor(r[5])}>{r[5]}</Tag></td>
             <td style={{ fontSize: '.8125rem' }}>{r[6] === 'undo' && <button className="linkbtn">Undo this import</button>}
               {r[6] === 'answer' && <button className="linkbtn">Answer the waiting rows (3)</button>}
+              {r[6] === 'answer2' && <button className="linkbtn">Answer the waiting rows (2)</button>}
               {r[6] === 'diff' && <button className="linkbtn">Download differences</button>}
               {r[6] === 'again' && <button className="linkbtn">Preview again with my answers</button>}
               {r[5] !== 'Discarded' && <>{' '}<button className="linkbtn">Download with problems</button></>}</td></tr>)}</tbody></table>
@@ -942,7 +944,7 @@
     }
 
     function Notes() {
-      return <div className="notes"><b>Preview notes (v0.4).</b> Use the yellow scenario bar to switch situations; each opens on Upload, so click <b>Preview</b>. Things to try: the <b>Before you apply</b> list under the summary collects everything that needs you; each row's link opens its section and moves focus to the item. Answer a question and watch the summary, the list, the section headers and the Apply bar change together. Rows you leave unanswered do not block Apply; ticks and warning checks do, and the bar says how many are left with a link back to the list. Sections open and close from their headers; the <b>Show</b> dropdown filters to one outcome. In <b>Ministry update</b>, use a group answer on Possible renames and then clear it, tick the reporting-code check, check both warning groups in Problems, open the Registry ⓘ on Mount Hagen, then Apply. In <b>Catalog</b>, answer the Glucose unit question (only a new version is allowed for a different measurement), check the range coverage warning, keep a test active or Keep all active, and compare the counts with the "11 of 58" alert. In <b>Too many questions</b>, try <b>Export with codes</b>. On Upload (organizations), see the Export panel. From the Apply bar's ⋮ menu, <b>Discard this preview</b>. Before Apply, tick "Another admin edits Tokarara Clinic during Apply" to see a row held in Changed since preview, or simulate a dropped connection. On Done, open <b>Undo this import</b>. Mock data is Papua New Guinea (and Abidjan for the French file). Strings map to keys in the Import Review FRS v0.4 Localization tables; this preview uses the English fallbacks.</div>;
+      return <div className="notes"><b>Preview notes (v0.5).</b> Use the yellow scenario bar to switch situations; each opens on Upload, so click <b>Preview</b>. Things to try: the <b>Before you apply</b> list under the summary collects everything that needs you; each row's link opens its section and moves focus to the item. Answer a question and watch the summary, the list, the section headers and the Apply bar change together. Rows you leave unanswered do not block Apply; ticks and warning checks do, and the bar says how many are left with a link back to the list. Sections open and close from their headers; the <b>Show</b> dropdown filters to one outcome. In <b>Ministry update</b>, use a group answer on Possible renames and then clear it, tick the reporting-code check, check both warning groups in Problems, open the Registry ⓘ on Mount Hagen, then Apply. In <b>Catalog</b>, answer the Glucose unit question (only a new version is allowed for a different measurement), check the range coverage warning, keep a test active or Keep all active, and compare the counts with the "11 of 58" alert. In <b>Too many questions</b>, try <b>Export with codes</b>. On Upload (organizations), see the Export panel. From the Apply bar's ⋮ menu, <b>Discard this preview</b>. Before Apply, tick "Another admin edits Tokarara Clinic during Apply" to see a row held in Changed since preview, or simulate a dropped connection. On Done, open <b>Undo this import</b>. Mock data is Papua New Guinea (and Abidjan for the French file). In Recent imports, the "Server files: start-up" run by System came from files loaded by the backend through the same mechanism; its held rows are answered the same way. Strings map to keys in the Import Review FRS v0.5 Localization tables; this preview uses the English fallbacks.</div>;
     }
 
     ReactDOM.createRoot(document.getElementById('root')).render(<App />);

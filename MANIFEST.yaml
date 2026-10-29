@@ -4588,13 +4588,16 @@
   path: designs/admin-config/reference-data-config-frs.md
   category: admin-config
   description: >
-    Reference Data as Configuration — architecture & roadmap v0.6: every configurable table
+    Reference Data as Configuration — architecture & roadmap v0.7: every configurable table
     loads from CSV (later a workbook or pack) through one import pipeline; coverage audit,
     packs and layers, import rules R-1..R-11, sense checks and guarded fields, roadmap P0..P5.
     First slice is Import Review. Companions: two /analyze passes and the slicing guide.
+    v0.7: backend loads (start-up, reload API, packs) use the same import mechanism as uploads (4.14, RD-27).
   links:
+    jira: ["OGC-1530"]
     gallery: https://digi-uw.github.io/openelis-work/#/admin-config/reference-data-as-configuration
   added: "2026-10-20"
+  updated: "2026-10-29"
   status: draft
   tags: ["admin", "reference-data", "configuration", "import", "csv", "architecture", "roadmap"]
 
@@ -4605,14 +4608,16 @@
   preview_path: mockup-viewer/public/designs/admin-config/import-review-preview.html
   category: admin-config
   description: >
-    Import Review FRS v0.4 (first slice of Reference Data as Configuration, P1b) —
+    Import Review FRS v0.5 (first slice of Reference Data as Configuration, P1b) —
     review-before-apply for reference-data imports: a Before you apply panel, collapsible
     decision tables, sense checks and guarded fields, Undo, Compare, Export with codes.
     Preview covers six scenarios. Carbon React mockup + critique companion.
   links:
+    jira: ["OGC-1531"]
     gallery: https://digi-uw.github.io/openelis-work/#/admin-config/import-review
     preview: https://digi-uw.github.io/openelis-work/designs/admin-config/import-review-preview.html
   added: "2026-10-20"
+  updated: "2026-10-29"
   status: draft
   tags: ["admin", "reference-data", "import", "import-review", "csv", "configuration"]
 

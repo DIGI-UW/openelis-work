@@ -1,13 +1,13 @@
 # Reference Data as Configuration: Slicing Guide
 
-**Architecture:** `reference-data-config-frs.md` (v0.6)
-**First slice FRS:** `import-review-frs.md` (v0.4)
+**Architecture:** `reference-data-config-frs.md` (v0.7)
+**First slice FRS:** `import-review-frs.md` (v0.5)
 **Mockup:** `import-review-mockup.jsx` (`@carbon/react` 1.118)
 **Preview:** `import-review-preview.html` (v0.4)
 **Critique:** `import-review-critique.md`
 **Assignee:** Piotr Mankowski (all slices)
 **Pipeline:** Claude Code, one branch and one PR per slice. Points are for human planning only.
-**Status:** Suggested and non-binding. The developer owns the final slicing. No Jira is created until Casey approves this plan.
+**Status:** Suggested and non-binding. The developer owns the final slicing. Approved by Casey on 2026-10-20; Epics created: **OGC-1530** (A) and **OGC-1531** (B).
 
 ## How to read this
 
@@ -20,12 +20,12 @@ Every later phase needs its own slice FRS first. For those phases this guide lis
 
 Each slice can be used by a lab admin, or by a deployer for engine work, once it merges. Backend, migration and UI ship together in one PR. Localization keys (FRS Localization tables) and privilege checks (FRS Access, architecture section 11) are part of every slice, not separate work. The ACs listed for a slice are what the reviewer and CI check on that PR.
 
-## Handoff tickets (proposed, not created)
+## Handoff tickets (created 2026-10-20)
 
 | # | Type | Title | Covers | Links |
 |---|---|---|---|---|
-| A | Epic | Reference data imports: complete the engine | P0 slices 0.1 and 0.2, P1a slices 1 to 8 | Architecture FRS, this guide |
-| B | Epic | Import Review: preview, answer, apply and undo reference data imports | P1b slices 9 to 17 | Import Review FRS, preview, mockup (attached), critique, this guide |
+| A: [OGC-1530](https://uwdigi.atlassian.net/browse/OGC-1530) | Epic | Reference data imports: complete the engine | P0 slices 0.1 and 0.2, P1a slices 1 to 8b | Architecture FRS, this guide |
+| B: [OGC-1531](https://uwdigi.atlassian.net/browse/OGC-1531) | Epic | Import Review: preview, answer, apply and undo reference data imports | P1b slices 9 to 17 | Import Review FRS, preview, mockup (attached), critique, this guide |
 
 - **Why two Epics:** A has no screens of its own; B is the mockup's single ticket (one mockup, one ticket). Phases P2 to P5 get their own Epic when their slice FRS is approved.
 - **Related tickets ("relates to" links):** OGC-1194 (catalog CSV and Import page), OGC-1363 (Locations & Organizations), OGC-1420 and OGC-1466 (QA findings), OGC-1507 (translatable reference data), OGC-1509 to OGC-1512 (P0 bugs), OGC-1044 (subscription, P5).
@@ -36,14 +36,14 @@ Each slice can be used by a lab admin, or by a deployer for engine work, once it
 
 | # | Slice (what changes for the user) | Points | Requirements | Checks | Notes |
 |---|---|---|---|---|---|
-| 0.1 | Fix the shipped import bugs | n/a | OGC-1509 to OGC-1512, OGC-1420 import items | Each ticket's own tests | Already ticketed; listed here for order only |
+| 0.1 | Fix the shipped import bugs | n/a | OGC-1509 to OGC-1512 (done), OGC-1420 import items | Each ticket's own tests | Already ticketed; listed here for order only |
 | 0.2 | No new reference data can be added through Liquibase | 2 | FR-6.1 | Architecture AC on the freeze | CI check that fails a changeset inserting into a configurable table (the list is kept in the repo); the freeze date is set by Casey (RD-7) |
 
 The refresh of the catalog CSV skill and the READMEs is documentation work (Casey); it is not a PR here.
 
 ## P1a: The engine every import needs (Epic A)
 
-The order matters: slices 1 to 3 make every catalog area loadable with Preview, and slices 6 to 8 create the run model that the Import Review builds on.
+The order matters: slices 1 to 3 make every catalog area loadable with Preview, and slices 6 to 8b create the run model that the Import Review builds on. Slice 8b makes files loaded by the backend use exactly the same mechanism as uploads (architecture 4.14, RD-27).
 
 | # | Slice | Points | Requirements | Checks | Data / backend in the same PR |
 |---|---|---|---|---|---|
@@ -55,8 +55,9 @@ The order matters: slices 1 to 3 make every catalog area loadable with Preview, 
 | 6 | See what would collide before identifiers are assigned | 5 | FR-6.8 | The readiness report lists duplicates and near-duplicates per area on a copy of a national deployment | Report runs read-only; results kept per deployment (architecture dependency 14) |
 | 7 | Every record gets a matching identifier | 8 | FR-3.1, 4.3 | Backfill assigns one identifier per record, refuses duplicates instead of guessing, and never runs twice | Identifiers for test sections, panels, dictionary categories and the other name-keyed domains; migration with backfill |
 | 8 | Preview shows exactly what Apply will do, with sense checks and impact counts | 8 | 4.6 (Preview equals Apply), 4.10, 4.12, FR-1.9, FR-10.1 (uploads) | Preview and Apply counts agree on every QA file; a 5,000-row preview finishes in 60 seconds; the 10-times range check fires at exactly 10 | Change set per run (architecture dependency 1); sense-check results per row (9); dependency counts at Preview (11); background job state (8) |
+| 8b | Files loaded at start-up, by the reload API or from a pack go through the same runs as an upload | 5 | 4.14, FR-1.7, FR-1.10, Import Review FR-K5 (engine side) | Architecture AC 11a; Import Review ACs 83 to 87 run once the review screens exist (slices 9 and 14) | One import service called by `ConfigurationInitializationService`, the reload API and the import pages; run source and user "System"; unattended holding rules; deactivate only records with no dependencies; re-run only on changed content; reload API preview flag |
 
-**Epic A total:** 46 points across 9 PRs (slice 0.2 and slices 1 to 8), plus the ticketed P0 bugs. The pipeline does not use sprints; at about 20 points per sprint this would be roughly 2 to 3 sprints of human work.
+**Epic A total:** 51 points across 10 PRs (slice 0.2 and slices 1 to 8b), plus the ticketed P0 bugs. The pipeline does not use sprints; at about 20 points per sprint this would be roughly 2 to 3 sprints of human work.
 
 ## P1b: Import Review (Epic B)
 
@@ -69,7 +70,7 @@ Organizations first, on the shipped Locations & Organizations Import / Export pa
 | 11 | Answer the questions, one at a time or a whole group at once, with a list of what is left | 8 | B3, C1 to C11, L5 | 2, 3, 4, 17, 26, 35, 36, 51, 52, 61, 64, 74, 75, 77, 81 | Answers saved as given (2); possible-match routine with common words (10); Before you apply items on the server (25); Export with codes (23) |
 | 12 | Apply what is ready, safely, and see the result | 8 | C8, E6, G5, H1 to H6, I1, I2 | 13, 15, 16, 18, 22, 28, 29, 30, 44, 49, 50, 82 | Changed-since-preview check per field (11); idempotent Apply (6); guarded-field ticks and warning-group checks (3, 15); run snapshot for Undo (4) |
 | 13 | Replace a set of records without cutting off a clinic that is still in use | 8 | D1 to D7, A3 (scope sentence) | 5, 6, 7, 27, 37, 38, 39, 57, 62 | Per-record scope for multi-type organizations (8); filter line read back (9); real open-order counts (12); dependency counts (16) |
-| 14 | Undo an import, and come back to rows that were left waiting | 5 | J1 to J4, K3, K4 | 19, 45, 46, 58 | Undo as its own run from the snapshot; waiting-rows reminder on the import page and the Organizations list (22) |
+| 14 | Undo an import, and come back to rows that were left waiting, including rows held from server files | 5 | J1 to J4, K3, K4, K5 | 19, 45, 46, 58, 83, 84, 85, 86, 87 | Undo as its own run from the snapshot; waiting-rows reminder on the import page and the Organizations list (22) |
 | 15 | Compare my file with this server without changing anything | 3 | M1 to M3 | 31, 48, 68 | Compare runs and the differences report (19); export privilege on every download |
 | 16 | Review catalog imports the same way | 8 | O1 to O7, C1 to C4 (catalog groups), D7 (catalog wording) | 24, 40, 55, 67, 69, 70, 80 | Catalog areas adopt the component on the Import Catalog page; per-area scope and dependencies; catalog sense checks including Range coverage; needs slices 1, 2, 4, 7, 8 |
 | 17 | Change a test's unit or result type without changing what past results mean | 5 | O8, E6 (catalog guarded fields), architecture 4.11 | 32, 71, 72, 73 | Meaning-change decision; new version with the predecessor link and dated name; UCUM equivalence check on slice 4's unit list (17) |
@@ -99,6 +100,7 @@ Piotr's distro and infrastructure work makes P4 (a) to (d) a natural fit; that p
 
 - 0.2 can merge at any time; the earlier, the fewer seed changesets to tag in P4.
 - 3 before 9: the review needs per-run state and the shared parser (French Excel files, AC-54).
+- 8b before 14: rows held from server files are answered in the review; start-up runs show in Recent imports from slice 9.
 - 8 before 9: the review shows the change set, sense checks and impact counts that slice 8 computes. Slices 9 to 15 then run on Organizations, which already have identifiers (D-107).
 - 5 before 9 (Export panel and Export with codes) and before 13 (the filter line limits Replace scope).
 - 1, 2, 4 and 7 before 16; 4 before 17 (UCUM codes).
@@ -109,10 +111,10 @@ Piotr's distro and infrastructure work makes P4 (a) to (d) a natural fit; that p
 
 ## Coverage check
 
-- Every Import Review FR (A1 to A8, B1 to B6, C1 to C11, D1 to D7, E1 to E7, F1 and F2, G1 to G5, H1 to H7, I1 and I2, J1 to J4, K1 to K4, L1 to L5, M1 to M3, N1 and N2, O1 to O8) is in at least one of slices 9 to 17: ✅
-- Every Import Review AC (1 to 82) maps to a slice: ✅ (AC-24 to every slice)
-- Every Import Review dependency (1 to 25) is built in a slice: ✅ (1 and 13 in slice 8 and 10; 2 in 11; 3, 6, 11 and 15 in 12; 4 in 12 and 14; 5, 7, 21 and 24 in 9; 8, 9, 12 and 16 in 13; 10, 23 and 25 in 11; 14 in 10; 17 in 17; 18 in 12 and 14; 19 in 15; 20 in 3 and 10; 22 in 14)
+- Every Import Review FR (A1 to A8, B1 to B6, C1 to C11, D1 to D7, E1 to E7, F1 and F2, G1 to G5, H1 to H7, I1 and I2, J1 to J4, K1 to K5, L1 to L5, M1 to M3, N1 and N2, O1 to O8) is in at least one of slices 9 to 17: ✅
+- Every Import Review AC (1 to 87) maps to a slice: ✅ (AC-24 to every slice)
+- Every Import Review dependency (1 to 26) is built in a slice: ✅ (26 in 8b; 1 and 13 in slice 8 and 10; 2 in 11; 3, 6, 11 and 15 in 12; 4 in 12 and 14; 5, 7, 21 and 24 in 9; 8, 9, 12 and 16 in 13; 10, 23 and 25 in 11; 14 in 10; 17 in 17; 18 in 12 and 14; 19 in 15; 20 in 3 and 10; 22 in 14)
 - Every mockup screen is built by a slice: Upload and Export (9), Review (10 to 13, 16, 17), Done (12), Undo (14), Compare (15), Recent imports (9, 14): ✅
-- Every architecture requirement placed in P0 or P1a by the roadmap is in slices 0.2 to 8: ✅. Requirements placed in P2 to P5 are listed under Later phases: ✅
+- Every architecture requirement placed in P0 or P1a by the roadmap is in slices 0.2 to 8b: ✅. Requirements placed in P2 to P5 are listed under Later phases: ✅
 - Every slice is titled around what a user can do, not a technical layer: ✅ (P1a slices are engine work, so they are titled around what a deployer or lab admin can then do)
 - Localization and access are folded into each slice: ✅
