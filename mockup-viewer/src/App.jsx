@@ -456,7 +456,7 @@ export const MOCKUP_REGISTRY = [
     name: 'Admin Redesign',
     category: 'admin-config',
     component: null,
-    description: 'The single definitive FRS for the OpenELIS Admin section (v1.2, ready for build; re-verified on develop 2026-11-30): one grouped sidebar and a generated admin home (Part A), one page standard across six page types (Part B), a register of every admin page (Part C), and full specs for Configuration, Menu Configuration and Report Management (Part D) — every setting on one searchable Configuration page. Supersedes four earlier generations of admin design (April IA/Pattern Library, May MVP scope, August Phase 5 finalization, the September nav redesign Admin sidebar).',
+    description: 'The single definitive FRS for the OpenELIS Admin section (v1.3, ready for build; re-verified on develop 2026-11-30; Configuration areas as sidebar pages 2026-12-01): one grouped sidebar and a generated admin home (Part A), one page standard across six page types (Part B), a register of every admin page (Part C), and full specs for Configuration, Menu Configuration and Report Management (Part D) — every setting on one searchable Configuration page. Supersedes four earlier generations of admin design (April IA/Pattern Library, May MVP scope, August Phase 5 finalization, the September nav redesign Admin sidebar).',
     specPath: 'designs/admin-config/admin-redesign.md',
     htmlUrl: 'designs/admin-config/admin-redesign.html',
     added: '2026-10-20',

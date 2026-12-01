@@ -1,11 +1,11 @@
 # OpenELIS Administration: Standard, Page Register and Settings Pages
-## Functional Requirements Specification, v1.2
+## Functional Requirements Specification, v1.3
 
 | | |
 |---|---|
 | **Status** | Ready for build. Definitive version: supersedes every earlier admin redesign document listed in §21. |
-| **Date** | 2026-11-30 |
-| **Change log** | v1.2 (2026-11-30): re-verified against `develop` `92970fcc`. Adopts what shipped since 1.1: Result & Validation Configuration (OGC-1364 v3) folds into Configuration's Results & validation area and its lab-unit overrides become their own page (CF-43, C-19, D-414); Notifications › Delivery Settings stays its own page as built and owns the ten `delivery.*` settings (CF-5b, D-413, supersedes D-241); Container Types, Macro Library and Modules join the register; Microbiology Reference has seven sections. Folds in the 2026-10-12 page audit (Notify Users and Dictionary need their own redesigns, Calculated Values joins Test Rules, new defects L-18 to L-24, Lab Number Format marking sentence). Areas settled by product instead of a findability test: Language & display becomes **Language & localization** and takes the address and phone format blocks (D-415). New §8.11 calm-by-default rules (AS-39 to AS-50) and a description for every setting in Appendix B (CF-34). Settings now 175 (63 routine). Admin decisions renumbered D-400 to D-412 to clear the ledger collision. v1.1 (2026-10-15): aligned with Result Delivery FRS v0.2. Test Notifications and Notification Triggers become one **Notifications** group (Channels, Templates, Distribution Lists, Triggers; A-04, A-05, X-10 to X-12); lab-wide delivery settings join Configuration's Notifications area (CF-5b, Appendix B); Sent Messages is a main-menu Reports page; External Connections loses its email and SMS types and gains defect L-17; AS-31 records the delivery password exception; RM-8 helper text; AF-17 notes D-235; decision ID collision noted in §17. 2026-10-16, still v1.1: aligned with Result Delivery FRS v0.3: new setting `deliveryGiveUpHours` ("Stop retrying after (hours)", default 24) and `deliveryRetryMinutes` defaults to 1, 5, 15, 30, 60, so the Notifications area has eight delivery settings (CF-5b, N-17, CF-AC-14, Appendix B: 168 settings, 56 routine); until Configuration ships, the delivery settings are edited on the existing Site Information page (CF-5b); WhatsApp leaves External Connections only in Result Delivery Release 2 (A-01). v1.0 (2026-10-02): definitive version. |
+| **Date** | 2026-12-01 |
+| **Change log** | v1.3 (2026-12-01): Configuration's areas become pages under a **Configuration** group in the sidebar, the same way every other multi-view admin page is laid out (D-404): one route per area (`configuration/<area>`), routine settings first and a **Setup settings** section below, no Areas column and no Routine / Setup / All control; search on every area page still covers all 175 settings (CF-3, CF-8 to CF-13, D-418). "Module switch" becomes **Feature switch**, with its own sidebar entry, so it is not confused with the Modules page, which lists installed code modules (CF-14, A-10, D-417). Validation by Lab Unit stays in the sidebar while the validation policy is off and warns when a rule needs more signers than a lab unit has (CF-45, CF-46, D-419). Rules review: AS-51 to AS-54 added; AS-39 and AS-48 reworded; AS-4, AS-5 and AS-6 updated for area pages; AS-24 settles two primary buttons on list pages (Add is disabled while a row is open); AS-26 aligned with AS-43 on stale saves. v1.2 (2026-11-30): re-verified against `develop` `92970fcc`. Adopts what shipped since 1.1: Result & Validation Configuration (OGC-1364 v3) folds into Configuration's Results & validation area and its lab-unit overrides become their own page (CF-43, C-19, D-414); Notifications › Delivery Settings stays its own page as built and owns the ten `delivery.*` settings (CF-5b, D-413, supersedes D-241); Container Types, Macro Library and Modules join the register; Microbiology Reference has seven sections. Folds in the 2026-10-12 page audit (Notify Users and Dictionary need their own redesigns, Calculated Values joins Test Rules, new defects L-18 to L-24, Lab Number Format marking sentence). Areas settled by product instead of a findability test: Language & display becomes **Language & localization** and takes the address and phone format blocks (D-415). New §8.11 calm-by-default rules (AS-39 to AS-50) and a description for every setting in Appendix B (CF-34). Settings now 175 (63 routine). Admin decisions renumbered D-400 to D-412 to clear the ledger collision. v1.1 (2026-10-15): aligned with Result Delivery FRS v0.2. Test Notifications and Notification Triggers become one **Notifications** group (Channels, Templates, Distribution Lists, Triggers; A-04, A-05, X-10 to X-12); lab-wide delivery settings join Configuration's Notifications area (CF-5b, Appendix B); Sent Messages is a main-menu Reports page; External Connections loses its email and SMS types and gains defect L-17; AS-31 records the delivery password exception; RM-8 helper text; AF-17 notes D-235; decision ID collision noted in §17. 2026-10-16, still v1.1: aligned with Result Delivery FRS v0.3: new setting `deliveryGiveUpHours` ("Stop retrying after (hours)", default 24) and `deliveryRetryMinutes` defaults to 1, 5, 15, 30, 60, so the Notifications area has eight delivery settings (CF-5b, N-17, CF-AC-14, Appendix B: 168 settings, 56 routine); until Configuration ships, the delivery settings are edited on the existing Site Information page (CF-5b); WhatsApp leaves External Connections only in Result Delivery Release 2 (A-01). v1.0 (2026-10-02): definitive version. |
 | **Owner** | Casey Iiams-Hauser |
 | **Jira** | None yet for Parts A to D except Report Management, which stays under Epic **OGC-1111** (V1 delivered through **OGC-932**). Suggested slicing in `admin-redesign-breakdown.md`. |
 | **Verified against** | `DIGI-UW/OpenELIS-Global-2` `develop` at `92970fcc` (2026-11-30): `Admin.jsx`, `AdminSideNav.jsx` (no section headings yet; 6 shared icon pairs), `generalConfig/common/ResultValidationSettings.jsx`, `resultSettingGroups.js`, `ValidationPolicySection.jsx`, `LabUnitOverrides.jsx`, `notificationTriggerConfig/tabs/DeliverySettingsTab.jsx` and `ChannelsTab.jsx`, `textMacro/MacroLibraryPage.jsx`, `containerTypes/ContainerTypes.jsx`, `SupportedLocaleRestController.java`, `CalendarManagementRestController.java`, `UnifiedSystemUserMenuRestController.java`, `en.json` (`siteInformation.name.*`, `siteInformation.description.*`, `resultSettings.*`, `delivery.settings.*`), and the Liquibase changesets since 2026-10-01 (`3.6.x.x/018-result-delivery-foundation.xml`, `3.5.x.x/119-stat-turnaround-config.xml` and the pathology, order entry, report paper size and validation policy changesets). v1.1 was verified at `313490dc` (2026-10-01). |
@@ -36,7 +36,7 @@ Pages that look alike behave differently, so nothing learned on one carries to t
 
 ### What Changes
 
-The sidebar reads as five short sections (Config, Organization, Resources, Automation, Compliance) with one entry per page, and the admin home is drawn from the same list. Every setting lives on one page, **Configuration**: the administrator opens it on the settings changed during normal operation (63 of 175 on a standard install), types a word or the raw key, edits in place and sees the stored value read back; the implementer switches to Setup and works through the rest area by area. Settings that belong together appear as one block, settings that can lose data or lock people out say so in a plain sentence before anyone opens them, passwords are never shown, and any setting can be shared as a link.
+The sidebar reads as five short sections (Config, Organization, Resources, Automation, Compliance) with one entry per page, and the admin home is drawn from the same list. Every setting lives in **Configuration**, one page per area under a Configuration group in the sidebar: each area opens on the settings changed during normal operation (63 of 175 on a standard install) with the setup settings in a section below, search on any area finds any setting by a word or the raw key, edits happen in place and the stored value is read back; the implementer works through the Setup sections area by area. Settings that belong together appear as one block, settings that can lose data or lock people out say so in a plain sentence before anyone opens them, passwords are never shown, and any setting can be shared as a link.
 
 Every list behaves the same way: search at the top, a Status filter that hides deactivated records until asked, an **Add** button that opens a new row in place, an Active switch and an **Edit** button on each row, editing inside the row with Save and Cancel, and a History link showing who changed what. Nothing is deleted and nothing edits in a pop-up. A new admin page picks one of six page types instead of inventing a layout.
 
@@ -58,7 +58,7 @@ This FRS is the single, definitive design for the OpenELIS Admin section. It rep
 ### 1.1 Navigation & URL
 
 - **Admin sidebar:** grouped under five section headings, contents in §3.1. The Admin sidebar keeps replacing the main menu in the same panel when the user enters Admin, as it does today (`Layout.jsx` `isAdminNavRoute`).
-- **Routes:** every admin page keeps `/MasterListsPage/<editorKey>` (D-012). New pages in this FRS: `/MasterListsPage/configuration` and `/MasterListsPage/reportManagement`. Menu Configuration keeps its four existing routes. There is no `/admin/<bucket>/<page>` migration and there are no bucket landing pages (D-400).
+- **Routes:** every admin page keeps `/MasterListsPage/<editorKey>` (D-012). New pages in this FRS: `/MasterListsPage/configuration/<area>` (one per area, plus `configuration/switches`; bare `configuration` opens Lab identity) and `/MasterListsPage/reportManagement`. Menu Configuration keeps its four existing routes. There is no `/admin/<bucket>/<page>` migration and there are no bucket landing pages (D-400).
 - **Admin home:** `/MasterListsPage` (exact). `/admin` keeps resolving to the same admin router, as it does today; it is not a separate namespace.
 - **Breadcrumb:** `Home / Admin Management / [group] / Page` (AF-11 to AF-14, D-402).
 
@@ -100,7 +100,7 @@ Page types are defined in §7. "Transitional" entries stay for one release after
 
 | Section | Entry › child | Route (`/MasterListsPage/…`) | Type | Register |
 |---|---|---|---|---|
-| **Config** | Configuration | `configuration` | A Settings | C-01 |
+| **Config** | Configuration › Feature switches · Lab identity · Language & localization · Patients · Orders & samples · Results & validation · Workplans · Labels & barcodes · Notifications · Integrations & exchange · Storage & devices · Security & access · Menus & help · System & server | `configuration/switches` · `configuration/<area>` (ids in Appendix B) | A Settings | C-01 |
 | | Report Management | `reportManagement` | B Record list | C-02 |
 | | Workflow Settings *(transitional)* › Order Entry · Patient Entry · Result & Validation · Validation · Workplan · Non-Conformity | `SampleEntryConfigurationMenu` · `PatientConfigurationMenu` · `ResultConfigurationMenu` · `ValidationConfigurationMenu` · `WorkPlanConfigurationMenu` · `NonConformityConfigurationMenu` | legacy | C-03 to C-08 |
 | | Application Properties *(transitional)* | `commonproperties` | legacy | C-09 |
@@ -199,9 +199,9 @@ These apply to every admin page whatever its type. A rule that does not apply to
 
 | ID | Requirement |
 |---|---|
-| AS-4 | A child view that has its own fields, actions or Save is a **sidebar child with its own route** (D-003). Admin pages never use Carbon `Tabs`, a `ContentSwitcher` or an internal left rail **to switch between views** (D-404). A `ContentSwitcher` may serve as a filter over one list (CF-8). |
-| AS-5 | The same list narrowed (by area, type, status, domain) is an **in-page filter** in the toolbar, reflected in the URL. The test: would the user say they went *to* it, or that they *narrowed* the list? |
-| AS-6 | `Accordion` is used only for optional or advanced content inside a form, never to move between views. |
+| AS-4 | A child view that has its own fields, actions or Save is a **sidebar child with its own route** (D-003). Admin pages never use Carbon `Tabs`, a `ContentSwitcher` or an internal left rail **to switch between views** (D-404). A `ContentSwitcher` may serve as a filter over one list (for example Templates' Type filter, N-7). |
+| AS-5 | The same list narrowed (by type, status, domain) is an **in-page filter** in the toolbar, reflected in the URL. The test: would the user say they went *to* it, or that they *narrowed* the list? Configuration's areas are places the user goes to, so they are pages (D-418). |
+| AS-6 | `Accordion` is used only for optional or advanced content inside a form, never to move between views. The one page-level use is Configuration's **Setup settings** section (CF-8), which holds the rest of the same area's settings, not another view. |
 | AS-7 | A form taller than two screens offers jump links to its sections at the top. |
 
 ### 8.3 Lists (types A and B)
@@ -239,9 +239,9 @@ These apply to every admin page whatever its type. A rule that does not apply to
 
 | ID | Requirement |
 |---|---|
-| AS-24 | **Save** (primary) and **Cancel** (secondary) sit at the bottom of the open row, section or form, and stick to the bottom of the screen while the open area is taller than the screen. A page never shows two primary buttons. Closing, leaving, or opening another row with unsaved changes asks "Discard changes?" (D-407). |
+| AS-24 | **Save** (primary) and **Cancel** (secondary) sit at the bottom of the open row, section or form, and stick to the bottom of the screen while the open area is taller than the screen. A page never shows two primary buttons: while a row is open, the toolbar's **Add {thing}** is disabled and says "Save or cancel the open row first" (AS-42), so the open row's Save is the only primary. Closing, leaving, or opening another row with unsaved changes asks "Discard changes?" (D-407). |
 | AS-25 | A successful save closes the row and shows the stored value read back from the server, with a toast naming what was saved ("Saved provider title Dr."). A block of several settings says how many changed ("Saved 1 of 5 settings"). A change that needs a server restart says so in the toast. |
-| AS-26 | A failed save keeps everything the user entered, says what failed, and offers Retry. If the record changed since it was opened, the message names who changed it and when, and offers Reload. |
+| AS-26 | A failed save keeps everything the user entered, says what failed, and offers Retry. If the record changed since it was opened (409), the message names who changed it and when, and shows the user's own values beside the reloaded ones so they can re-apply them (AS-43). |
 | AS-27 | There are no page-level "unsaved changes" bars and no autosave. The one exception is a type E structure editor, which collects changes across the tree and saves them together after a summary (MC-5). |
 
 ### 8.7 Confirmation and danger
@@ -281,7 +281,7 @@ Admin pages are used rarely, under pressure (an accreditation visit, a go-live, 
 
 | ID | Requirement |
 |---|---|
-| AS-39 | **Show the common case first.** A page opens on what an administrator changes in normal operation; setup and advanced items are one click away and the page always says how many are hidden ("Showing 63 of 175 settings · Show all"). Nothing is hidden silently, and search always covers everything (CF-10). |
+| AS-39 | **Show the common case first.** A page opens on what an administrator changes in normal operation; setup and advanced items sit below it in a section that names its count ("Setup settings (17)"), one click to open, and open by default when there is nothing routine to show. Nothing is hidden silently, and search always covers everything (CF-10). |
 | AS-40 | **Every field, setting and switch says what it does.** One plain sentence, at most 30 words, visible without opening anything. For an on/off control it starts "When on, …" and says what the lab will see, and where. It never restates the label, never says "If true", never shows a raw key or `true`/`false` as the description, and names units in the label ("Timeout (seconds)"). Sentences are reused from `siteInformation.description.*` where they exist (Appendix B). |
 | AS-41 | **Say where a change shows.** When a setting changes another page (order entry, the printed report, the sign-in page), the open row names that page. When a setting only applies while another is on, the dependent control is disabled and says which switch turns it on (CF-17). |
 | AS-42 | **A disabled control always says why.** Inline text or a tooltip on focus and hover: "Turn on Use external patient source to set these", "Preview this template before activating it". A disabled button with no reason is a defect. |
@@ -290,9 +290,13 @@ Admin pages are used rarely, under pressure (an accreditation visit, a go-live, 
 | AS-45 | **Errors say what to do next.** Every error names the field or thing that failed, why in plain words, and the next step ("Enter a full address starting with https://"). No "Error while saving", no stack trace, no HTTP code alone. |
 | AS-46 | **One question at a time.** At most one modal is open; a modal never opens another. Confirmations follow AS-28 only, so they stay rare enough to be read. |
 | AS-47 | **Plain names, not codes.** Labels, columns and tags use words the lab uses. Element IDs, keys and database codes appear only in an open row's detail, in small monospace text, with Copy (MC-1, CF-25). Status values are translated words, not stored constants. |
-| AS-48 | **Small chunks.** A page or open row shows at most about seven groups or sections before the user scrolls; longer forms get jump links (AS-7); any list over about 20 rows gets search (AS-9); related settings form one block (CF-15) instead of a long list of separate rows. |
+| AS-48 | **Small chunks.** A page or open row shows at most about seven groups or sections before the user scrolls. When a page would hold more, split it into sidebar children (D-404) before reaching for jump links (AS-7); any list over about 20 rows gets search (AS-9); related settings form one block (CF-15) instead of a long list of separate rows. |
 | AS-49 | **One place for each thing.** A value has one editor (AS-20); a second way in lasts at most one release and says where the real one is (CF-39). A search for something that lives on another page finds a pointer to it (CF-44, AF-10). |
 | AS-50 | **Predictable layout.** Primary action bottom-left of the open area (Carbon order), Save always labelled Save, Cancel always Cancel; the same control type for the same kind of value on every page (Toggle for on/off, NumberInput for numbers with units, Select for fixed choices). |
+| AS-51 | **Warn about consequences the page can see.** When a value is valid but will cause trouble the page can already detect (a review rule a unit does not have enough people to sign, a required field with no default for existing records, a threshold that every recent result would exceed), say so in a warning notification beside the field before Save, name the consequence and the fix, and still allow Save. Only AS-29 dangers block. |
+| AS-52 | **One word, one meaning.** A term used as a label, tag or page name means one thing across admin. Before a new term ships, search the sidebar, the tags and `en.json`; if the word already names something else, choose another (D-417: "Feature switch", not "Module switch", because Modules is a page). |
+| AS-53 | **Stay findable.** A page that does nothing in the current state stays in the sidebar and explains the state and the switch that changes it, instead of disappearing (CF-45). Hiding is for permissions (AF-6) and installation type (Database Cleaning), not for state. |
+| AS-54 | **One navigation pattern.** Within admin the sidebar is the only navigation. A page has no second navigation column, area rail, tab bar or in-page menu (D-404, D-418); filters narrow a list but never stand in for pages. |
 
 ---
 
@@ -308,7 +312,7 @@ One row per page on `develop` (`92970fcc`) or planned. **Disposition:** *Specifi
 
 | # | Sidebar path | Route | Type | On `develop` | Governing spec | Disposition | Gaps against Part B |
 |---|---|---|---|---|---|---|---|
-| C-01 | Config › Configuration | `configuration` | A | Not built | §11 | Specified here | |
+| C-01 | Config › Configuration › *area* | `configuration/<area>` | A | Not built | §11 | Specified here | |
 | C-02 | Config › Report Management | `reportManagement` | B | Not built (Printed Report Configuration is) | §13 | Specified here | |
 | C-03 | Config › Workflow Settings › Order Entry | `SampleEntryConfigurationMenu` | legacy property table | Built, 22 settings | `order-entry-require-provider.md` (OGC-1143) for its one new setting | Remove one release after Configuration ships (CF-40) | Carries the cross-link banner (CF-39) until merged |
 | C-04 | … › Patient Entry | `PatientConfigurationMenu` | legacy | Built, 9 settings | | Remove (CF-40) | as C-03 |
@@ -317,7 +321,7 @@ One row per page on `develop` (`92970fcc`) or planned. **Disposition:** *Specifi
 | C-07 | … › Workplan | `WorkPlanConfigurationMenu` | legacy | Built, 3 settings | | Remove (CF-40) | as C-03 |
 | C-08 | … › Non-Conformity | `NonConformityConfigurationMenu` | legacy | Built, 4 settings | | Remove (CF-40) | Navigation Redesign labelled it "Non-Conformity Reasons" under Compliance, but it holds four switches about where non-conformities are reported, not a list of reasons (Appendix A) |
 | C-09 | Config › Application Properties | `commonproperties` | legacy key grid | Built, 61 keys from the server properties file on 313490dc; four (sender address, SMS keys, blind copy) have since moved to Channels or been retired, leaving 57 | | Remove (CF-40) | Saves change memory only and are lost at restart (L-10); Configuration shows these read-only until they persist (CF-33) |
-| C-19 | Config › Validation by Lab Unit | `labUnitValidation` | B | Built inside Result & Validation Configuration (`LabUnitOverrides.jsx`, `EffectivePolicy.jsx`, `/rest/validation-policy/lab-units`, #5069) | OGC-1364 v1 slice 2 | Move to its own route; Consistency pass | AS-10: "Show deactivated" becomes the Status filter. AS-1: shared header. The Effective policy list stays at the foot of the page. Shown only while Use the validation policy is on (AF-6) |
+| C-19 | Config › Validation by Lab Unit | `labUnitValidation` | B | Built inside Result & Validation Configuration (`LabUnitOverrides.jsx`, `EffectivePolicy.jsx`, `/rest/validation-policy/lab-units`, #5069) | OGC-1364 v1 slice 2 | Move to its own route; Consistency pass | AS-10: "Show deactivated" becomes the Status filter. AS-1: shared header. The Effective policy list stays at the foot of the page. Always in the sidebar; with the policy off it explains the state (CF-45, AS-53). Warns when a rule needs more signers than the unit has (CF-46, AS-51) |
 | C-10 | Config › Menu Configuration › Main Menu | `globalMenuManagement` | E | Built: one flat checkbox tree of about 300 nodes, no search, one Submit | §12 | Specified here | |
 | C-11 | … › Billing Menu | `billingMenuManagement` | C | Built | §12 | Specified here | |
 | C-12 | … › Non-Conform Menu | `nonConformityMenuManagement` | E | Built | §12 | Specified here | |
@@ -361,7 +365,7 @@ One row per page on `develop` (`92970fcc`) or planned. **Disposition:** *Specifi
 | A-06 | Automation › Batch Test Reassignment | `batchTestReassignment` | D | Built | | Consistency pass | Sidebar label shortens to "Batch Test Reassignment"; the page title keeps "and Cancelation". AS-36: hard-coded English; the success toast reads "User Information Added Succesfully." |
 | A-07 | Automation › Search Index | `SearchIndexManagement` | D | Built | | Consistency pass | Type D: say how long a rebuild takes, that it is safe to run twice, and when it last ran; the rebuild blocks with no progress (AS-43) |
 | A-08 | Automation › Logging | `loggingManagement` | D with a live log | Built | | Consistency pass | AS-44: success toast whatever happens; level not read back. AS-36: French "On" label reads "Le" |
-| A-10 | Automation › Modules | `modules` | B | Built (OGC-1577, #4954, 2026-11-05) | Module system | Check against Part B | Not reviewed in this pass; apply AS-1, AS-10, AS-40 when next touched |
+| A-10 | Automation › Modules | `modules` | B | Built (OGC-1577, #4954, 2026-11-05) | Module system | Consistency pass | AS-40, AS-52: the description says the page lists the code modules installed on this server and that features are turned on or off in Configuration › Feature switches, with a link (D-417). AS-1, AS-10 when next touched |
 | A-09 | Automation › Database Cleaning | `DatabaseCleaning` | D | Built, training installations only | | Consistency pass | AS-29, AS-30: mark and confirm by typing |
 | P-01 | Compliance › Sample Acceptance Checklist › All Domains · Clinical · Environmental · Vector | `SampleAcceptanceChecklist/<domain>` | B | Built | | Consistency pass | AF-11: breadcrumb parented under Order Entry Configuration. Raw HTML table with hard-coded colours; Active is a Select (AS-11). The enforcement level autosaves to Mandatory, which blocks reception, with no confirmation (AS-27, AS-29) and has a second editor in Configuration (AS-20: the page shows it read-only with a link). L-20: adding one domain item drops the lab-wide items for that domain |
 
@@ -423,38 +427,39 @@ Re-checked on `develop` `92970fcc` (2026-11-30). **Still open** unless the row s
 
 **Type A, Settings surface.** One page for every configuration setting OpenELIS has: the settings on the six Workflow Settings pages (including Result & Validation Configuration and its validation policy), Site Information, the lab name from Printed Report Configuration, and the 57 server-file keys Application Properties shows. 175 in all on `develop` 92970fcc (63 routine; Appendix B); the list is data-driven, not hard-coded. The other printed-report settings, including `reportPaperSize`, move to Report Management (§13). The ten `delivery.*` settings stay on Delivery Settings (D-413) and appear here as pointer rows (CF-44).
 
-- **Sidebar:** Config › Configuration, first entry.
-- **Breadcrumb:** `Home / Admin Management / Configuration`
-- **Route:** `/MasterListsPage/configuration`. Positions: `?area=<areaId>`, `?life=routine|setup|all`, `?q=<text>`, `?setting=<key>`, `?block=<blockId>`, `?switches=1`.
+- **Sidebar:** Config › Configuration, first entry. It is a group whose children are **Feature switches** and the thirteen areas, in CF-2 order. The group opens like any other (AF-4); there are no counts in the sidebar.
+- **Breadcrumb:** `Home / Admin Management / Configuration / <Area>` (Configuration is plain text: the group has no page of its own).
+- **Routes:** `/MasterListsPage/configuration/<areaId>` and `/MasterListsPage/configuration/switches`. Positions: `?q=<text>`, `?setting=<key>`, `?block=<blockId>`, `?was=<editorKey>`. A bare `configuration` link (with or without a query) opens the area of the named setting, or Lab identity, so every earlier link keeps working.
 
 ### 11.1 Layout
 
 ```
-Home / Admin Management / Configuration
-Configuration
-Every laboratory setting in one place. Search, or narrow the list by area.
-
-[Search by name, description or key ............]   ( Routine | Setup | All )   [ ] Module switches only
-Showing 63 of 175 settings · Show all
-
- Areas                     │ ORDERS & SAMPLES · 26 of 28
- All areas        63 of 175│  Require requesting provider ................................ Off
- Lab identity      1 of 9  │   Makes the requesting doctor mandatory when an order is registered.
- Language & loc.  6 of 13 │  GPS capture at collection                     3 settings     [Edit]
- Patients          5 of 14 │   Capture GPS coordinates  Off · Required accuracy 100 m · Timeout 10 s
- Orders & samples 26 of 28 │ ▌Accession number prefix                       Setup  12345   [Edit]
- …                         │ ▌ Lab numbers already issued keep the old prefix; pre-printed labels stop validating.
+Sidebar                        Home / Admin Management / Configuration / Orders & samples
+Config                         Orders & samples
+ ▾ Configuration               How an order is placed and a sample received.
+     Feature switches
+     Lab identity              [Search all settings by name, description or key ............]
+     Language & localization   28 settings: 26 changed in normal operation, 2 decided at setup.
+     Patients
+   ▌ Orders & samples           Require requesting provider ................................ Off  [Edit]
+     Results & validation        When on, an order cannot be saved without a requesting provider.
+     …                          GPS capture at collection                     3 settings       [Edit]
+   Report Management             Capture GPS coordinates  Off · Required accuracy 100 m · Timeout 10 s
+   …                            Lab Number Format   How lab numbers are built after the prefix.  Open
+                               ───────────────────────────────────────────────────────────────────
+                                ▸ Setup settings (2)
+                                  Decided when OpenELIS is installed and rarely changed after.
 ```
 
 ### 11.2 The list
 
 | ID | Requirement |
 |---|---|
-| CF-1 | The page lists every setting from the sources above in one continuous list. It never pages, in any view (AS-13). |
-| CF-2 | Settings sit under area headings, in this order: Lab identity · Language & localization · Patients · Orders & samples · Results & validation · Workplans · Labels & barcodes · Notifications · Integrations & exchange · Storage & devices · Security & access · Menus & help · System & server. Each setting's area is data (Dependency N-1); the draft assignment is Appendix B. |
-| CF-3a | A **Was on** filter (`?was=<editorKey>`) narrows the list to the settings a retired page used to hold; it appears only when set by a link or redirect, with Clear. |
-| CF-3 | The **Areas** filter on the left lists All areas and every area with its count in the current view. It narrows the list (AS-5); it is not navigation, and areas never appear in the sidebar. It defaults to All areas and sets `?area=`. |
-| CF-4 | An area with nothing in the current view is not rendered in the list; it stays in the Areas filter with "0 of N". |
+| CF-1 | Each area page lists every setting in that area in one continuous list. It never pages (AS-13). |
+| CF-2 | Settings belong to one area each; the areas are, in sidebar order: Lab identity · Language & localization · Patients · Orders & samples · Results & validation · Workplans · Labels & barcodes · Notifications · Integrations & exchange · Storage & devices · Security & access · Menus & help · System & server. Each setting's area is data (Dependency N-1); the draft assignment is Appendix B. |
+| CF-3a | A **Was on** link (`configuration?was=<editorKey>`, used by the CF-40 redirects) opens a result view across areas listing the settings a retired page used to hold, grouped by area, with Clear. |
+| CF-3 | **Areas are pages.** Each area is a child of the Configuration group in the sidebar with its own route (`configuration/<areaId>`), title (the area name) and one-line subtitle (the area description, Appendix B). There is no Areas column and no All areas view (D-418, AS-54). |
+| CF-4 | An area with no settings of its own (Notifications) shows only its link rows (CF-5), with the sentence "This area has no settings of its own. They are on the pages below." |
 | CF-5 | Pages that are not settings but belong to an area appear in that area as a labelled link row with its one-line description: Site Branding, Locations & Organizations and Report Management (Lab identity), Languages and Translations (Language & localization), Lab Number Format (Orders & samples, next to the accession number prefix), Validation by Lab Unit and Macro Library (Results & validation), Label Presets (Labels & barcodes), the Notifications pages Delivery Settings, Channels, Templates, Distribution Lists and Triggers (Notifications, CF-5b), External Connections (Integrations & exchange), Menu Configuration (Menus & help), Search Index and Logging (System & server). |
 | CF-5b | **Notifications area.** The lab-wide delivery settings live on **Notifications › Delivery Settings**, as built in OGC-439 (D-413, superseding D-241): `delivery.retryDelays`, `delivery.defaultFormat`, `delivery.holdMinutes`, `delivery.sendPartials`, `delivery.labContact`, `delivery.location`, `delivery.centralAddress`, `delivery.secureLinks`, `delivery.linkDays`, `delivery.countryCode`. Configuration does not edit them (AS-20, one editor). The area holds link rows to Delivery Settings, Channels, Templates, Distribution Lists and Triggers (CF-5), and search finds each delivery setting as a pointer row (CF-44). The area is rendered even though it has no settings of its own (exception to CF-4). The sender address is owned by Channels. `org.openelisglobal.mail.bcc` is retired (Result Delivery FR-H5) and not listed. Delivery Settings itself must meet AS-40: each field shows its description from Appendix B's Notifications note. Editing needs `notification:manage` once privilege-based access lands; until then the Admin role (CF-42). |
 | CF-5a | Lab identity shows the laboratory time zone from the distribution configuration as a read-only information row (D-075), so it keeps a home when Site Information is retired. It is not counted as a setting. |
@@ -465,13 +470,13 @@ Showing 63 of 175 settings · Show all
 | ID | Requirement |
 |---|---|
 | CF-7 | Every setting is **Setup** (decided when the lab is installed) or **Routine** (changed while the lab runs). This is data (N-1). All members of a block share one lifecycle, so a view never shows half a block. |
-| CF-8 | A segmented control offers Routine · Setup · All. **Routine is the default view** (Casey, 2026-10-02). |
-| CF-9 | Whenever the view hides settings the page says so in numbers, next to the control: "Showing 63 of 175 settings · Show all". Area headings and the Areas filter both read "{n} of {N}" (AS-14). |
-| CF-10 | Search always covers **every** setting whatever the view, and each result shows its area and, when it is outside the current view, its lifecycle. |
-| CF-11 | When every match lies outside the current view, the list says so above them: "No routine settings match 'configuration.dir'. 1 setup setting matches:" followed by the match. A filter never produces a silent "nothing found". |
-| CF-12 | In the Setup view each setting still at its shipped default carries a gray "Default" tag, so an implementer sees what is undecided. |
-| CF-13 | A setting shown outside its own lifecycle view carries a small lifecycle tag (Routine or Setup). |
-| CF-14 | **Module switches only** narrows the list to the settings that turn a whole module or connection on or off (eleven on `develop` 92970fcc: EQA samples, contact tracing, electronic orders, client registry search, external patient source, electronic signatures, the validation policy, freezer monitoring, unified Results Entry, Odoo billing, SAML sign-on). This replaces the Feature Flags page earlier plans proposed (D-410). Whether a setting is a module switch is data (N-1). |
+| CF-8 | An area page lists its **Routine** settings first, then its link rows, then a **Setup settings ({n})** section under a heading that says "Decided when OpenELIS is installed and rarely changed after." The section is collapsed, except that it is open when the area has no routine settings (Labels & barcodes, Integrations & exchange, Storage & devices, Security & access, Menus & help, System & server on `develop`) and when a link names a setup setting. There is no Routine / Setup / All control (D-418; Routine first is Casey, 2026-10-02). |
+| CF-9 | Each area page says what it holds in numbers under the search: "28 settings: 26 changed in normal operation, 2 decided at setup." (AS-14, AS-39). |
+| CF-10 | The search field on every area page searches **every** setting in every area. While a search is applied the page shows the matches from all areas grouped under area headings, each heading with an Open area link, and each setup setting tagged Setup. Clear search returns to the area. |
+| CF-11 | The count above search results says where the matches are: "3 settings match 'barcode' in all areas, and 1 more is set on another page." A search never produces a silent "nothing found" (CF-21). |
+| CF-12 | In a Setup settings section each setting still at its shipped default carries a gray "Default" tag, so an implementer sees what is undecided. |
+| CF-13 | In search results and on Feature switches, a setup setting carries a small Setup tag. Inside its own area the section heading says it, so no tag is shown. |
+| CF-14 | **Feature switches** (`configuration/switches`, the first child of the Configuration group) lists, grouped by area, the settings that turn a whole module or connection on or off (eleven on `develop` 92970fcc: EQA samples, contact tracing, electronic orders, client registry search, external patient source, electronic signatures, the validation policy, freezer monitoring, unified Results Entry, Odoo billing, SAML sign-on). This replaces the Feature Flags page earlier plans proposed (D-410). Whether a setting is a module switch is data (N-1). Each also stays in its own area. The tag on these settings reads **Feature switch**; "module" is reserved for the installed code modules listed on Automation › Modules (A-10, AS-52, D-417). |
 
 ### 11.4 Blocks of settings that form one decision
 
@@ -486,7 +491,7 @@ Showing 63 of 175 settings · Show all
 
 | ID | Requirement |
 |---|---|
-| CF-19 | The search field stays in view while the list scrolls and filters as the user types. It matches the label, the description, the guidance text and the **raw key**, so `login.saml.entityId` and "SAML" both find the SAML block. `?q=` opens the page with a search applied (the admin home uses this, AF-10). |
+| CF-19 | The search field stays in view while the list scrolls and filters as the user types. It matches the label, the description, the guidance text and the **raw key**, so `login.saml.entityId` and "SAML" both find the SAML block. `?q=` opens a search across all areas (the admin home uses this, AF-10). |
 | CF-20 | A search matching any member of a block returns the whole block, with the matching member highlighted. |
 | CF-21 | A search that finds nothing anywhere names the text and offers Clear search. |
 
@@ -507,7 +512,7 @@ Showing 63 of 175 settings · Show all
 | ID | Requirement |
 |---|---|
 | CF-28 | Settings that can lose data, lock people out or cannot be undone are marked as AS-29 describes, and saving one asks for its label to be typed (AS-30). On a read-only server-file row the marking is a warning only, until that row becomes editable (CF-33). Thirteen on `develop` (Appendix B), seven of them editable here today, among them: `TrainingInstallation` ("Can permanently delete every patient and sample record"), `Accession number prefix` ("Lab numbers already issued keep the old prefix; pre-printed labels with the old prefix stop validating"), `requireLabUnitAtLogin` ("Can lock people out of OpenELIS or of work they can reach today"), the four character rules ("Narrowing a rule can stop existing records being saved"), the five SAML keys and `configuration.dir`. |
-| CF-29 | Whether a setting is marked, and its sentence, are data (N-1). The red marking is the only danger signal; the other tags on this page are informational and gray or purple: Routine / Setup (CF-13), Default (CF-12), Module switch (CF-14), Server file (CF-33). |
+| CF-29 | Whether a setting is marked, and its sentence, are data (N-1). The red marking is the only danger signal; the other tags on this page are informational and gray or purple: Routine / Setup (CF-13), Default (CF-12), Feature switch (CF-14), Server file (CF-33). |
 | CF-30 | Marking sentences and their confirmation text are translated into French before release (AS-36). |
 
 ### 11.8 Secrets and server-file settings
@@ -543,6 +548,8 @@ Showing 63 of 175 settings · Show all
 |---|---|
 | CF-43 | **Results & validation area.** It takes over Result & Validation Configuration (OGC-1364 v3) whole: its groups become blocks in the same order (Validation policy, Validation, Result entry, Technician name on results, Modification rejection and retest, Release and display, Access and privacy, Pathology stages, Pathology identifiers, Pathology bench, Microbiology; the built page's one Pathology group is split in three to keep blocks small, AS-48), with its plain names and descriptions. The **Validation policy** block has Use the validation policy as its switch (CF-17) and edits the policy (which results need review, number of reviews, the role that signs level 1) with the built `ValidationPolicyEditor`, including its refusals and its warning about blocked self-validation; under it a one-line summary of what the policy does to clean and flagged results, and a link to Validation by Lab Unit (C-19). While the policy is on, `validate all results` is not listed, as built. A setting saved from an outdated page is refused with the built 409 check and the AS-43 message. |
 | CF-44 | **Pointer rows.** A search that matches a setting another page owns (the ten `delivery.*` settings on Delivery Settings, the printed-report settings on Report Management, the sender address on Channels, the time zone in the distribution configuration) shows it as a gray pointer row: label, description, current value, "Set on {page}" and **Open {page}**, which opens that page at the field. A pointer row has no editor, is not counted in "n of N", and never appears unless searched for or in its area's link row. |
+| CF-45 | **Validation by Lab Unit while the policy is off.** The page stays in the sidebar. With Use the validation policy off it shows, in place of the list, "Lab-unit rules are not in use", says every unit follows Validate every result, says its saved rules are kept and apply again when the policy is turned on, and offers Open the validation policy (`configuration?setting=useMultiLevelValidation`) (AS-53, D-419). |
+| CF-46 | **Not enough signers.** Because one person signs at most one review of a result, a rule whose roles need more different people than the unit has users with those roles shows, in the open row before Save, a warning: "Results in this unit would wait. TB has 1 user with the Validation role; this rule needs 2 different people with it." with a link to Users; Save stays enabled (AS-51). A saved rule in that state shows a "Not enough signers" tag on its row. The count comes from the users with the role in that lab unit (`/rest/validation-policy/lab-units` gains a per-role count, N-18). |
 
 ---
 
@@ -796,24 +803,25 @@ New keys are added to `frontend/src/languages/en.json`; other languages follow t
 | Key | English | Status |
 |---|---|---|
 | `admin.configuration.title` | Configuration | NEW |
-| `admin.configuration.subtitle` | Every laboratory setting in one place. Search, or narrow the list by area. | NEW |
-| `admin.configuration.search` | Search by name, description or key | NEW |
-| `admin.configuration.areas` | Areas | NEW |
-| `admin.configuration.allAreas` | All areas | NEW |
-| `admin.configuration.life.routine` | Routine | NEW (do **not** point at `common.routine`, which means routine testing as opposed to study testing) |
-| `admin.configuration.life.setup` | Setup | NEW |
-| `admin.configuration.life.routineHint` | Settings changed while the lab is running | NEW |
-| `admin.configuration.life.setupHint` | Set once when the lab is installed | NEW |
-| `admin.configuration.switchesOnly` | Module switches only | NEW |
-| `admin.configuration.showing` | Showing {0} of {1} settings | NEW |
-| `admin.configuration.showAll` | Show all | NEW |
-| `admin.configuration.outsideView` | No {view} settings match "{text}". {count, plural, one {# {other} setting matches:} other {# {other} settings match:}} | NEW (ICU plural) |
-| `admin.configuration.matchAll` | {count, plural, one {# setting matches "{text}" across all areas and lifecycles} other {# settings match "{text}" across all areas and lifecycles}} | NEW (ICU plural) |
-| `admin.configuration.allSettings` | All {0} settings | NEW |
+| `admin.configuration.title` is the group label only; each area page uses its area name and description as title and subtitle (`admin.configuration.area.<id>`, `admin.configuration.area.<id>.desc`) | | NEW |
+| `admin.configuration.search` | Search all settings by name, description or key | NEW |
+| `admin.configuration.featureSwitches` | Feature switches | NEW |
+| `admin.configuration.featureSwitches.desc` | Settings that turn a whole feature or connection on or off, from every area. | NEW |
+| `admin.configuration.setupSection` | Setup settings ({0}) | NEW |
+| `admin.configuration.setupSection.desc` | Decided when OpenELIS is installed and rarely changed after. | NEW |
+| `admin.configuration.areaCount` | {total} settings: {routine} changed in normal operation, {setup} decided at setup. | NEW (ICU plural) |
+| `admin.configuration.noOwnSettings` | This area has no settings of its own. They are on the pages below. | NEW |
+| `admin.configuration.openArea` | Open area | NEW |
+| `admin.configuration.matchAll` | {count, plural, one {# setting matches "{text}" in all areas} other {# settings match "{text}" in all areas}} | NEW (ICU plural) |
 | `admin.configuration.wasFilter` | Was on {0} | NEW |
 | `admin.configuration.ownPage` | Its own page | NEW |
 | `admin.configuration.openPage` | Open {0} | NEW |
-| `admin.configuration.tag.moduleSwitch` | Module switch | NEW |
+| `admin.configuration.tag.featureSwitch` | Feature switch | NEW |
+| `admin.configuration.tag.setup` | Setup | NEW |
+| `modules.admin.description` | Modules installed in this OpenELIS instance. Install, disable or remove a module in the deployment's modules directory and restart; this page only shows what the registry found. To turn a feature on or off, see Configuration › Feature switches. | CHANGED (D-417) |
+| `admin.labUnitValidation.notInUse.title` | Lab-unit rules are not in use | NEW (CF-45) |
+| `admin.labUnitValidation.shortfall` | Results in this unit would wait. {unit} has {have, plural, one {# user} other {# users}} with the {role} role; this rule needs {need} different people with it. | NEW (CF-46) |
+| `admin.labUnitValidation.tag.shortfall` | Not enough signers | NEW (CF-46) |
 | `admin.configuration.tag.serverFile` | Server file | NEW |
 | `admin.configuration.confirm.title` | Confirm this change | NEW |
 | `admin.configuration.timeZone` | Laboratory time zone | NEW |
@@ -908,7 +916,7 @@ New decisions take **D-400 to D-416**. v1.0 and v1.1 numbered the first thirteen
 | D-406 | Deactivated records are reached through a Status filter (Active, Inactive, All), default Active, kept in the URL | Makes D-002's "show deactivated" affordance one concrete control, matching the shipped reference list | GLOBAL | Refines D-002 |
 | D-407 | Admin saving: Save and Cancel in the open row or section, sticky; unsaved-changes guard; value read back; entries kept on failure; no page-level dirty bars; no autosave; structure editors save after a summary | A save that is not read back hid silent failures; page-level bars and autosave each appeared once and confused the rest | GLOBAL | |
 | D-408 | One danger marking: red stripe plus a plain sentence, only for changes that lose data, lock people out or cannot be undone; saving needs the item's name typed | A marking on everything means nothing; category words do not say what will happen | GLOBAL | |
-| D-409 | Configuration replaces the property tables, Site Information and Application Properties: Routine view by default with "n of N" and search across all; old pages merge one release later; server-file properties read-only until persisted; secrets never displayed | One place to find any setting, without claiming changes OpenELIS does not keep | FEATURE | Casey 2026-10-02 (Routine default, merge after one release); the delivery settings part was reversed by D-413 (they stay on Delivery Settings) |
+| D-409 | Configuration replaces the property tables, Site Information and Application Properties: Routine view by default with "n of N" and search across all; old pages merge one release later; server-file properties read-only until persisted; secrets never displayed | One place to find any setting, without claiming changes OpenELIS does not keep | FEATURE | Casey 2026-10-02 (Routine default, merge after one release); the delivery settings part was reversed by D-413 (they stay on Delivery Settings) Its Areas filter and Routine / Setup / All control are replaced by D-418. |
 | D-410 | There is no Feature Flags page. Module switches are Configuration settings with a "Module switches only" filter; menu visibility stays in Menu Configuration | A second page for the same booleans would recreate two doors | FEATURE | Supersedes D-020; Casey 2026-10-02 |
 | D-411 | Menu Configuration is one tree editor behind four sidebar children (Main, Billing, Non-Conform, Patient); Study Menu and MenuStatement are removed | Each scope is its own tree with its own save (D-003); one implementation instead of five | FEATURE | Casey 2026-10-02 |
 | D-412 | Settings surfaces never page; record lists that can exceed 100 rows page on the server (25, 50, 100) and always say "n of N" | A page boundary hid a whole integration's switch; long catalogs still need paging | GLOBAL | |
@@ -916,6 +924,9 @@ New decisions take **D-400 to D-416**. v1.0 and v1.1 numbered the first thirteen
 | D-414 | Result & Validation Configuration folds into Configuration's Results & validation area with its groups, names and descriptions; its lab-unit overrides become **Validation by Lab Unit**, a record list of their own | One place for settings; overrides are records, not settings | FEATURE | Casey 2026-11-30 |
 | D-415 | Configuration areas are decided by product, not by a findability test: Language & display is renamed **Language & localization** and takes the address and geographic label block and the phone number format block from Patients; accession number prefix, banner heading, referral threshold, character rules, lab unit at login, training installation and translation override keep their draft areas. Areas move later if support tickets show people look elsewhere | Few administrators are available to test; areas are cheap to move because they are data (N-1) | FEATURE | Casey 2026-11-30; closes Q-1 |
 | D-416 | Admin pages are calm by default (AS-39 to AS-50): common case first with counts of what is hidden, a description for every setting, disabled controls say why, nothing typed is lost, no false success, errors persist and say what to do | The 2026-10 audit found overwhelm and silent failure on most legacy pages | GLOBAL | Casey 2026-11-30 |
+| D-417 | The settings that turn a whole feature or connection on or off are **Feature switches** (tag, sidebar entry, strings); "module" names only the installed code modules on Automation › Modules, whose description points to Feature switches | Two meanings of "module" sent admins to a read-only page to turn a feature on | FEATURE | Casey 2026-12-01; renames D-410's filter |
+| D-418 | Configuration's areas are sidebar children of a Configuration group, one route each; an area page shows routine settings first and a Setup settings section below; search on any area covers all settings; no Areas column, All areas view or Routine / Setup / All control | Matches how every other multi-view admin page loads (D-404), gives the list the full width, and ends the 63-setting scroll | FEATURE | Casey 2026-12-01; replaces the Areas filter and lifecycle control in D-409 and CF-3, CF-8 of v1.2 |
+| D-419 | Validation by Lab Unit stays in the sidebar whatever the policy state and explains the off state; a rule that needs more signers than the unit has is warned about, not blocked | A page that vanishes with a switch is not found again; a stuck rule otherwise shows up only as results that never release | FEATURE | Casey 2026-12-01 |
 
 Also: **D-111** and **D-112** move from provisional to active (applied across admin by AS-11 and AS-32). **D-104** is narrowed for admin lists by D-111 and D-405 (no row overflow menu). **D-068** is amended: the Compliance section holds the Sample Acceptance Checklist; the four non-conformity reporting switches are settings in Configuration. **D-075** keeps its read-only time zone, shown in Configuration (CF-5a). **D-156** keeps its decision; its placement becomes Config › Report Management. The design addendum's "Show deactivated toggle" and "modals for 5+ sections" lines must change in the same pull request that logs D-405 and D-406, or `/analyze` will flag every conforming page.
 
@@ -937,7 +948,7 @@ Also: **D-111** and **D-112** move from provisional to active (applied across ad
 
 ### 19.1 Frame
 
-- [ ] **AF-AC-1** The Admin sidebar shows Config, Organization, Resources, Automation and Compliance in that order with the entries of §3.1; no destination appears twice; Environmental Compliance Standards, Container Types, Macro Library, Validation by Lab Unit, Modules and the Notifications group (Triggers, Templates, Channels, Delivery Settings) open from the sidebar; Sent Messages does not appear in the Admin sidebar.
+- [ ] **AF-AC-1** The Admin sidebar shows Config, Organization, Resources, Automation and Compliance in that order with the entries of §3.1; no destination appears twice; Environmental Compliance Standards, Container Types, Macro Library, Validation by Lab Unit, Modules and the Notifications group (Triggers, Templates, Channels, Delivery Settings) open from the sidebar; Sent Messages does not appear in the Admin sidebar. The Configuration entry is a group whose children are Feature switches and the thirteen areas.
 - [ ] **AF-AC-2** No two top-level entries share an icon; section headings and children carry none.
 - [ ] **AF-AC-3** The admin home shows the same entries as the sidebar, in the same order. Typing "barcode" leaves the Label Presets tile and offers "Search settings for "barcode"", which opens Configuration with that search applied.
 - [ ] **AF-AC-4** Every admin page's breadcrumb starts `Home / Admin Management`. Language Management, Translation Management, Site Branding, the Sample Acceptance pages, the three vector pages, Environmental Compliance Standards, Programs and Provider Titles follow AF-11 to AF-13.
@@ -954,26 +965,28 @@ Also: **D-111** and **D-112** move from provisional to active (applied across ad
 - [ ] **AS-AC-6** History shows who changed the title, when, and the old and new value; no reason was asked.
 - [ ] **AS-AC-7** With the keyboard only, a user can search, open a row, edit, save and reach History; focus returns to the Edit button on close.
 - [ ] **AS-AC-8** No page in the admin renders a Carbon `Tabs` component.
-- [ ] **AS-AC-9** Calm check, run on every page a slice touches: every field and switch shows a description (no raw key, no "If true"); every disabled control says why; with the network blocked, a save keeps the entries and the error stays on screen until dismissed; no success message appears before the server answers; no modal opens from another modal; the page says how many items a default view or filter hides.
+- [ ] **AS-AC-9** Calm check, run on every page a slice touches: every field and switch shows a description (no raw key, no "If true"); every disabled control says why; with the network blocked, a save keeps the entries and the error stays on screen until dismissed; no success message appears before the server answers; no modal opens from another modal; the page says how many items a default view or filter hides. Also: no page has a second navigation column or tab bar (AS-54); no page disappears from the sidebar because of a setting (AS-53); no label or tag uses a word that names something else in admin (AS-52); a list page with an open row shows one primary button (AS-24).
 
 ### 19.3 Configuration
 
-- [ ] **CF-AC-1** On the reference stack (CF-23a), the page opens on Routine and says "Showing 63 of 175 settings"; the Areas filter shows "n of N" per area; nothing pages.
-- [ ] **CF-AC-2** In Routine, searching `configuration.dir` shows "No routine settings match 'configuration.dir'. 1 setup setting matches:" with that setting listed below it.
+- [ ] **CF-AC-1** On the reference stack (CF-23a), the Configuration group in the sidebar lists Feature switches and the thirteen areas; Orders & samples says "28 settings: 26 changed in normal operation, 2 decided at setup.", lists the routine settings with its Setup settings section collapsed below; Integrations & exchange opens with its Setup section open; there is no Areas column; nothing pages.
+- [ ] **CF-AC-2** On Patients, searching `configuration.dir` shows "1 setting matches 'configuration.dir' in all areas" with that setting under System & server, tagged Setup, with an Open area link.
 - [ ] **CF-AC-3** Searching "SAML" returns the SAML block with every member; searching "Modbus" returns the Freezer monitoring block with both ports.
-- [ ] **CF-AC-4** Use external patient source is visible in the Integrations & exchange area in the Setup view with its address, username and password, without any paging.
+- [ ] **CF-AC-4** Use external patient source is visible on Integrations & exchange, in the open Setup settings section, with its address, username and password, without any paging.
 - [ ] **CF-AC-5** Changing the 24-hour clock saves, closes the row and shows the value read back; reloading shows the same value.
 - [ ] **CF-AC-6** Training installation shows a red stripe and its sentence while closed; saving it asks for "Training installation" to be typed and does nothing until it matches.
 - [ ] **CF-AC-7** The service password row reads "Set" or "Not set"; the browser's network responses for the page contain no password value.
 - [ ] **CF-AC-8** Every `org.openelisglobal.*` and `org.itech.*` key shows read-only with the server-file note and a working Copy key.
 - [ ] **CF-AC-9** The banner heading edits as one input per active language; saving French does not change English.
-- [ ] **CF-AC-10** Opening `?setting=configuration.dir` from the Routine default switches the view so the setting shows, opens and highlights it.
-- [ ] **CF-AC-11** On the reference stack, Module switches only shows eleven settings.
+- [ ] **CF-AC-10** Opening `configuration?setting=configuration.dir` goes to `configuration/system`, opens the Setup settings section, and opens and highlights the setting.
+- [ ] **CF-AC-11** On the reference stack, Feature switches lists eleven settings grouped by area; no page or tag in admin uses the words "Module switch"; the Modules page description links to Feature switches.
 - [ ] **CF-AC-12** Saving the GPS block after changing only the timeout says "Saved 1 of 3 settings" and the audit trail records one change.
 - [ ] **CF-AC-13** During the transition release each old settings page shows the cross-link notification; after the merge release each old route opens the matching Configuration area with the moved notification.
-- [ ] **CF-AC-14** `configuration?area=notifications` shows the link rows to Delivery Settings, Channels, Templates, Distribution Lists and Triggers and no settings; searching "retry" shows `delivery.retryDelays` as a pointer row reading "Set on Delivery Settings" whose Open link lands on that field.
+- [ ] **CF-AC-14** `configuration/notif` shows the link rows to Delivery Settings, Channels, Templates, Distribution Lists and Triggers and no settings; searching "retry" shows `delivery.retryDelays` as a pointer row reading "Set on Delivery Settings" whose Open link lands on that field.
 - [ ] **CF-AC-15** With the validation policy on, the Results & validation area shows the Validation policy block with its summary and the link to Validation by Lab Unit, and does not list `validate all results`; with it off, the block's members are disabled with the reason and `validate all results` is listed under Validation. Saving a setting another user changed after the page loaded is refused with the AS-43 message.
 - [ ] **CF-AC-16** Every setting row on the reference stack shows a description of at most 30 words that is not its label (checked against Appendix B).
+- [ ] **CF-AC-17** With the validation policy off, Validation by Lab Unit is still in the sidebar and shows "Lab-unit rules are not in use" with Open the validation policy; turning the policy on shows the saved rules unchanged.
+- [ ] **CF-AC-18** In a unit with one Validation user, setting a rule to two reviews by Validation shows the not-enough-signers warning before Save, Save still works, and the saved row carries "Not enough signers".
 
 ### 19.4 Menu Configuration
 
@@ -1062,7 +1075,7 @@ The area, lifecycle, block, marking and **description** for every setting on `de
 | System & server (`system`) | Server-level settings, page sizes and maintenance | 9 | 0 |
 | **Total** | | **175** | **63** |
 
-Marked settings: 13. Module switches: 11. Blocks: 42. Server-file keys: 57.
+Marked settings: 13. Feature switches: 11. Blocks: 42. Server-file keys: 57.
 
 Not listed, by design: the ten `delivery.*` settings (Delivery Settings owns them, D-413; Configuration shows pointer rows), `reportPaperSize` and the other printed-report settings (Report Management), `facilityOrganizationId` and `reportPrintQueueInstallDate` (set by the system, never edited), `org.openelisglobal.mail.from` (Channels) and `org.openelisglobal.mail.bcc` (retired). The four `pathology.identifier.*` settings, scan verification and prior results rows, and the two microbiology breakpoint defaults arrived on `develop` after v1.1 and are new here.
 
@@ -1153,9 +1166,9 @@ Not listed, by design: the ten `delivery.*` settings (Delivery Settings owns the
 | `sample id required` | Require the requester's sample ID | When on, reporting a non-conformity requires the sample ID the requester gave. | NonConformity | boolean | Routine | Where non-conformities are reported |  |
 | `sortQaEvents` | Sort non-conformity reasons alphabetically | When on, non-conformity reasons are listed A to Z instead of in their set order. | NonConformity | boolean | Routine | Where non-conformities are reported |  |
 | `Accession number prefix` | Accession number prefix | The site code at the start of every lab number. The rest of the format is on Lab Number Format. | Site Information | text | Setup |  | **Marked:** Lab numbers already issued keep the old prefix; pre-printed labels with the old prefix stop validating |
-| `contactTracingEnabled` | Contact tracing fields | When on, order entry has fields to link a patient to the case they were in contact with. | Order Entry | boolean | Routine |  | Module switch |
+| `contactTracingEnabled` | Contact tracing fields | When on, order entry has fields to link a patient to the case they were in contact with. | Order Entry | boolean | Routine |  | Feature switch |
 | `referralStuckThresholdDays` | Days before a referral is flagged as stuck | How many days a sample sent to a reference laboratory can wait for results before it is flagged as stuck. | Site Information | number | Routine |  |  |
-| `eqaEnabled` | EQA samples | When on, order entry can mark a sample as an external quality assessment (EQA) sample. | Order Entry | boolean | Routine |  | Module switch |
+| `eqaEnabled` | EQA samples | When on, order entry can mark a sample as an external quality assessment (EQA) sample. | Order Entry | boolean | Routine |  | Feature switch |
 | `auto-fill collection date/time` | Fill collection date and time at registration | When on, the collection date and time are filled in with the time the order is registered. | Order Entry | boolean | Routine |  |  |
 | `Program` | Program on orders | When on, order entry asks which program an order belongs to. | Order Entry | boolean | Setup |  |  |
 | `consentRequiredForCollection` | Require consent before collection | When on, a sample cannot be collected until the patient's consent is recorded. | Site Information | boolean | Routine |  |  |
@@ -1169,7 +1182,7 @@ Not listed, by design: the ten `delivery.*` settings (Delivery Settings owns the
 
 | Key | Label | Description (closed row, CF-34) | Today on | Type | Life | Block | Marking / note |
 |---|---|---|---|---|---|---|---|
-| `useMultiLevelValidation` | Use the validation policy | When on, the validation policy below decides which results wait for review and how many reviews they need, in place of 'validate all results'. | Result Entry | boolean | Routine | Validation policy | Block switch (CF-17); Module switch |
+| `useMultiLevelValidation` | Use the validation policy | When on, the validation policy below decides which results wait for review and how many reviews they need, in place of 'validate all results'. | Result Entry | boolean | Routine | Validation policy | Block switch (CF-17); Feature switch |
 | `policy.scope` | Which results need review | Which results wait for a validator: all of them, only those with a flag or out of range, or none. | Result Entry (policy section) | choice: All results, Only results that need review, No review | Routine | Validation policy | Stored in `validation_policy`, not `site_information` (N-2 reads it) |
 | `policy.reviews` | Number of reviews | How many validators must sign a result before it is released. | Result Entry (policy section) | number: 0 or 1 in this version | Routine | Validation policy | Stored in `validation_policy` |
 | `policy.level1Role` | Role that signs level 1 | The role a validator needs to sign the first review. | Result Entry (policy section) | choice: role | Routine | Validation policy | Stored in `validation_policy` |
@@ -1191,7 +1204,7 @@ Not listed, by design: the ten `delivery.*` settings (Delivery Settings owns the
 | `showValidationFailureIcon` | Show the validation-failure icon on the Results page | When on, a result that failed validation is marked with an icon on the Results page. | Result Entry | boolean | Routine | Release and display |  |
 | `roleForPatientOnResults` | Mask patient identity for users without Patient Results access | When on, users without Patient Results access see results with the patient's identity masked. | Result Entry | boolean | Setup | Access and privacy |  |
 | `esigSessionTimeoutMinutes` | E-signature session timeout (minutes) | How long a signed-in electronic signature stays valid before the user must sign again. | Site Information | number | Setup | Electronic signatures |  |
-| `electronicSignatureEnabled` | Require electronic signatures | When on, saving and validating results asks for an electronic signature that meets 21 CFR Part 11. | Site Information | boolean | Setup | Electronic signatures | Block switch (CF-17); Module switch |
+| `electronicSignatureEnabled` | Require electronic signatures | When on, saving and validating results asks for an electronic signature that meets 21 CFR Part 11. | Site Information | boolean | Setup | Electronic signatures | Block switch (CF-17); Feature switch |
 | `pathology.stage.COVERSLIPPING.enabled` | Coverslipping & QC | When on, cases pass through the Coverslipping & QC stage. When off, the stage is skipped and cannot be chosen. | Result Entry | boolean | Setup | Pathology stages |  |
 | `pathology.stage.DECALCIFICATION.enabled` | Decalcification | When on, cases pass through the Decalcification stage. When off, the stage is skipped and cannot be chosen. | Result Entry | boolean | Setup | Pathology stages |  |
 | `pathology.stage.EMBEDDING.enabled` | Embedding | When on, cases pass through the Embedding stage. When off, the stage is skipped and cannot be chosen. | Result Entry | boolean | Setup | Pathology stages |  |
@@ -1207,7 +1220,7 @@ Not listed, by design: the ten `delivery.*` settings (Delivery Settings owns the
 | `pathology.caseView.priorResultsRows` | Rows in the prior results panel | How many of a patient's earlier pathology cases each case view lists before Show all. | Result Entry | number: 1 to 50 | Routine | Pathology bench |  |
 | `microbiologyDefaultBreakpointAuthority` | Default breakpoint authority | The breakpoint authority (for example CLSI or EUCAST) used when a susceptibility result does not name one. | Result Entry | choice: CLSI, EUCAST | Setup | Microbiology |  |
 | `microbiologyDefaultBreakpointVersion` | Default breakpoint version | The breakpoint edition used when a susceptibility result does not name one. | Result Entry | choice: edition | Setup | Microbiology |  |
-| `resultsEntryUnifiedRoute` | Unified Results Entry worklist | When on, Results opens on the single worklist for all lab units instead of the separate pages per unit. | Result Entry | boolean | Setup |  | Module switch |
+| `resultsEntryUnifiedRoute` | Unified Results Entry worklist | When on, Results opens on the single worklist for all lab units instead of the separate pages per unit. | Result Entry | boolean | Setup |  | Feature switch |
 
 #### Workplans
 
@@ -1241,7 +1254,7 @@ No settings of its own. The area shows link rows to Delivery Settings, Channels,
 | `patientSearchURL` | Service address | The address of the outside system that patient searches also look in. | Site Information | text (URL) | Setup | External patient source |  |
 | `patientSearchPassword` | Service password | The password OpenELIS uses to sign in to the outside patient system. It is never shown. | Site Information | secret | Setup | External patient source | Secret (CF-31) |
 | `patientSearchLogOnUser` | Service username | The account OpenELIS uses to sign in to the outside patient system. | Site Information | text | Setup | External patient source |  |
-| `useExternalPatientSource` | Use external patient source | When on, patient search also looks in the outside patient system set below. | Site Information | boolean | Setup | External patient source | Block switch (CF-17); Module switch |
+| `useExternalPatientSource` | Use external patient source | When on, patient search also looks in the outside patient system set below. | Site Information | boolean | Setup | External patient source | Block switch (CF-17); Feature switch |
 | `fhirContainerTypeDisplay` | Container type display name | The container name sent with specimens in FHIR messages. | Site Information | text | Setup | FHIR specimen container code |  |
 | `fhirContainerTypeCode` | Container type SNOMED CT code | The SNOMED CT code for the container sent with specimens in FHIR messages. | Site Information | text | Setup | FHIR specimen container code |  |
 | `org.openelisglobal.fhirstore.uri` | FHIR store address | The address of the FHIR server where OpenELIS keeps the records it shares with other systems. | Application Properties | text | Setup | FHIR store | Server file (CF-33) |
@@ -1258,7 +1271,7 @@ No settings of its own. The area shows link rows to Delivery Settings, Channels,
 | `org.openelisglobal.ocl.import.default.testsection` | Default lab unit for OCL imports | The lab unit given to tests imported from the Open Concept Lab when the import does not name one. | Application Properties | text | Setup | OCL import defaults | Server file (CF-33) |
 | `org.openelisglobal.ocl.import.default.sampletype` | Default sample type for OCL imports | The sample type given to tests imported from the Open Concept Lab when the import does not name one. | Application Properties | text | Setup | OCL import defaults | Server file (CF-33) |
 | `org.openelisglobal.odoo.baseUrl` | Odoo address | The address of the Odoo system that receives charges for ordered tests. | Application Properties | text | Setup | Odoo billing | Server file (CF-33) |
-| `org.openelisglobal.odoo.enabled` | Odoo billing | Whether ordered tests are sent to Odoo as charges. | Application Properties | text | Setup | Odoo billing | Block switch (CF-17); Module switch; Server file (CF-33) |
+| `org.openelisglobal.odoo.enabled` | Odoo billing | Whether ordered tests are sent to Odoo as charges. | Application Properties | text | Setup | Odoo billing | Block switch (CF-17); Feature switch; Server file (CF-33) |
 | `org.openelisglobal.odoo.database` | Odoo database | The Odoo database the charges go into. | Application Properties | text | Setup | Odoo billing | Server file (CF-33) |
 | `org.openelisglobal.odoo.username` | Odoo username | The account OpenELIS uses to sign in to Odoo. | Application Properties | text | Setup | Odoo billing | Server file (CF-33) |
 | `org.openelisglobal.odoo.map.testname.locale` | Test name language sent to Odoo | Which language's test names are sent to Odoo, so they match the products set up there. | Application Properties | text | Setup | Odoo billing | Server file (CF-33) |
@@ -1268,8 +1281,8 @@ No settings of its own. The area shows link rows to Delivery Settings, Channels,
 | `org.openelisglobal.remote.source.uri` | Remote order source address | The address electronic orders are collected from. | Application Properties | text | Setup | Remote order source | Server file (CF-33) |
 | `org.openelisglobal.remote.source.identifier` | Remote source identifier | Which senders' orders are collected from the remote source. | Application Properties | text | Setup | Remote order source | Server file (CF-33) |
 | `org.openelisglobal.remote.source.updateStatus` | Send status updates to the source | Whether OpenELIS tells the remote source when an order is received and completed. | Application Properties | text | Setup | Remote order source | Server file (CF-33) |
-| `external orders` | Accept electronic orders from other sites | When on, orders sent electronically by other sites can be received and registered here. | Order Entry | boolean | Setup |  | Module switch |
-| `enableClientRegistry` | Enable client registry search | When on, patient search also looks in the national client registry. | Site Information | boolean | Setup |  | Module switch |
+| `external orders` | Accept electronic orders from other sites | When on, orders sent electronically by other sites can be received and registered here. | Order Entry | boolean | Setup |  | Feature switch |
+| `enableClientRegistry` | Enable client registry search | When on, patient search also looks in the national client registry. | Site Information | boolean | Setup |  | Feature switch |
 | `org.openelisglobal.task.useBasedOn` | Link tasks to their orders (basedOn) | Whether tasks sent to other systems point to the order they belong to. Needed by some receiving systems. | Application Properties | text | Setup |  | Server file (CF-33) |
 | `fhirNonConformityCodes` | Non-conformity SNOMED CT codes | The SNOMED CT codes sent for each non-conformity reason in FHIR messages. | Site Information | text (JSON) | Setup |  |  |
 | `siteOrganizationFhirUuid` | This lab's FHIR Organization ID | This laboratory's identifier in FHIR messages. Other systems use it to know who sent a record. | Site Information | text | Setup |  |  |
@@ -1279,7 +1292,7 @@ No settings of its own. The area shows link rows to Delivery Settings, Channels,
 | Key | Label | Description (closed row, CF-34) | Today on | Type | Life | Block | Marking / note |
 |---|---|---|---|---|---|---|---|
 | `freezer.bacnet.udp.port` | BACnet UDP port | The network port used to read temperatures from freezers that use the BACnet protocol. | Site Information | number | Setup | Freezer monitoring |  |
-| `freezer.monitoring.enabled` | Freezer monitoring | When on, OpenELIS reads freezer temperatures and raises an alert when one goes out of range. | Site Information | boolean | Setup | Freezer monitoring | Block switch (CF-17); Module switch |
+| `freezer.monitoring.enabled` | Freezer monitoring | When on, OpenELIS reads freezer temperatures and raises an alert when one goes out of range. | Site Information | boolean | Setup | Freezer monitoring | Block switch (CF-17); Feature switch |
 | `freezer.modbus.tcp.port` | Modbus TCP port | The network port used to read temperatures from freezers that use the Modbus protocol. | Site Information | number | Setup | Freezer monitoring |  |
 | `freezer.modbus.timeout.ms` | Modbus timeout (ms) | How long OpenELIS waits for a Modbus freezer to answer before counting the reading as missed. | Site Information | number | Setup | Freezer monitoring |  |
 | `org.openelisglobal.freezermonitoring.modbus.initial-delay` | Delay before first poll | How long after the server starts the first freezer reading is taken. | Application Properties | text | Setup | Freezer monitoring schedule | Server file (CF-33) |
@@ -1293,7 +1306,7 @@ No settings of its own. The area shows link rows to Delivery Settings, Channels,
 | `org.itech.login.saml.entityId` | Entity identifier | How OpenELIS names itself to the identity provider. Must match what the identity provider expects. | Application Properties | text | Setup | SAML single sign-on | **Marked:** A wrong value can stop everyone signing in; Server file (CF-33) |
 | `org.itech.login.saml.metadatalocation` | Identity provider metadata address | Where OpenELIS reads the identity provider's settings from. | Application Properties | text | Setup | SAML single sign-on | **Marked:** A wrong value can stop everyone signing in; Server file (CF-33) |
 | `org.itech.login.saml.registrationId` | Registration name | The name OpenELIS uses for this identity provider connection. | Application Properties | text | Setup | SAML single sign-on | **Marked:** A wrong value can stop everyone signing in; Server file (CF-33) |
-| `org.itech.login.saml` | SAML sign-on | Whether people can sign in through an outside identity provider instead of an OpenELIS password. | Application Properties | text | Setup | SAML single sign-on | **Marked:** A wrong value can stop everyone signing in; Block switch (CF-17); Module switch; Server file (CF-33) |
+| `org.itech.login.saml` | SAML sign-on | Whether people can sign in through an outside identity provider instead of an OpenELIS password. | Application Properties | text | Setup | SAML single sign-on | **Marked:** A wrong value can stop everyone signing in; Block switch (CF-17); Feature switch; Server file (CF-33) |
 | `org.itech.login.saml.loginpage` | Show on the sign-in page | Whether the sign-in page offers the outside identity provider as a button. | Application Properties | text | Setup | SAML single sign-on | **Marked:** A wrong value can stop everyone signing in; Server file (CF-33) |
 | `requireLabUnitAtLogin` | Require lab unit at login | When on, everyone chooses a lab unit when they sign in and sees only that unit's work. | Site Information | boolean | Setup |  | **Marked:** Can lock people out of OpenELIS or of work they can reach today |
 
