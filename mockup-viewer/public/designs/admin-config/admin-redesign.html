@@ -152,6 +152,13 @@
  .pager{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--gray-70);padding:8px 12px;background:var(--gray-10)}
  a:focus,button:focus{outline:2px solid var(--blue);outline-offset:-2px}
  @media (max-width:900px){.nav{display:none}.cols{flex-direction:column}.areas{width:100%;position:static}main{padding:16px}}
+.lwbar{display:flex;gap:16px;align-items:center;justify-content:space-between;background:var(--gray-10,#f4f4f4);padding:10px 16px;margin:0 0 16px;font-size:14px}
+.lwbar a,.demo-note a{color:var(--blue);cursor:pointer}
+.note.err{background:#fff1f1;border-left-color:#da1e28;display:flex;justify-content:space-between;align-items:center}
+.demo{margin-left:auto;font-size:12px;color:#6f6f6f;display:flex;gap:6px;align-items:center}
+.demo-note{background:#f4f4f4;border-left-color:#8d8d8d}
+.empty.big{padding:40px 24px;text-align:left;max-width:640px}.empty.big h3{margin:0 0 8px}
+h3.sec{font-size:16px;margin:32px 0 4px}.tag.own{background:#d0e2ff;color:#0043ce}
 </style>
 </head>
 <body>
@@ -811,6 +818,115 @@ function ProviderTitles({ go }) {
   </div>);
 }
 
+/* ---------------- Validation by Lab Unit (C-19, CF-43, D-414) ---------------- */
+const LW = { scope: 'flagged', levels: ['Validation'] };
+const SCOPES = { all: 'Every result', flagged: 'Only results that need review', none: 'No review' };
+const SCOPE_D = { all: 'Every result waits for a validator, including normal ones.', flagged: 'Only results with a flag, an out-of-range value or a critical value wait; the rest are released when entered.', none: 'Results are released when entered. Use only for units with no clinical results.' };
+const ROLES = ['Validation', 'Biologist', 'Lab Director', 'Pathologist'];
+const UNITS = ['Biochemistry', 'Hematology', 'Immunology', 'Microbiology', 'Molecular Biology', 'Parasitology', 'Pathology', 'Serology', 'TB'];
+const LUO0 = [
+  { id: 1, unit: 'Molecular Biology', scope: 'all', levels: ['Validation', 'Biologist'], on: true },
+  { id: 2, unit: 'Pathology', scope: 'all', levels: ['Pathologist'], on: true },
+  { id: 3, unit: 'TB', scope: 'all', levels: ['Validation', 'Biologist'], on: true },
+  { id: 4, unit: 'Serology', scope: 'all', levels: ['Validation'], on: false },
+];
+const sentence = (p) => p.scope === 'none' ? 'Results are released without review.'
+  : `${p.scope === 'all' ? 'Every result gets' : 'Results that need review get'} ${p.levels.length === 1 ? `one review, by ${p.levels[0]}.` : `${p.levels.length} reviews in order: ${p.levels.join(', then ')}.`}`;
+
+function LabUnitValidation({ go }) {
+  const [policyOn, setPolicyOn] = useState(true);
+  const [rows, setRows] = useState(LUO0); const [status, setStatus] = useState('active'); const [q, setQ] = useState('');
+  const [open, setOpen] = useState(null); const [draft, setDraft] = useState(null); const [guard, setGuard] = useState(null); const [hist, setHist] = useState(null);
+  const [saving, setSaving] = useState(false); const [err, setErr] = useState(null); const [failNext, setFailNext] = useState(false);
+  const [toastNode, toast] = useToast();
+  const vis = rows.filter((r) => (status === 'all' || (status === 'active' ? r.on : !r.on)) && (!q || r.unit.toLowerCase().includes(q.toLowerCase())));
+  const taken = new Set(rows.map((r) => r.unit));
+  const free = UNITS.filter((u) => !taken.has(u));
+  const blank = () => ({ unit: '', scope: 'all', levels: ['Validation'], on: true });
+  const dirty = draft && open && JSON.stringify(draft) !== JSON.stringify(open === 'new' ? blank() : rows.find((r) => r.id === open));
+  const doOpen = (id) => { setOpen(id); setDraft(id === 'new' ? blank() : JSON.parse(JSON.stringify(rows.find((r) => r.id === id)))); setHist(null); setErr(null); };
+  const openRow = (id) => { if (dirty && id !== open) { setGuard(id); return; } doOpen(id); };
+  const setLevels = (n) => { const l = draft.levels.slice(0, n); while (l.length < n) l.push(ROLES[Math.min(l.length, ROLES.length - 1)]); setDraft({ ...draft, levels: l }); };
+  const save = () => {
+    if (!draft.unit) return;
+    setSaving(true); setErr(null);
+    setTimeout(() => {
+      setSaving(false);
+      if (failNext) { setFailNext(false); setErr('The rule for ' + draft.unit + ' was not saved because the server could not be reached. Your entries are kept; check the connection and press Save again.'); return; }
+      if (open === 'new') setRows([{ ...draft, id: Date.now() }, ...rows]); else setRows(rows.map((r) => (r.id === open ? { ...draft } : r)));
+      toast(`Saved. ${draft.unit}: ${sentence(draft)}`); setOpen(null); setDraft(null);
+    }, 700);
+  };
+  const setActive = (r, on) => {
+    setRows(rows.map((x) => (x.id === r.id ? { ...x, on } : x)));
+    if (!on) toast(`${r.unit} now follows the lab-wide rule.`, { label: 'Undo', fn: () => setRows((rs) => rs.map((x) => (x.id === r.id ? { ...x, on: true } : x))) });
+  };
+  const form = () => (<td colSpan={5}>
+    {err && <div className="note err" role="alert"><span>{err}</span><button className="btn gh sm" onClick={() => setErr(null)}>Dismiss</button></div>}
+    <div className="fld"><label htmlFor="lu-u">Lab unit</label>
+      {open === 'new'
+        ? <select id="lu-u" className="ti" autoFocus value={draft.unit} onChange={(e) => setDraft({ ...draft, unit: e.target.value })}><option value="">Choose a lab unit</option>{free.map((u) => <option key={u}>{u}</option>)}</select>
+        : <input id="lu-u" className="ti" disabled value={draft.unit} />}
+      <div className="help">{open === 'new' ? 'Only units without their own rule are listed. Each unit has at most one rule.' : 'The unit cannot be changed. To move this rule, switch it off and add one for the other unit.'}</div>
+      {open === 'new' && !draft.unit && <div className="help" style={{ color: 'var(--red)' }}>Choose a lab unit.</div>}</div>
+    <div className="fld"><label htmlFor="lu-s">Which results need review</label>
+      <select id="lu-s" className="ti" value={draft.scope} onChange={(e) => setDraft({ ...draft, scope: e.target.value })}>{Object.entries(SCOPES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
+      <div className="help">{SCOPE_D[draft.scope]}</div></div>
+    <div className="fld"><label htmlFor="lu-n">Number of reviews</label>
+      <select id="lu-n" className="ti" style={{ minWidth: 100, width: 120 }} disabled={draft.scope === 'none'} value={draft.levels.length} onChange={(e) => setLevels(+e.target.value)}>{[1, 2, 3].map((n) => <option key={n}>{n}</option>)}</select>
+      <div className="help">{draft.scope === 'none' ? 'Not used while Which results need review is No review.' : 'How many validators sign, one after another, before the result is released. A person signs at most one level of the same result.'}</div></div>
+    {draft.scope !== 'none' && draft.levels.map((l, i) => (<div className="fld" key={i}><label htmlFor={'lu-r' + i}>Role that signs review {i + 1}</label>
+      <select id={'lu-r' + i} className="ti" value={l} onChange={(e) => { const lv = [...draft.levels]; lv[i] = e.target.value; setDraft({ ...draft, levels: lv }); }}>{ROLES.map((r) => <option key={r}>{r}</option>)}</select>
+      {i === 0 && <div className="help">Only users with this role in {draft.unit || 'the unit'} can sign this review.</div>}</div>))}
+    <div className="note" style={{ margin: '8px 0' }}><span><b>In plain terms:</b> {draft.unit || 'This unit'}: {sentence(draft)} Shows on the Validation page for this unit's results.</span></div>
+    {open !== 'new' && <div className="meta"><a onClick={() => setHist(hist ? null : open)}>History</a></div>}
+    {hist && <div className="hist"><div><b>2026-11-18 10:02</b> · m.gomaa changed Number of reviews from 1 to 2</div><div><b>2026-11-16 14:30</b> · m.gomaa created the rule</div></div>}
+    <div className="foot"><button className="btn pri" disabled={(open === 'new' && !draft.unit) || saving} onClick={save}>{saving ? 'Saving…' : 'Save'}</button><button className="btn gh" disabled={saving} onClick={() => { setOpen(null); setDraft(null); setErr(null); }}>Cancel</button>
+      <label className="demo"><input type="checkbox" checked={failNext} onChange={(e) => setFailNext(e.target.checked)} /> Preview only: make the next save fail</label></div>
+  </td>);
+
+  const head = (<>
+    <Header route="labUnitValidation" go={go} title="Validation by Lab Unit" sub="Lab units whose results follow a different review rule from the lab-wide validation policy." />
+    <div className="note demo-note"><span>Preview only: <a onClick={() => setPolicyOn(!policyOn)}>show the page with the validation policy {policyOn ? 'off' : 'on'}</a>.</span></div>
+  </>);
+
+  if (!policyOn) return (<div>{head}
+    <div className="empty big"><h3>Lab-unit rules are not in use</h3>
+      <p>The validation policy is off, so every lab unit follows <b>Validate every result, including normal ones</b>. Turn on <b>Use the validation policy</b> in Configuration to give lab units their own rules. Its {rows.length} lab-unit rules are kept and apply again when it is turned on. While the policy is off, this page is also hidden from the sidebar (AF-6); this view is what a saved link shows.</p>
+      <button className="btn pri" onClick={() => go('configuration?area=results&setting=useMultiLevelValidation')}>Open the validation policy</button></div>
+  </div>);
+
+  const eff = UNITS.map((u) => { const r = rows.find((x) => x.unit === u && x.on); return { u, p: r || LW, own: !!r }; });
+  return (<div>{toastNode}{head}
+    <div className="lwbar"><span><b>Lab-wide rule:</b> {sentence(LW)}</span><a onClick={() => go('configuration?area=results&setting=useMultiLevelValidation')}>Change in Configuration</a></div>
+    <div className="toolbar">
+      <div className="search"><span className="mag">{IC.search}</span><input className="ti" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search lab units" aria-label="Search lab units" /></div>
+      <select className="ti" style={{ minWidth: 150 }} value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Status"><option value="active">Status: Active</option><option value="inactive">Status: Inactive</option><option value="all">Status: All</option></select>
+      <span style={{ flex: 1 }} />
+      <span title={free.length ? '' : 'Every lab unit already has a rule. Edit or switch one on instead.'}><button className="btn pri" disabled={!free.length} onClick={() => openRow('new')}>Add lab unit rule</button></span>
+    </div>
+    {!free.length && <div className="help">Every lab unit already has a rule. Edit or switch one on instead.</div>}
+    <div className="count" style={{ marginBottom: 8 }}>Showing {vis.length} of {rows.length} rules{(q || status !== 'active') && <a onClick={() => { setQ(''); setStatus('active'); }}>Clear filters</a>}</div>
+    <table className="dt"><thead><tr><th>Lab unit</th><th>Which results need review</th><th>Reviews</th><th>Signed by</th><th style={{ textAlign: 'right' }}>Active</th></tr></thead><tbody>
+      {open === 'new' && <tr className="open">{form()}</tr>}
+      {vis.map((r) => (<React.Fragment key={r.id}>
+        <tr className={(r.on ? '' : 'inact') + (open === r.id ? ' open' : '')}><td>{r.unit}{!r.on && <span className="tag">Inactive</span>}</td><td>{SCOPES[r.scope]}</td><td>{r.scope === 'none' ? 'None' : r.levels.length}</td><td>{r.scope === 'none' ? '' : r.levels.join(' → ')}</td>
+          <td className="act"><Toggle on={r.on} onChange={(x) => setActive(r, x)} /> <button className="btn gh sm" aria-expanded={open === r.id} onClick={() => openRow(r.id)}>Edit</button></td></tr>
+        {open === r.id && <tr className="open">{form()}</tr>}
+      </React.Fragment>))}
+      {!vis.length && <tr><td colSpan={5}><div className="empty">{rows.length ? <>No rules match {q ? `"${q}"` : 'this status'}. <a onClick={() => { setQ(''); setStatus('active'); }}>Clear filters</a></> : 'No lab unit has its own rule. Every unit follows the lab-wide rule.'}</div></td></tr>}
+    </tbody></table>
+    <p className="help" style={{ marginTop: 6, fontSize: 12 }}>Switching a rule off returns its unit to the lab-wide rule. Results already waiting keep the rule they started with.</p>
+
+    <h3 className="sec">What each lab unit does now</h3>
+    <p className="help">Every lab unit, with the rule its new results follow. Units without an active rule of their own follow the lab-wide rule.</p>
+    <table className="dt"><thead><tr><th>Lab unit</th><th>Rule</th><th>From</th></tr></thead><tbody>
+      {eff.map((e) => <tr key={e.u}><td>{e.u}</td><td>{sentence(e.p)}</td><td>{e.own ? <span className="tag own">Own rule</span> : 'Lab-wide'}</td></tr>)}
+    </tbody></table>
+    {guard && <Modal danger label="Unsaved changes" title="Discard changes?" primary="Discard" onCancel={() => setGuard(null)} onPrimary={() => { const g = guard; setGuard(null); doOpen(g); }}><p>Your changes to the open rule have not been saved.</p></Modal>}
+  </div>);
+}
+
 /* ---------------- Register view for pages specified elsewhere (Part C) ---------------- */
 function RegisterPage({ route, go }) {
   const p = findPath(route); const r = regFor(route) || {};
@@ -866,6 +982,7 @@ function App() {
   else if (r0 === 'globalMenuManagement') page = <MenuConfig key={r0} go={go} route={r0} />;
   else if (r0 === 'billingMenuManagement') page = <BillingMenu go={go} />;
   else if (r0 === 'providerTitleMenu') page = <ProviderTitles go={go} />;
+  else if (r0 === 'labUnitValidation') page = <LabUnitValidation go={go} />;
   else page = <RegisterPage key={route} route={route} go={go} />;
   return (<>
     <div className="hdr"><b>OpenELIS Global</b><span style={{ color: '#c6c6c6' }}>Central Public Health Laboratory</span><span className="sp" /><span>English</span><span>r.kila</span></div>
