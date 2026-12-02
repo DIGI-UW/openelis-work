@@ -14,6 +14,16 @@ Additional Information block already exists (add config).
 **Locale:** Single-language deployment (Madagascar). **English UI.** Response options are entered by the admin as free text in the site's working language and stored/displayed as-is — no multi-language or translation support needed.
 **Version-agnostic** — version boundaries decided in `/breakdown`.
 
+> **v6 (2026-12-01) — new built-in patient fields (SolAura, OGC-1683).** Three existing patient
+> columns that no React form shows join the baseline Patient details section as **G9 Race**,
+> **G10 Ethnicity** and **G11 Date of death**, default **off** so no upgrading lab sees a change.
+> Like G1 to G8 they take the same Visible/Required/position config but save to their existing
+> columns, not as questionnaire answers, because State ELR (OGC-1623) and reports read those columns.
+> The whole patient screen layout (built-in fields and questions: visible, order, required) must be
+> loadable by the configuration loader, so a distro arrives configured (FR-27). Guarantor is not a
+> built-in field: a distro loads it as an ordinary admin-written question group. Requested on
+> OGC-1144, 2026-12-01; first user is the SolAura distro (`solaura-workflow-updates-frs.md` W-09, W-10, W-12).
+
 > **v5 change (2026-08-26).** Three additions, all driven by the same gap: the admin could arrange
 > and configure questions but could not **create**, **re-order**, or **domain-scope** them
 > individually. (a) Admins can now **add a new question** to any section — this **supersedes the
@@ -611,6 +621,20 @@ unexplained an admin who saw six questions and now sees two will conclude four w
 section with questions on the other screen therefore states so in its header — **"2 here · 6 on
 Clinical order →"** — and the link navigates to that view with the section expanded.
 
+**FR-27 — Built-in patient fields and distro-loaded layout (v6).** The baseline Patient details
+items (G1 to G11) sit in the patient screen's list beside admin-written questions with a "Built-in"
+tag. An admin can show or hide them, move them among questions and set Required; label, control type
+and storage are locked. On upgrade every item that shows today stays visible in today's order; G9 to
+G11 start hidden.
+
+**FR-27.1 — Configuration loader.** The full layout of each view (every built-in field and question:
+visible, position, required, section) can be loaded from a configuration file by the configuration
+loader, and exported in the same format, so a distro arrives configured and a lab can copy its layout
+to another site. An admin can still change it afterwards.
+
+**FR-27.2 — Search unaffected.** Patient search, the possible-match check and duplicate detection
+use their existing fields whatever is shown.
+
 ---
 
 ## FHIR Mapping (developer deliverable)
@@ -660,6 +684,14 @@ additional-attribute/observation store (patient-level), the order/sample observa
 | G6 | Occupation | TextInput | Patient | free text |
 | G7 | Target Disease Programme | Select | Patient | Program list |
 | G8 | Custom Notes | TextArea (0/255) | Patient | free text |
+| G9 | Race | MultiSelect (locked type) | Patient | Dictionary list; US distros seed the CDC Race code set plus Unknown and Declined to answer. Saves to `Patient.race`. **Default off** (v6) |
+| G10 | Ethnicity | Select (locked type) | Patient | Dictionary list; US distros seed the CDC Ethnicity code set plus Unknown and Declined to answer. Saves to `Patient.ethnicity`. **Default off** (v6) |
+| G11 | Date of death | Date (locked type) | Patient | Saves to `Patient.deathDate`. A value shows the "Deceased {date}" tag in patient search, order entry and result entry. **Default off** (v6) |
+
+> **v6 rules for G9 to G11.** Locked type and storage (label from localization, as G1 to G8).
+> Hiding a field keeps its stored values, still exported. G9 and G10 cannot be hidden while a
+> state ELR jurisdiction that requires them is active (the reason is shown). FR-27 (configuration
+> loader) covers their visibility, order and required flag like any other item.
 
 ### Baseline section — ENVIRONMENTAL: **Environmental order details** — all Order-level
 
