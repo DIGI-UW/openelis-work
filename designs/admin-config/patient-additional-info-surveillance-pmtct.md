@@ -15,8 +15,8 @@ Additional Information block already exists (add config).
 **Version-agnostic** — version boundaries decided in `/breakdown`.
 
 > **v6 (2026-12-01) — new built-in patient fields (SolAura, OGC-1683).** Three existing patient
-> columns that no React form shows join the baseline Patient details section as **G9 Race**,
-> **G10 Ethnicity** and **G11 Date of death**, default **off** so no upgrading lab sees a change.
+> columns that no React form shows join the baseline Patient details section as **G9 Race and ethnicity**
+> (one combined multi-select since v6.1) and **G11 Date of death**, default **off** so no upgrading lab sees a change.
 > Like G1 to G8 they take the same Visible/Required/position config but save to their existing
 > columns, not as questionnaire answers, because State ELR (OGC-1623) and reports read those columns.
 > The whole patient screen layout (built-in fields and questions: visible, order, required) must be
@@ -684,12 +684,17 @@ additional-attribute/observation store (patient-level), the order/sample observa
 | G6 | Occupation | TextInput | Patient | free text |
 | G7 | Target Disease Programme | Select | Patient | Program list |
 | G8 | Custom Notes | TextArea (0/255) | Patient | free text |
-| G9 | Race | MultiSelect (locked type) | Patient | Dictionary list; US distros seed the CDC Race code set plus Unknown and Declined to answer. Saves to `Patient.race`. **Default off** (v6) |
-| G10 | Ethnicity | Select (locked type) | Patient | Dictionary list; US distros seed the CDC Ethnicity code set plus Unknown and Declined to answer. Saves to `Patient.ethnicity`. **Default off** (v6) |
+| G9 | Race and ethnicity (one combined question, select all that apply) | MultiSelect (locked type) | Patient | Dictionary list with co-equal categories; US distros seed the 2024 OMB SPD 15 minimum categories (American Indian or Alaska Native, Asian, Black or African American, Hispanic or Latino, Middle Eastern or North African, Native Hawaiian or Pacific Islander, White) plus Unknown and Declined to answer. Each answer maps to `Patient.race` and/or `Patient.ethnicity` (Hispanic or Latino sets ethnicity; every other category is race), so State ELR still sends PID-10 and PID-22. **Default off** (v6.1) |
+| G10 | (retired in v6.1: ethnicity is part of G9) | | | |
 | G11 | Date of death | Date (locked type) | Patient | Saves to `Patient.deathDate`. A value shows the "Deceased {date}" tag in patient search, order entry and result entry. **Default off** (v6) |
 
+> **v6.1 (2026-12-02).** Race and ethnicity become one combined, select-all-that-apply question (G9), following the
+> 2024 revision of OMB SPD 15 (single combined question, multiple responses, Middle Eastern or North African added).
+> Storage keeps the two columns so state reporting is unchanged. Placement: in the patient form's top grid with sex
+> and date of birth (demographics), not inside the Additional Information accordion; Date of death beside date of birth.
+>
 > **v6 rules for G9 to G11.** Locked type and storage (label from localization, as G1 to G8).
-> Hiding a field keeps its stored values, still exported. G9 and G10 cannot be hidden while a
+> Hiding a field keeps its stored values, still exported. G9 cannot be hidden while a
 > state ELR jurisdiction that requires them is active (the reason is shown). FR-27 (configuration
 > loader) covers their visibility, order and required flag like any other item.
 
