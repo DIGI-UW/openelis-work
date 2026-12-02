@@ -14,6 +14,13 @@ Additional Information block already exists (add config).
 **Locale:** Single-language deployment (Madagascar). **English UI.** Response options are entered by the admin as free text in the site's working language and stored/displayed as-is — no multi-language or translation support needed.
 **Version-agnostic** — version boundaries decided in `/breakdown`.
 
+> **v7 (2026-12-02).** The Patient screen view becomes the layout of the **whole** patient form, not
+> only the Additional information accordion: system sections Identity, Emergency contact, Additional
+> information and Identification documents; component sections from modules (Insurance); Identity
+> built-ins I1 to I10; G12 Address lines and G13 GPS added to the catalog; per-item Show at order entry
+> (amends FR-4); settings migrated into the layout; labels as translation overrides; stable codes for
+> distro questions; a four-step rollout (FR-28 to FR-28.9).
+>
 > **v6 (2026-12-01) — new built-in patient fields (SolAura, OGC-1683).** Three existing patient
 > columns that no React form shows join the baseline Patient details section as **G9 Race and ethnicity**
 > (one combined multi-select since v6.1) and **G11 Date of death**, default **off** so no upgrading lab sees a change.
@@ -635,6 +642,115 @@ to another site. An admin can still change it afterwards.
 **FR-27.2 — Search unaffected.** Patient search, the possible-match check and duplicate detection
 use their existing fields whatever is shown.
 
+
+### The Patient screen view is the whole patient form (v7)
+
+> **v7 (2026-12-02), why.** Until v6 the Patient screen view configured only the Additional
+> information accordion (G1 to G8). The rest of the patient form stayed hard-coded: the top grid
+> (names, sex, date of birth, national ID, subject number, health ID, alias, phone, email), the
+> Emergency contact and Identification documents accordions, and the street, town and GPS fields that
+> sit inside the Additional information accordion but were never in the catalog. Their behaviour is
+> spread across separate settings (`PATIENT_NATIONAL_ID_REQUIRED`, `PATIENT_SEX_REQUIRED`,
+> `PATIENT_AGE_REQUIRED`, `PATIENT_ALIAS_ENABLED`, `PATIENT_ALIAS_LABEL`, `PATIENT_ID_DOCUMENTS_LABEL`,
+> `PATIENT_GPS_CAPTURE_ENABLED`). A lab that needs a new demographic field (SolAura: race and
+> ethnicity, date of death, insurance, guarantor) could only get it by a new hard-coded field and a new
+> setting. v7 makes this view the one place that lays out the whole form, using the tooling this FRS
+> already builds (sections, built-in and authored questions, Visible, Required, order, page-level save,
+> configuration loader). First user: SolAura (OGC-1683).
+
+**FR-28 — Sections are the form's regions.** The Patient screen view lists every region of the
+patient form as a section, in render order. Each section has a **Display** property: **Grid**
+(always open, at the top; only the Identity section) or **Accordion** (collapsible, as today). The
+seeded sections reproduce today's form exactly:
+
+| Section | Class | Display | Holds |
+|---|---|---|---|
+| **Identity** | system, not removable | Grid | Last name, First name, Sex, Date of birth or age (locked visible); National ID, Subject number, Health ID, Alias, Primary phone, Email; Race and ethnicity (G9) and Date of death (G11) when shown |
+| **Emergency contact** | system | Accordion | The contact group (name, email, phone) as one built-in item |
+| **Additional information** (the "General" section of FR-1) | system | Accordion | G1 to G8, plus G12 Address lines (street, town, camp or commune) and G13 GPS coordinates, which are on today's form but were missing from the catalog |
+| **Identification documents** | component | Accordion | The identity documents uploader (`IdentificationDocuments.tsx`) |
+| **Insurance** | component, owned by the Insurance module | Accordion | Coverages with card images; present only while the Insurance module is on |
+| Authored sections | added | Accordion | Admin-written questions (FR-14) |
+
+**FR-28.1 — Built-in Identity items.** New built-in items I1 to I10: Last name, First name, Sex, Date
+of birth or age (I1 to I4: locked visible; their Required follows the existing name rules and
+`PATIENT_SEX_REQUIRED` / `PATIENT_AGE_REQUIRED` until migrated, FR-28.4), National ID (I5), Subject
+number (I6), Health ID (I7), Alias (I8), Primary phone (I9), Email (I10). Like G1 to G11 they save to
+their existing columns or identity types, keep their type, and can be shown, hidden, moved within or
+between system sections, and made required. G9 and G11 move into the Identity section by default
+(their placement in v6.1); an admin can move them.
+
+**FR-28.2 — Component sections.** Identification documents and Insurance are sections whose body is
+a component, not questions. The admin can show or hide them, rename them (FR-28.5), reorder them and
+add authored questions **below** the component. This is how a distro puts its Guarantor question group
+inside the Insurance section. A module owns its component section: turning the module off removes the
+section from the form and the view, and keeps its data and any authored questions for when it returns.
+
+**FR-28.3 — Show at order entry, per item (amends FR-4).** FR-4 rendered every patient-level item
+both on Add Order and on the Patient screen. Each patient-level item and section now carries **Show at
+order entry** (in the Configure panel, FR-19). On upgrade it is on for everything Add Order's patient
+step shows today and off for new items, so nothing changes. SolAura turns it on for Race and
+ethnicity. Answers given at order entry save to the patient, as today. This replaces a separate
+"show race and ethnicity at order entry" setting: one mechanism for every item.
+
+**FR-28.4 — Settings migrate into the layout.** On upgrade the initial layout is generated from the
+current settings so the form looks the same: `PATIENT_NATIONAL_ID_REQUIRED` becomes I5 Required,
+`PATIENT_SEX_REQUIRED` and `PATIENT_AGE_REQUIRED` become I3 and I4 Required, `PATIENT_ALIAS_ENABLED`
+becomes I8 Visible, `PATIENT_ALIAS_LABEL` and `PATIENT_ID_DOCUMENTS_LABEL` become label overrides
+(FR-28.5), `PATIENT_GPS_CAPTURE_ENABLED` becomes G13 Visible. From then on the layout is the source of
+truth; those settings disappear from Patient Entry Configuration, which shows a line pointing here.
+`USE_NEW_ADDRESS_HIERARCHY` stays where it is: it chooses the address mechanism, not the layout (FR-13).
+Name format rules (`FIRST_NAME_REGEX`, `LAST_NAME_REGEX`) and the default nationality stay in Patient
+Entry Configuration: they validate, they do not lay out.
+
+**FR-28.5 — Labels are translation overrides (amends FR-1c and FR-9).** Renaming a built-in item or
+section does not store a label on it. It writes a deployment translation override for that item's
+existing key, through the mechanism that already serves deployment-supplied strings
+(`frontend/src/languages/translationOverride.js`, `OVERRIDE_DEFAULT_TRANSLATION`), per language. So
+a rename works in every language the site uses, a distro ships its labels as override files, and a
+later product wording fix still reaches every label nobody overrode. Authored questions keep their
+text in the questionnaire (FR-14), translated per language where the site has more than one; FR-9's
+single-language rule applies only to the Madagascar deployment.
+
+**FR-28.6 — One form, two places.** The layout drives `CreatePatientForm.tsx`, which already serves
+both Patient Management (`/PatientManagement`) and Add Order's patient step
+(`PatientSearchSection.jsx`). No second form is built; FR-28.3 decides which items Add Order shows.
+
+**FR-28.7 — Stable codes for distro-loaded questions.** A question loaded by the configuration loader
+carries a fixed code (the questionnaire `linkId`) set in the distro file, unchanged by later edits, so
+other features can read its answers by code (SolAura Billing reads the Guarantor group for HL7 GT1;
+exports read any question). The admin cannot change a code; a question added in the view gets one
+generated.
+
+**FR-28.8 — Guardrails.** An item cannot be Required and hidden. An item that a switched-on feature
+depends on cannot be hidden while that feature is on, and the row says which feature (for example
+Race and ethnicity while a State ELR jurisdiction is active, National ID while it is the patient
+search key the site uses). Locked items (I1 to I4) show the reason instead of a Visible switch.
+
+**FR-28.9 — Rollout order.** The engineering is done in this order so each step ships on its own and
+changes nothing for labs that do not configure it:
+1. Render today's form from a generated layout with no admin screen changes (FR-28, FR-28.6): proves
+   the renderer against every existing deployment.
+2. Migrate the settings into the layout (FR-28.4) and retire them from Patient Entry Configuration.
+3. Open the Patient screen view on the whole layout: Identity and component sections, G12, G13, G9,
+   G11, Show at order entry, label overrides (FR-28.1 to FR-28.5).
+4. Component sections from modules (Insurance) and stable codes for distro questions (FR-28.2,
+   FR-28.7).
+
+**Acceptance (v7).**
+1. After upgrade with no configuration, the patient form in Patient Management and Add Order is
+   identical to before, and every migrated setting's effect is unchanged.
+2. Turning off Alias in the view hides it on both screens; Patient Entry Configuration no longer
+   offers an alias setting.
+3. Renaming National ID to "SSN" in English creates an override for that key; French still shows its
+   own translation.
+4. With the Insurance module off, the Insurance section is not in the view or on the form; turning it
+   on shows it with the Guarantor questions the distro placed in it.
+5. Race and ethnicity with Show at order entry on appears in Add Order's patient step and saves to the
+   patient; with it off it appears only on the Patient screen.
+6. A distro-loaded Guarantor question keeps its code after an admin edits its text, and Billing still
+   reads the answer.
+
 ---
 
 ## FHIR Mapping (developer deliverable)
@@ -687,6 +803,15 @@ additional-attribute/observation store (patient-level), the order/sample observa
 | G9 | Race and ethnicity (one combined question, select all that apply) | MultiSelect (locked type) | Patient | Dictionary list with co-equal categories; US distros seed the 2024 OMB SPD 15 minimum categories (American Indian or Alaska Native, Asian, Black or African American, Hispanic or Latino, Middle Eastern or North African, Native Hawaiian or Pacific Islander, White) plus Unknown and Declined to answer. Each answer maps to `Patient.race` and/or `Patient.ethnicity` (Hispanic or Latino sets ethnicity; every other category is race), so State ELR still sends PID-10 and PID-22. **Default off** (v6.1) |
 | G10 | (retired in v6.1: ethnicity is part of G9) | | | |
 | G11 | Date of death | Date (locked type) | Patient | Saves to `Patient.deathDate`. A value shows the "Deceased {date}" tag in patient search, order entry and result entry. **Default off** (v6) |
+| G12 | Address lines (street, town, camp or commune) | Text (locked type) | Patient | Existing address fields shown when the new address hierarchy is off; labels from Site Information as today. Default as today (v7) |
+| G13 | GPS coordinates (latitude, longitude) | Number pair (locked type) | Patient | Existing GPS fields; Visible migrates from `PATIENT_GPS_CAPTURE_ENABLED` (v7) |
+
+> **v7 Identity section (system, Grid display).** I1 Last name, I2 First name, I3 Sex, I4 Date of birth
+> or age (locked visible), I5 National ID, I6 Subject number, I7 Health ID, I8 Alias, I9 Primary phone,
+> I10 Email, all saving to their existing columns or identity types. G9 Race and ethnicity and G11 Date
+> of death sit in Identity by default. **Emergency contact** (system, Accordion): C1 Emergency contact
+> group (name, email, phone). **Identification documents** and **Insurance** are component sections
+> (FR-28.2).
 
 > **v6.1 (2026-12-02).** Race and ethnicity become one combined, select-all-that-apply question (G9), following the
 > 2024 revision of OMB SPD 15 (single combined question, multiple responses, Middle Eastern or North African added).
