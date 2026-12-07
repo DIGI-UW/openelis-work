@@ -4364,8 +4364,10 @@
     per-field patient-level vs order-level placement, the six Dictionary categories to seed,
     and the FHIR mapping table. Its earlier standalone sections/field-type/inline-options
     admin surface is SUPERSEDED by OGC-781's questionnaire builder — content, not mechanism.
+    v6 to v7.1 (Dec 2026, SolAura): built-in patient fields and the Patient screen view lays
+    out the whole patient form (Identity locked, sections hideable, Show at order entry, FR-28).
   links:
-    jira: ["OGC-781"]
+    jira: ["OGC-781", "OGC-1144", "OGC-1683"]
     gallery: https://digi-uw.github.io/openelis-work/#/admin-config/patient-additional-info-surveillance-pmtct
     preview: https://digi-uw.github.io/openelis-work/designs/admin-config/patient-additional-info-surveillance-pmtct.html
   tags:
@@ -4384,6 +4386,7 @@
     - order-entry
     - patient
   added: "2026-08-05"
+  updated: "2026-12-07"
   status: draft
 
 - id: analyzer-setup-from-traffic
