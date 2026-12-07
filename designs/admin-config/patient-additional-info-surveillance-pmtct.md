@@ -20,6 +20,7 @@ Additional Information block already exists (add config).
 > built-ins I1 to I10; G12 Address lines and G13 GPS added to the catalog; per-item Show at order entry
 > (amends FR-4); settings migrated into the layout; labels as translation overrides; stable codes for
 > distro questions; a four-step rollout (FR-28 to FR-28.9).
+> **v7.1 (2026-12-07):** approved to proceed; Identity items are locked to the Identity section (FR-28.1).
 >
 > **v6 (2026-12-01) — new built-in patient fields (SolAura, OGC-1683).** Three existing patient
 > columns that no React form shows join the baseline Patient details section as **G9 Race and ethnicity**
@@ -676,9 +677,15 @@ seeded sections reproduce today's form exactly:
 of birth or age (I1 to I4: locked visible; their Required follows the existing name rules and
 `PATIENT_SEX_REQUIRED` / `PATIENT_AGE_REQUIRED` until migrated, FR-28.4), National ID (I5), Subject
 number (I6), Health ID (I7), Alias (I8), Primary phone (I9), Email (I10). Like G1 to G11 they save to
-their existing columns or identity types, keep their type, and can be shown, hidden, moved within or
-between system sections, and made required. G9 and G11 move into the Identity section by default
-(their placement in v6.1); an admin can move them.
+their existing columns or identity types, keep their type, and can be shown, hidden, reordered and made required.
+
+**Identity items are locked to the Identity section (decision 2026-12-07, Casey).** I1 to I10 can be
+reordered inside the Identity section but cannot be moved to another section, and no other item can be
+moved into it except G9 Race and ethnicity and G11 Date of death, which sit there by default (their
+v6.1 placement) and can be moved back to Additional information. Why: the top grid stays recognisable
+to every lab after upgrade, patient search and the patient summary keep reading the same fields from
+the same place, and the settings migration (FR-28.4) maps onto a fixed structure. Drag targets in the
+view enforce it: an Identity item shows no drop target outside its section.
 
 **FR-28.2 — Component sections.** Identification documents and Insurance are sections whose body is
 a component, not questions. The admin can show or hide them, rename them (FR-28.5), reorder them and
