@@ -20,7 +20,7 @@ Additional Information block already exists (add config).
 > built-ins I1 to I10; G12 Address lines and G13 GPS added to the catalog; per-item Show at order entry
 > (amends FR-4); settings migrated into the layout; labels as translation overrides; stable codes for
 > distro questions; a four-step rollout (FR-28 to FR-28.9).
-> **v7.1 (2026-12-07):** approved to proceed; Identity items are locked to the Identity section (FR-28.1).
+> **v7.1 (2026-12-07):** approved to proceed; Identity items are locked to the Identity section (FR-28.1); any section except Identity can be hidden whole (FR-28.0a).
 >
 > **v6 (2026-12-01) — new built-in patient fields (SolAura, OGC-1683).** Three existing patient
 > columns that no React form shows join the baseline Patient details section as **G9 Race and ethnicity**
@@ -666,12 +666,32 @@ seeded sections reproduce today's form exactly:
 
 | Section | Class | Display | Holds |
 |---|---|---|---|
-| **Identity** | system, not removable | Grid | Last name, First name, Sex, Date of birth or age (locked visible); National ID, Subject number, Health ID, Alias, Primary phone, Email; Race and ethnicity (G9) and Date of death (G11) when shown |
+| **Identity** | system, not removable, cannot be hidden | Grid | Last name, First name, Sex, Date of birth or age (locked visible); National ID, Subject number, Health ID, Alias, Primary phone, Email; Race and ethnicity (G9) and Date of death (G11) when shown |
 | **Emergency contact** | system | Accordion | The contact group (name, email, phone) as one built-in item |
 | **Additional information** (the "General" section of FR-1) | system | Accordion | G1 to G8, plus G12 Address lines (street, town, camp or commune) and G13 GPS coordinates, which are on today's form but were missing from the catalog |
 | **Identification documents** | component | Accordion | The identity documents uploader (`IdentificationDocuments.tsx`) |
 | **Insurance** | component, owned by the Insurance module | Accordion | Coverages with card images; present only while the Insurance module is on |
 | Authored sections | added | Accordion | Admin-written questions (FR-14) |
+
+**FR-28.0a — Hiding a whole section (decision 2026-12-07, Casey).** Every section except Identity
+has the section-level **Visible** switch (FR-1 master toggle), including the system sections
+Emergency contact, Additional information and Identification documents. A lab that does not use
+them turns the section off and the accordion disappears from the patient form and from Add Order's
+patient step; no item-by-item hiding is needed. Rules:
+- Identity cannot be hidden: it holds the locked items (I1 to I4) every patient needs.
+- Hiding keeps everything: the section's items, their order, Required flags and stored answers are
+  kept and come back unchanged when the section is turned on again. Nothing is deleted (D-002).
+- A hidden section's items are not required: Required is ignored while their section is off, the
+  same as for a hidden item (FR-28.8), and the rows show "Section hidden".
+- Guardrails apply to sections too: a section cannot be turned off while it holds an item a
+  switched-on feature depends on (for example Race and ethnicity moved into Additional information
+  while a State ELR jurisdiction is active); the switch is disabled and says which item and feature.
+- A module's component section (Insurance) follows FR-28.2: it can be hidden while the module is on,
+  and it is removed when the module is off.
+- Patients already holding answers in a hidden section keep them; the patient summary and exports
+  still show them (they are the patient's data), the form just stops asking.
+- SolAura's distro loads its layout with Additional information hidden apart from the items it uses
+  (address lines), or, if it uses none, with the section off.
 
 **FR-28.1 — Built-in Identity items.** New built-in items I1 to I10: Last name, First name, Sex, Date
 of birth or age (I1 to I4: locked visible; their Required follows the existing name rules and
@@ -757,6 +777,9 @@ changes nothing for labs that do not configure it:
    patient; with it off it appears only on the Patient screen.
 6. A distro-loaded Guarantor question keeps its code after an admin edits its text, and Billing still
    reads the answer.
+7. Turning off the Additional information section removes that accordion from Patient Management and
+   Add Order; turning it back on restores every item, order and stored answer. Identity offers no
+   section switch, and an Identity item cannot be dragged out of Identity.
 
 ---
 
