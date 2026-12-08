@@ -5,15 +5,28 @@
 **Admin surface:** Order & Patient Entry Configuration (redesign) — new "Additional Information" groups
 **Response options:** OpenELIS Dictionary (`/MasterListsPage/DictionaryMenu`)
 **Domain-sensitive:** each section scoped to CLINICAL / ENVIRONMENTAL / VECTOR (D-004)
-**Status:** Draft v4 — **BAKED INTO OGC-781.** This is now the **field-catalog appendix** to
-`programs-management-frs-consolidated.md` (Programs Management rework), which owns the build. It holds
-the Madagascar Disease-Surveillance / HIV-PMTCT field detail + baseline-region field list; read it
-alongside the Programs FRS's "Baked-in: Baseline Additional Information" section (FR-21–FR-26). Note:
-the order-details region **already exists for ENV** entry (extend to Clinical + Vector); the patient
-Additional Information block already exists (add config).
-**Locale:** Single-language deployment (Madagascar). **English UI.** Response options are entered by the admin as free text in the site's working language and stored/displayed as-is — no multi-language or translation support needed.
+**Status:** Draft v8 (2026-12-08). **The single FRS for OGC-1144** (Configurable patient and order
+screens, Herbert; not started). OGC-781 (Programs rework) closed on 2026-12-08 having delivered the
+Programs questionnaire builder (Visual and JSON editor, live preview). The Additional Information
+pillar that the Programs FRS carried as "Baked-in" FR-21 to FR-29 was **not built** there and now
+lives only here (see "Absorbed from the Programs FRS"). Read this document alone; the Programs FRS is
+needed only for the builder this feature reuses.
+**Locale:** English UI keys, translated per language like any OpenELIS screen. Labels of built-in
+items are changed through translation overrides (FR-28.5). The Madagascar deployment is
+single-language and enters its answer options in its working language (FR-9).
 **Version-agnostic** — version boundaries decided in `/breakdown`.
 
+> **v8 (2026-12-08): consolidated before the build starts.** OGC-1144 has not started, so every
+> revision now sits in this one FRS: (a) the Additional Information parts of the Programs FRS
+> (Step-1 placement, built-in items left out of the JSON view, the clinical order built-ins
+> Provisional diagnosis and Payment status) are absorbed as FR-29 to FR-29.2, because OGC-781 closed
+> without building them; (b) **required level on order views** (Off, To save, To complete) for
+> built-in order items, rolled in from OGC-1784 and OGC-1785 (FR-30); (c) **questions asked for a
+> test**, the Additional Information side of OGC-1774 (FR-31); (d) **Middle name, Client chart
+> number, State and ZIP code** as built-in items and search by chart number, from OGC-1772 (FR-32);
+> (e) the Deceased tag on G11 is dropped (OGC-1705, 2026-12-07); (f) rollout steps 5 and 6 for the
+> order views (FR-28.9).
+>
 > **v7 (2026-12-02).** The Patient screen view becomes the layout of the **whole** patient form, not
 > only the Additional information accordion: system sections Identity, Emergency contact, Additional
 > information and Identification documents; component sections from modules (Insurance); Identity
@@ -119,6 +132,27 @@ the fields themselves stay dev-defined (FHIR-mapped).
 ---
 
 ## Relationship to Programs (OGC-781) — unified model
+
+> **v8 (2026-12-08).** OGC-781 is closed. What it delivered and this feature reuses: the Program
+> concept, the questionnaire builder (Visual and JSON editor, question cards, field types, answer
+> options, live preview, re-ordering), Domain and Lab unit on Programs, Deactivate and Reactivate,
+> QuestionnaireResponse export. What it did **not** build and this FRS now owns: everything in the
+> Programs FRS section "Baked-in: Baseline Additional Information" (its FR-21 to FR-29). Where those
+> requirements live now:
+>
+> | Programs FRS | Here |
+> |---|---|
+> | FR-21, FR-21.1, FR-21.2 (one builder, authored questions get FHIR, existing fields configure only) | FR-1c, FR-14 |
+> | FR-22 (existing patient fields folded in) | FR-1a, G1 to G8 |
+> | FR-23 (address hierarchy delegates to Site Information) | FR-13 |
+> | FR-24 (patient vs order placement) | FR-4, FR-23, FR-28.3 |
+> | FR-25 (domain sensitivity) | FR-1b, FR-16 |
+> | FR-26 (FHIR mapping of baseline items) | FR-11, FHIR Mapping |
+> | FR-27 (Step-1 placement, verified live) | **FR-29** (new here) |
+> | FR-28 (one builder, per-context SideNav switch) | FR-17 (four views, four routes) |
+> | FR-29 (shipped items: hide, never delete, not in JSON, collapsed when hidden) | FR-21, FR-27, **FR-29.1, FR-29.2** (new here) |
+>
+> Where the two documents disagree, this one wins.
 
 **This feature is reframed to sit on top of the Programs Management rework (OGC-781), not to
 duplicate it.** Additional Information is captured in **three attachment modes**:
@@ -763,6 +797,11 @@ changes nothing for labs that do not configure it:
    G11, Show at order entry, label overrides (FR-28.1 to FR-28.5).
 4. Component sections from modules (Insurance) and stable codes for distro questions (FR-28.2,
    FR-28.7).
+5. (v8) Order views: built-in order items K1, K2, E1 to E9, V1 to V9 rendered from the layout on
+   Step 1, required levels (FR-29 to FR-30). Defaults reproduce today's save rules exactly.
+6. (v8) Questions asked for a test (FR-31), together with the Test Catalog side (OGC-1774).
+
+I11, I12, State and ZIP code (FR-32) ship with step 3.
 
 **Acceptance (v7).**
 1. After upgrade with no configuration, the patient form in Patient Management and Add Order is
@@ -780,6 +819,77 @@ changes nothing for labs that do not configure it:
 7. Turning off the Additional information section removes that accordion from Patient Management and
    Add Order; turning it back on restores every item, order and stored answer. Identity offers no
    section switch, and an Identity item cannot be dragged out of Identity.
+
+### Absorbed from the Programs FRS, and later revisions (v8)
+
+**FR-29: Order-level items render on Step 1, in the domain's existing details section (from
+Programs FRS FR-27, verified live on v3.2.1.10).** Order-level built-in items and questions render on
+Step 1 "Enter Order" of `/order/clinical/enter`, `/order/environmental/enter` and
+`/order/vector/enter`, extending the section each domain already has: Clinical → **Clinical
+Information**; Environmental → the environmental order details block; Vector → the **Sample**
+section. Top to bottom: Requester, Sample and tests, the domain's order details (built-ins, then
+questions), Program, then the selected Program's questionnaire. No new location is added.
+
+**FR-29.1: Built-in items are not in the JSON view (from Programs FRS FR-29).** The builder's JSON
+view lists only authored questions. Built-in items (G, I, K, E, V) cannot be edited or removed there,
+so showing them would imply they can. They are managed only through the visual list (Visible,
+Required, position, Show at order entry).
+
+**FR-29.2: Built-in order items: hide, never delete (from Programs FRS FR-29).** K1, K2, E1 to E9 and
+V1 to V9 carry the Built-in tag, can be hidden and moved, and are never deleted; a hidden one collapses
+to a compact row (FR-21). Amends FR-1d: the clinical Order details section is no longer empty on
+delivery (K1, K2).
+
+**FR-30: Required level on order views (OGC-1784, OGC-1785).** On the three order views, Required
+on a built-in item or question takes one of three values: **Off**, **To save** (blocks save) or **To
+complete** (save allowed; the order cannot be marked complete until it is answered), the same two
+levels clinical order entry v4 uses. Defaults reproduce today's rules in
+`frontend/src/components/order/saveRequirements.js` (`fieldOrderRequirements`) exactly, so no lab sees
+a change:
+- Environmental: E1 Sampling Site and E2 Submitter **To save**. E3 Container Type, E9 Collection
+  Method and E7 Collection Date/Time default **Off**; a lab or distro can set each **To complete**.
+- Vector: V5 Sampling Site **To save**; a lab or distro can set it **Off**.
+- Not configurable, always To save: lab number, a sample type, a test or panel on every typed sample,
+  valid sample times.
+The Patient screen view keeps a two-value Required (FR-7): a patient record has no complete step.
+
+**FR-31: Questions asked for a test (Additional Information side of OGC-1774).** An order-level
+authored question can be linked to tests and panels from the Test Catalog (the link and its
+"Required for this test" flag live on the test, OGC-1774). In this feature:
+- The question row shows **Asked for: Lipid panel, Glucose, +3**, read-only, with the full list in
+  the Configure panel.
+- A linked question renders on Step 1 only while at least one linked test is on the order, once
+  however many linked tests are ordered. It is required at the stricter of its own Required and any
+  ordered test's flag. Removing the last linked test removes the question if it is unanswered; an
+  answered one stays and keeps its answer.
+- A question with no links behaves as today (always shown when visible).
+- Distro catalogs link by the question's fixed code (FR-28.7).
+- Answers save with the order like any order-level answer and are shown beside the tests in result
+  entry and validation (OGC-1774).
+
+**FR-32: Middle name, chart number, State and ZIP code (OGC-1772).** Built-in items saving to
+existing columns, default off: **I11 Middle name** (`Person.middleName`) and **I12 Client chart
+number** (`Patient.chartNumber`) in Identity, and **State** and **ZIP code** lines in G12 (shown only
+when the address hierarchy is off, like the rest of G12). Amends FR-27.2: patient search also accepts
+the client chart number wherever it accepts the patient ID, whether or not I12 is shown.
+
+**Acceptance (v8).**
+1. After upgrade with no configuration, environmental and vector orders save, block and complete
+   exactly as before.
+2. With E9 Collection Method set To complete, an environmental order saves without it and cannot be
+   completed until it is filled in.
+3. With V5 set Off, a vector order with a test and no collection site saves.
+4. A lipid panel linked to Fasting (required for this test) adds a required Fasting question on
+   Step 1; removing the panel while Fasting is unanswered removes it. Fasting's row shows "Asked for:
+   Lipid panel".
+5. The JSON view of the Clinical order view lists authored questions only; K1 and K2 are absent from
+   it and present in the visual list.
+6. A patient saved with middle name, chart number, State and ZIP code shows them on reopen, and
+   searching by the chart number finds the patient.
+7. Date of death shows no tag anywhere.
+
+**Open question (v8).** When V5 is Off, should Organism Group (V1) become required to save, so a
+vector order still names what was collected? Default here: no change to V1.
 
 ---
 
@@ -832,13 +942,14 @@ additional-attribute/observation store (patient-level), the order/sample observa
 | G8 | Custom Notes | TextArea (0/255) | Patient | free text |
 | G9 | Race and ethnicity (one combined question, select all that apply) | MultiSelect (locked type) | Patient | Dictionary list with co-equal categories; US distros seed the 2024 OMB SPD 15 minimum categories (American Indian or Alaska Native, Asian, Black or African American, Hispanic or Latino, Middle Eastern or North African, Native Hawaiian or Pacific Islander, White) plus Unknown and Declined to answer. Each answer maps to `Patient.race` and/or `Patient.ethnicity` (Hispanic or Latino sets ethnicity; every other category is race), so State ELR still sends PID-10 and PID-22. **Default off** (v6.1) |
 | G10 | (retired in v6.1: ethnicity is part of G9) | | | |
-| G11 | Date of death | Date (locked type) | Patient | Saves to `Patient.deathDate`. A value shows the "Deceased {date}" tag in patient search, order entry and result entry. **Default off** (v6) |
-| G12 | Address lines (street, town, camp or commune) | Text (locked type) | Patient | Existing address fields shown when the new address hierarchy is off; labels from Site Information as today. Default as today (v7) |
+| G11 | Date of death | Date (locked type) | Patient | Saves to `Patient.deathDate`. No tag or other screen change (Deceased tag dropped 2026-12-07, OGC-1705). **Default off** (v6) |
+| G12 | Address lines (street, town, camp or commune; State and ZIP code since v8) | Text (locked type) | Patient | Existing address fields shown when the new address hierarchy is off; labels from Site Information as today. Default as today (v7). **State** and **ZIP code** are separate lines in this group, default off, saving to the existing address columns (v8, FR-32) |
 | G13 | GPS coordinates (latitude, longitude) | Number pair (locked type) | Patient | Existing GPS fields; Visible migrates from `PATIENT_GPS_CAPTURE_ENABLED` (v7) |
 
 > **v7 Identity section (system, Grid display).** I1 Last name, I2 First name, I3 Sex, I4 Date of birth
 > or age (locked visible), I5 National ID, I6 Subject number, I7 Health ID, I8 Alias, I9 Primary phone,
-> I10 Email, all saving to their existing columns or identity types. G9 Race and ethnicity and G11 Date
+> I10 Email, all saving to their existing columns or identity types. **v8:** I11 Middle name
+> (`Person.middleName`) and I12 Client chart number (`Patient.chartNumber`), default off (FR-32). G9 Race and ethnicity and G11 Date
 > of death sit in Identity by default. **Emergency contact** (system, Accordion): C1 Emergency contact
 > group (name, email, phone). **Identification documents** and **Insurance** are component sections
 > (FR-28.2).
@@ -852,6 +963,17 @@ additional-attribute/observation store (patient-level), the order/sample observa
 > Hiding a field keeps its stored values, still exported. G9 cannot be hidden while a
 > state ELR jurisdiction that requires them is active (the reason is shown). FR-27 (configuration
 > loader) covers their visibility, order and required flag like any other item.
+
+### Baseline section, CLINICAL: **Order details**, all Order-level (v8)
+
+> FR-1d shipped this section empty. v8 seeds it with the two clinical order fields that already sit in
+> Step 1's **Clinical Information** section (verified live, Programs FRS FR-27), so the admin sees
+> everything the section shows. Built-in, default on, hide-not-delete (FR-29.2).
+
+| # | Label (UI, English) | Control | Level | Response source |
+|---|---|---|---|---|
+| K1 | Provisional diagnosis | Text (locked type) | Order | existing order field |
+| K2 | Payment status | Select (locked type) | Order | existing list. Moves to the Billing section of Enter Order when the Insurance module is on (OGC-1688) |
 
 ### Baseline section — ENVIRONMENTAL: **Environmental order details** — all Order-level
 
@@ -870,6 +992,13 @@ additional-attribute/observation store (patient-level), the order/sample observa
 | E6 | Address | TextInput | Order | free text |
 | E7 | Collection Date/Time | DateTimePicker | Order | — |
 | E8 | Notes | TextInput (0/255) | Order | free text |
+| E9 | Collection Method | Select | Order | existing list (shown on Step 1 today, Programs FRS FR-27) (v8) |
+
+> **v8 required levels (FR-30).** Today E1 Sampling Site and E2 Submitter are required to save and
+> nothing here is required to complete. E3 Container Type, E9 Collection Method and E7 Collection
+> Date/Time can each be set **To complete**. The other Step-1 environmental fields (water and ambient
+> temperature, weather, preservation method, compliance standards) join this table as built-in items
+> when the order views are built, with the same rules.
 
 ### Baseline section — VECTOR: **Vector order details** — all Order-level
 
@@ -889,6 +1018,10 @@ additional-attribute/observation store (patient-level), the order/sample observa
 | V7 | Resting Context | Select | Order | Dictionary `VECTOR_RESTING_CONTEXT` (INDOOR / OUTDOOR / UNKNOWN) |
 | V8 | Human-Biting Catch | Yes/No | Order | — |
 | V9 | Collection Context Notes | TextArea (0/500) | Order | free text |
+
+> **v8 required levels (FR-30).** Today V5 Sampling Site (the collection site) is required to save.
+> A lab can set it **Off** so a vector order saves without a site. The at-least-one-test rule is not
+> configurable.
 
 ### Section A — Disease Surveillance ("Autres maladies")
 
@@ -1008,10 +1141,16 @@ domains, no regression); Disease Surveillance & HIV/PMTCT off (Clinical scope).
   patient-level questions off vector orders entirely.
 - **Order & Patient Entry Configuration redesign** (`order-patient-entry.html`) — this feature
   adds groups to it; sequence accordingly.
-- **"Additional order details" area on the order** — **does not exist yet**; it is the physical home of
-  the clinical **Order details** baseline section (FR-1d) and of every order-level question; order-level fields
-  (A1–A6, B3–B11, B14) need it. Declare as a required new container (best delivered as part of the
-  Order & Patient Entry redesign / Add Order flow).
+- **Order-level home on Step 1** (v8, FR-29): not a new container. Each domain already has a Step-1
+  details section (Clinical Information, the environmental order details block, the vector Sample
+  section); order-level questions (A1 to A6, B3 to B11, B14) extend those.
+- **OGC-781 Programs builder** (delivered, closed 2026-12-08): reuse for authoring; do not rebuild.
+- **Clinical order entry v4** (OGC-1266): its two required levels (to save, to complete) are the
+  model for FR-30.
+- **Test Catalog order questions** (OGC-1774): owns the test-side link; FR-31 is this feature's side.
+- **Insurance module** (OGC-1688) on the **module system** (OGC-1577): first component section from a
+  module (FR-28.2).
+- **Patient search** (OGC-1772): adds the client chart number as a search key (FR-32).
 - **Dictionary** (`/MasterListsPage/DictionaryMenu`) — reuse for coded response lists; new
   categories to be created + seeded.
 - **Patient additional-attribute / observation store** + **order/sample observation store** —
