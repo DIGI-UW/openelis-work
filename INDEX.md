@@ -68,6 +68,7 @@ Master index of all designs. Each feature has a co-located `.jsx` mockup and `.m
 | DNA Technology DT-Prime Field Mapping | — | [dna-technology-dtprime-field-mapping-v0.2.md](designs/analyzer-integration/dna-technology-dtprime-field-mapping-v0.2.md) |
 | Tecan Infinite F50 Connection Spec | — | [tecan-infinite-f50-analyzer-connection-spec.md](designs/analyzer-integration/tecan-infinite-f50-analyzer-connection-spec.md) |
 | Thermo Multiskan FC Connection Spec | — | [thermo-multiskan-fc-analyzer-connection-spec.md](designs/analyzer-integration/thermo-multiskan-fc-analyzer-connection-spec.md) |
+| RADIONE RP033 Ebola/Marburg Integration Spec | — | [radione-rp033-integration-spec-v0.4.md](designs/analyzer-integration/radione-rp033-integration-spec-v0.4.md) · [catalog metadata](designs/analyzer-integration/radione-rp033-ebola-marburg-catalog-metadata.md) |
 | QuantStudio 5/7 Flex Field Mapping [Completed] | — | [quantstudio-field-mapping-spec-v131.md](designs/analyzer-integration/quantstudio-field-mapping-spec-v131.md) |
 | QuantStudio 5/7 Flex Companion Guide [Completed] | — | [quantstudio-companion-guide-v10.md](designs/analyzer-integration/quantstudio-companion-guide-v10.md) |
 | FluoroCycler XT Integration Spec | — | [fluorocycler-xt-integration-spec-v1.0.md](designs/analyzer-integration/fluorocycler-xt-integration-spec-v1.0.md) |
@@ -108,6 +109,7 @@ Master index of all designs. Each feature has a co-located `.jsx` mockup and `.m
 | Reference Search (shared picker) | n/a | [reference-search-frs.md](designs/microbiology/reference-search-frs.md) |
 | CLSI Reporting Rules Setup Guide | n/a | [clsi-reporting-rules-setup-guide.md](designs/microbiology/clsi-reporting-rules-setup-guide.md) |
 | M-18 Environmental Microbiology (v0.9) | [m-18-environmental-microbiology.jsx](designs/microbiology/m-18-environmental-microbiology.jsx) · [preview](designs/microbiology/m-18-environmental-microbiology.html) | [m-18-environmental-microbiology.md](designs/microbiology/m-18-environmental-microbiology.md) |
+| Pathogen Whole Genome Sequencing | [pathogen-wgs.html](designs/microbiology/pathogen-wgs.html) | [pathogen-wgs.md](designs/microbiology/pathogen-wgs.md) |
 
 ## Non-Conforming Events (NCE)
 
@@ -156,11 +158,12 @@ Master index of all designs. Each feature has a co-located `.jsx` mockup and `.m
 
 | Feature | Mockup | Spec |
 |---------|--------|------|
-| Validation Page v2 (Full Redesign) | [validation-page-mockup-v2.jsx](designs/validation-page/validation-page-mockup-v2.jsx) | [validation-page-requirements-v2.md](designs/validation-page/validation-page-requirements-v2.md) |
-| Validation Page v2.1 (Stage 1) | [validation-page-stage1-mockup.jsx](designs/validation-page/validation-page-stage1-mockup.jsx) | [validation-page-requirements-v2.1-stage1.md](designs/validation-page/validation-page-requirements-v2.1-stage1.md) |
-| Validation Page v3 (Demographics) | [validation-page-mockup-v3-demographics.jsx](designs/validation-page/validation-page-mockup-v3-demographics.jsx) | [validation-patient-demographics-frs-v1.md](designs/validation-page/validation-patient-demographics-frs-v1.md) |
-| Patient Demographics Mockup | [validation-patient-demographics-mockup.jsx](designs/validation-page/validation-patient-demographics-mockup.jsx) | [validation-patient-demographics-frs-v1.md](designs/validation-page/validation-patient-demographics-frs-v1.md) |
-| Patient Demographics FRS | — | [validation-patient-demographics-frs-v1.md](designs/validation-page/validation-patient-demographics-frs-v1.md) |
+| Validation Page v2 (Full Redesign) [Superseded] | [validation-page-mockup-v2.jsx](designs/validation-page/validation-page-mockup-v2.jsx) | [validation-page-requirements-v2.md](designs/validation-page/validation-page-requirements-v2.md) |
+| Validation Page v2.1 (Stage 1) [Superseded] | [validation-page-stage1-mockup.jsx](designs/validation-page/validation-page-stage1-mockup.jsx) | [validation-page-requirements-v2.1-stage1.md](designs/validation-page/validation-page-requirements-v2.1-stage1.md) |
+| Validation Page v3 (Demographics) [Completed] | [validation-page-mockup-v3-demographics.jsx](designs/validation-page/validation-page-mockup-v3-demographics.jsx) | [validation-patient-demographics-frs-v1.md](designs/validation-page/validation-patient-demographics-frs-v1.md) |
+| Patient Demographics Mockup [Completed] | [validation-patient-demographics-mockup.jsx](designs/validation-page/validation-patient-demographics-mockup.jsx) | [validation-patient-demographics-frs-v1.md](designs/validation-page/validation-patient-demographics-frs-v1.md) |
+| Patient Demographics FRS [Completed] | — | [validation-patient-demographics-frs-v1.md](designs/validation-page/validation-patient-demographics-frs-v1.md) |
+| Multi-Level Validation (OGC-1364) | [preview](designs/results-validation/multi-level-validation-preview.html) | (FRS v5.0 not yet in repo) |
 | Validation Clearance Rule & Empty-State | [validation-clearance-rule.jsx](designs/results-validation/validation-clearance-rule.jsx) · [preview](designs/results-validation/validation-clearance-rule.html) | [validation-clearance-rule.md](designs/results-validation/validation-clearance-rule.md) |
 | Compliance Evaluation Engine [Completed] | [compliance-evaluation-engine.jsx](designs/results-validation/compliance-evaluation-engine.jsx) | [compliance-evaluation-engine.md](designs/results-validation/compliance-evaluation-engine.md) |
 | HIL Specimen Quality | [hil-specimen-quality.jsx](designs/results-validation/hil-specimen-quality.jsx) · [preview](designs/results-validation/hil-specimen-quality-preview.html) | [hil-specimen-quality.md](designs/results-validation/hil-specimen-quality.md) |
@@ -169,8 +172,8 @@ Master index of all designs. Each feature has a co-located `.jsx` mockup and `.m
 | Results Entry — Multi-Component (integrated) | — | [results-entry-multicomponent.md](designs/results-validation/results-entry-multicomponent.md) |
 | Validation Page — Multi-Component (integrated) | — | [validation-multicomponent.md](designs/results-validation/validation-multicomponent.md) |
 | Analyzer Ingestion — Multi-Component Results | — | [analyzer-multicomponent-ingestion.md](designs/results-validation/analyzer-multicomponent-ingestion.md) |
-| Reagent Usage on Result Entry v1 | [results-page-reagent-usage-v1.jsx](designs/results-validation/results-page-reagent-usage-v1.jsx) · [preview](designs/results-validation/results-page-reagent-usage-v1-preview.html) | [results-page-reagent-usage-v1.md](designs/results-validation/results-page-reagent-usage-v1.md) · [checklist](designs/results-validation/results-page-reagent-usage-v1-checklist.md) · [bahasa](designs/results-validation/results-page-reagent-usage-v1-bahasa.md) |
-| Reagent Usage on Result Entry v2.1 | [results-page-reagent-usage-v2.1.jsx](designs/results-validation/results-page-reagent-usage-v2.1.jsx) · [preview](designs/results-validation/results-page-reagent-usage-v2.1-preview.html) | — |
+| Reagent Usage on Result Entry v1 [Completed] | [results-page-reagent-usage-v1.jsx](designs/results-validation/results-page-reagent-usage-v1.jsx) · [preview](designs/results-validation/results-page-reagent-usage-v1-preview.html) | [results-page-reagent-usage-v1.md](designs/results-validation/results-page-reagent-usage-v1.md) · [checklist](designs/results-validation/results-page-reagent-usage-v1-checklist.md) · [bahasa](designs/results-validation/results-page-reagent-usage-v1-bahasa.md) |
+| Reagent Usage on Result Entry v2.1 [Completed] | [results-page-reagent-usage-v2.1.jsx](designs/results-validation/results-page-reagent-usage-v2.1.jsx) · [preview](designs/results-validation/results-page-reagent-usage-v2.1-preview.html) | — |
 
 ## Reports
 
@@ -222,6 +225,9 @@ Master index of all designs. Each feature has a co-located `.jsx` mockup and `.m
 | Catalyst Lab Data Assistant | [Figma](https://www.figma.com/make/poDXKSr2IBgKbbjB1Fh9Sj/OpenELIS-Global-Template--Copy-?node-id=0-1) | — |
 | Navigation Redesign | [preview](designs/system/navigation-redesign-preview.html) · [navigation-redesign-mockup.jsx](designs/system/navigation-redesign-mockup.jsx) | [navigation-redesign.md](designs/system/navigation-redesign.md) · [inventory data](designs/system/navigation-redesign-data/) |
 | Electronic Signature | [electronic-signature.jsx](designs/system/electronic-signature.jsx) | [electronic-signature.md](designs/system/electronic-signature.md) |
+| Billing (S-13) | [billing.html](designs/system/billing.html) | [billing.md](designs/system/billing.md) |
+| EHR Lab Interface | [ehr-lab-interface.html](designs/system/ehr-lab-interface.html) | [ehr-lab-interface.md](designs/system/ehr-lab-interface.md) |
+| Public Health Reporting (State ELR) | [state-elr.html](designs/system/state-elr.html) | [state-elr.md](designs/system/state-elr.md) |
 
 ## Patient
 
@@ -240,6 +246,7 @@ Master index of all designs. Each feature has a co-located `.jsx` mockup and `.m
 | Sampling Site Registry [Completed] | [sampling-site-registry.jsx](designs/sample-collection/sampling-site-registry.jsx) | [sampling-site-registry.md](designs/sample-collection/sampling-site-registry.md) |
 | Environmental Order Entry [Completed] | [environmental-order-entry.jsx](designs/sample-collection/environmental-order-entry.jsx) | [environmental-order-entry.md](designs/sample-collection/environmental-order-entry.md) |
 | Clinical Order Entry (v4) | [clinical-order-entry-v4.html](designs/sample-collection/clinical-order-entry-v4.html) | [clinical-order-entry-v4.md](designs/sample-collection/clinical-order-entry-v4.md) |
+| Environmental and Vector Order Entry (v4) | [env-vector-order-entry-v4.html](designs/sample-collection/env-vector-order-entry-v4.html) | [env-vector-order-entry-v4.md](designs/sample-collection/env-vector-order-entry-v4.md) |
 | Clinical Order Entry (v2) [Superseded] | [clinical-order-entry-v2.html](designs/sample-collection/clinical-order-entry-v2.html) | [order-entry-three-workflows.md](designs/sample-collection/order-entry-three-workflows.md) |
 | Environmental Order Entry (v2) [Completed] | [environmental-order-entry-v2.html](designs/sample-collection/environmental-order-entry-v2.html) | [order-entry-three-workflows.md](designs/sample-collection/order-entry-three-workflows.md) |
 | Vector Collection Workflow (v2) [Completed] | [vector-collection-workflow-v2.html](designs/vector-surveillance/vector-collection-workflow-v2.html) | [order-entry-three-workflows.md](designs/sample-collection/order-entry-three-workflows.md) |

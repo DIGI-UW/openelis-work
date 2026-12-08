@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-10-24T08:42:26Z",
-  "reportAt": "2026-10-24T08:41:46.189Z",
-  "sections": 91,
-  "contracts": 91,
-  "ok": 0,
-  "review": 84,
-  "errors": 6,
+  "generatedAt": "2026-11-28T09:42:48Z",
+  "reportAt": "2026-11-28T09:42:03.322Z",
+  "sections": 95,
+  "contracts": 95,
+  "ok": 2,
+  "review": 86,
+  "errors": 3,
   "stale": [
     "add-patient",
     "admin-compliance-standards",
@@ -20,13 +20,17 @@
     "analyzer-setup",
     "application-properties",
     "barcode-labels",
-    "calculated-value-tests",
+    "batch-workplan",
     "calendar-management",
     "capa-register",
     "catalog-import-csv",
     "clinical-collect",
     "clinical-order-enter",
     "clinical-sample-check",
+    "concept-lab-number",
+    "concept-order-lifecycle",
+    "concept-results",
+    "concept-why-different",
     "custom-data-export",
     "dictionary-menu",
     "electronic-lab-notebook",
@@ -45,9 +49,9 @@
     "lab-units-editor",
     "label-presets",
     "label-store-shared",
-    "laporan-hasil-report",
     "locations-import-export",
     "logging-configuration",
+    "management-overview",
     "menu-configuration",
     "microbiology-v2",
     "modify-order-requester",
@@ -75,9 +79,7 @@
     "register-new-patient",
     "report-print-queue",
     "result-reporting-configuration",
-    "result-validation",
     "results-entry",
-    "results-entry-legacy",
     "running-reports",
     "sample-acceptance-checklist",
     "sample-shipment-referral",
@@ -93,13 +95,12 @@
     "test-catalogue-add-test",
     "test-notification-configuration",
     "user-management",
-    "validation",
     "validation-v4",
     "vector-surveillance",
     "vector-surveillance-report",
     "workplans"
   ],
-  "capturedOld": 72,
+  "capturedOld": 78,
   "unchecked": [],
   "instances": {
     "pngtest.openelis-global.org": {
@@ -109,86 +110,80 @@
       "review": 1,
       "drift": 0,
       "error": 0,
-      "version": "3.3.0",
-      "checkedAt": "2026-10-24T08:32:44.510Z"
+      "version": "3.4.0",
+      "checkedAt": "2026-11-28T09:34:02.540Z"
     },
     "testing.openelis-global.org": {
-      "contracts": 90,
-      "checked": 90,
-      "ok": 0,
-      "review": 83,
-      "drift": 1,
-      "error": 6,
+      "contracts": 94,
+      "checked": 94,
+      "ok": 2,
+      "review": 85,
+      "drift": 4,
+      "error": 3,
       "version": "3.4.0",
-      "checkedAt": "2026-10-24T08:41:46.183Z"
+      "checkedAt": "2026-11-28T09:42:03.315Z"
     }
   },
   "drift": [
     {
-      "id": "vector-surveillance",
+      "id": "concept-results",
       "base": "testing.openelis-global.org",
       "missing": [
-        "/order/vector/enter :: Tests & Panels",
-        "/vector/identification :: Species Distribution",
-        "/vector/identification :: Identify",
-        "/vector/identification :: Split"
+        "/validation :: Release all clear"
       ],
-      "page": "1420230657"
+      "page": "1794342938"
+    },
+    {
+      "id": "domains-concept",
+      "base": "testing.openelis-global.org",
+      "missing": [
+        "/order/environmental/enter :: Applicable Compliance Standards"
+      ],
+      "page": "1428881409"
+    },
+    {
+      "id": "environmental-order-results",
+      "base": "testing.openelis-global.org",
+      "missing": [
+        "/order/environmental/enter :: Applicable Compliance Standards"
+      ],
+      "page": null
+    },
+    {
+      "id": "management-overview",
+      "base": "testing.openelis-global.org",
+      "missing": [
+        "/dashboards/management :: Management Dashboard"
+      ],
+      "page": "1787002882"
     }
   ],
   "errorRoutes": [
     {
-      "id": "admin-vector-reference-data",
+      "id": "concept-order-lifecycle",
       "base": "testing.openelis-global.org",
       "routes": [
-        "/MasterListsPage/vectorSurveillanceSetup/sampling-sites :: redirected to /MasterListsPage/locations/sites"
+        "/order/clinical :: redirected to /order/clinical/collect"
       ],
-      "page": "1420460034"
+      "page": "1794572290"
     },
     {
       "id": "environmental-surveillance",
       "base": "testing.openelis-global.org",
       "routes": [
-        "/LogbookResults?type= :: redirected to /Results",
-        "/ResultValidation?type=&test= :: redirected to /validation"
+        "/LogbookResults :: redirected to /Results",
+        "/ResultValidation :: redirected to /validation"
       ],
-      "page": "1420099592"
-    },
-    {
-      "id": "result-validation",
-      "base": "testing.openelis-global.org",
-      "routes": [
-        "/ResultValidation?type=&test= :: redirected to /validation",
-        "/AccessionValidation :: redirected to /validation",
-        "/ResultValidationByTestDate :: redirected to /validation"
-      ],
-      "page": null
-    },
-    {
-      "id": "results-entry-legacy",
-      "base": "testing.openelis-global.org",
-      "routes": [
-        "/LogbookResults?type= :: redirected to /Results"
-      ],
-      "page": null
+      "page": "1427898372"
     },
     {
       "id": "sample-shipment-referral",
       "base": "testing.openelis-global.org",
       "routes": [
-        "/SampleShipment :: redirected to /SampleShipment/boxes",
         "/ReferredOutTests :: redirected to /api/OpenELIS-Global/ReferredOutTests"
-      ],
-      "page": null
-    },
-    {
-      "id": "validation",
-      "base": "testing.openelis-global.org",
-      "routes": [
-        "/ResultValidation?type=&test= :: redirected to /validation"
       ],
       "page": null
     }
   ],
-  "summary": "91 of 91 contracts checked: 0 ok, 84 review, 1 drift, 6 route errors."
+  "summary": "95 of 95 contracts checked: 2 ok, 86 review, 4 drift, 3 route errors."
 }

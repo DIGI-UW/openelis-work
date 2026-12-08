@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-24T08:42:26Z",
+  "generatedAt": "2026-11-28T09:42:48Z",
   "repo": "DIGI-UW/OpenELIS-Global-2",
   "branchesWatched": [
     "develop",
@@ -7,8 +7,8 @@
   ],
   "windows": {
     "develop": {
-      "base": "aab9590b",
-      "head": "ee6340a8",
+      "base": "c8539adc",
+      "head": "8f151cab",
       "commitCount": 250,
       "windowDays": 30
     },
