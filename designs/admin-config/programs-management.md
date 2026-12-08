@@ -293,6 +293,12 @@ entity.
 
 ## Baked-in: Baseline Additional Information — dynamic patient/order form regions (from OGC-1144)
 
+> **Moved, 2026-12-08.** OGC-781 closed without building this section. Its requirements now live
+> only in the Additional Information FRS v8,
+> [patient-additional-info-surveillance-pmtct.md](patient-additional-info-surveillance-pmtct.md)
+> (OGC-1144), which maps each FR below to its new home. Kept here for history; where the two differ,
+> the Additional Information FRS wins.
+
 > **In plain language:** beyond the per-Program Questionnaire, we make **two more regions of the
 > forms dynamic** so a deployment can capture extra structured info without code changes. Together
 > with the Program Questionnaire, that's **three config-driven form regions**. Folded in here from

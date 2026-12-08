@@ -1,16 +1,16 @@
 {
-  "generated": "2026-11-02",
+  "generated": "2026-12-07",
   "counts": {
     "total": 73,
     "by_maturity": {
       "production": 47,
       "planned": 4,
-      "in-development": 6,
-      "beta": 11,
+      "in-development": 5,
+      "beta": 12,
       "available": 5
     },
     "with_manual_page": 24,
-    "shipped_without_manual": 37
+    "shipped_without_manual": 38
   },
   "capabilities": [
     {
@@ -26,7 +26,8 @@
       "jira": [
         "OGC-356",
         "OGC-1266",
-        "OGC-1514"
+        "OGC-1514",
+        "OGC-1611"
       ],
       "manual_page": "https://uwdigi.atlassian.net/wiki/spaces/oeg/pages/261423127",
       "manual_status": null,
@@ -70,6 +71,7 @@
         "OGC-291",
         "OGC-343",
         "OGC-817",
+        "OGC-1017",
         "OGC-1027",
         "OGC-1028",
         "OGC-1029",
@@ -252,7 +254,8 @@
       "since": "3.2.1.4",
       "jira": [
         "OGC-61",
-        "OGC-608"
+        "OGC-608",
+        "OGC-1666"
       ],
       "manual_page": "https://uwdigi.atlassian.net/wiki/spaces/oeg/pages/1189773314",
       "manual_status": "draft",
@@ -323,8 +326,8 @@
         "clinical",
         "cross-cutting"
       ],
-      "maturity": "in-development",
-      "since": null,
+      "maturity": "beta",
+      "since": "3.2.3.0",
       "jira": [
         "OGC-427"
       ],
@@ -347,6 +350,7 @@
         "OGC-682",
         "OGC-683",
         "OGC-684",
+        "OGC-686",
         "OGC-688"
       ],
       "manual_page": null,
@@ -590,7 +594,8 @@
         "OGC-323",
         "OGC-348",
         "OGC-416",
-        "OGC-434"
+        "OGC-434",
+        "OGC-1610"
       ],
       "manual_page": null,
       "manual_status": null,
@@ -658,7 +663,8 @@
       "maturity": "beta",
       "since": "3.2.3.0",
       "jira": [
-        "OGC-479"
+        "OGC-479",
+        "OGC-1652"
       ],
       "manual_page": "https://uwdigi.atlassian.net/wiki/spaces/oeg/pages/1189576725",
       "manual_status": "draft",
