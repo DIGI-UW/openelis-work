@@ -22,7 +22,7 @@ single-language and enters its answer options in its working language (FR-9).
 > Provisional diagnosis and Payment status) are absorbed as FR-29 to FR-29.2, because OGC-781 closed
 > without building them; (b) **required level on order views** (Off, To save, To complete) for
 > built-in order items, rolled in from OGC-1784 and OGC-1785 (FR-30); (c) **questions asked for a
-> test**, the Additional Information side of OGC-1774, authored in the Programs builder, not a second editor (FR-31); (d) **Middle name, Client chart
+> test**, the Additional Information side of OGC-1774, authored in the Programs builder, embedded in the Test Catalog as a side panel (FR-31); (d) **Middle name, Client chart
 > number, State and ZIP code** as built-in items and search by chart number, from OGC-1772 (FR-32);
 > (e) the Deceased tag on G11 is dropped; I7 Health ID is retired: today's form has one ID field, `subjectNumber`, labelled "Unique Health ID number", which is I6 (checked against develop a8058699); (OGC-1705, 2026-12-07); (f) rollout steps 5 and 6 for the
 > order views (FR-28.9).
@@ -856,13 +856,16 @@ The Patient screen view keeps a two-value Required (FR-7): a patient record has 
 **FR-31: Questions asked for a test (Additional Information side of OGC-1774).** An order-level
 authored question can be linked to tests and panels from the Test Catalog (the link and its
 "Required for this test" flag live on the test, OGC-1774). In this feature:
-- **Authored with the Programs builder, nothing new.** A test-linked question is an ordinary authored
-  order-level question (FR-14). It is written in the questionnaire builder OGC-781 delivered and that
-  this feature reuses: the same field types, the same inline answer-options editor (Dictionary-backed
-  options, FR-3), Required, help text and live preview. The
-  Test Catalog only links tests to questions and sets "Required for this test"; it has no question
-  editor of its own. A lab can also start from the Test Catalog's "New question" link, which opens the
-  builder on the clinical Order view and returns to the test with the new question linked.
+- **The Programs builder, embedded in the Test Catalog.** The Test Catalog's Order questions section
+  opens the same questionnaire builder component OGC-781 delivered, in a side panel, so the admin
+  never leaves the test: **New question** and **Edit** open it there, with the same field types,
+  inline answer-options editor (Dictionary-backed, FR-3), Required, help text and live preview. It is
+  one component, not a second editor. A question made there is saved as an ordinary authored
+  order-level question in the clinical Order view (FR-14) and linked to the test in the same save.
+- **Shared, and it says so.** A question can be linked to several tests. The side panel shows
+  **Used by: Lipid panel, Glucose, +3** above the editor, and an edit changes the question for every
+  test that asks it. Type locks once answered (FR-14.3) and removal rules (FR-14.2) apply as anywhere
+  else. "Required for this test" stays on the link, outside the builder, because it differs per test.
 - The question row shows **Asked for: Lipid panel, Glucose, +3**, read-only, with the full list in
   the Configure panel.
 - A linked question renders on Step 1 only while at least one linked test is on the order, once
