@@ -3644,8 +3644,9 @@
     effective-config preview, and policy sentence. Route: /admin/results-validation-configuration.
     Drives Results Entry v4 and Validation Page v4. Indonesia / SILNAS PNG deliverable.
   superseded_by: multi-level-validation-preview
+  folded_into: admin-redesign  # Admin Redesign FRS v1.2 CF-43 (OGC-1690)
   links:
-    jira: ["OGC-1016", "OGC-343"]
+    jira: ["OGC-1016", "OGC-343", "OGC-1690"]
     gallery: https://digi-uw.github.io/openelis-work/#/admin-config/results-validation-config-v4
     preview: https://digi-uw.github.io/openelis-work/designs/admin-config/results-validation-config-v4.html
   tags:
