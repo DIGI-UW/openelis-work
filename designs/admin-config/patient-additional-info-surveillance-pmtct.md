@@ -24,7 +24,7 @@ single-language and enters its answer options in its working language (FR-9).
 > built-in order items, rolled in from OGC-1784 and OGC-1785 (FR-30); (c) **questions asked for a
 > test**, the Additional Information side of OGC-1774, authored in the Programs builder, not a second editor (FR-31); (d) **Middle name, Client chart
 > number, State and ZIP code** as built-in items and search by chart number, from OGC-1772 (FR-32);
-> (e) the Deceased tag on G11 is dropped (OGC-1705, 2026-12-07); (f) rollout steps 5 and 6 for the
+> (e) the Deceased tag on G11 is dropped; I7 Health ID is retired: today's form has one ID field, `subjectNumber`, labelled "Unique Health ID number", which is I6 (checked against develop a8058699); (OGC-1705, 2026-12-07); (f) rollout steps 5 and 6 for the
 > order views (FR-28.9).
 >
 > **v7 (2026-12-02).** The Patient screen view becomes the layout of the **whole** patient form, not
@@ -700,7 +700,7 @@ seeded sections reproduce today's form exactly:
 
 | Section | Class | Display | Holds |
 |---|---|---|---|
-| **Identity** | system, not removable, cannot be hidden | Grid | Last name, First name, Sex, Date of birth or age (locked visible); National ID, Subject number, Health ID, Alias, Primary phone, Email; Race and ethnicity (G9) and Date of death (G11) when shown |
+| **Identity** | system, not removable, cannot be hidden | Grid | Last name, First name, Sex, Date of birth or age (locked visible); National ID, Unique Health ID number (I6), Alias, Primary phone, Email; Race and ethnicity (G9) and Date of death (G11) when shown |
 | **Emergency contact** | system | Accordion | The contact group (name, email, phone) as one built-in item |
 | **Additional information** (the "General" section of FR-1) | system | Accordion | G1 to G8, plus G12 Address lines (street, town, camp or commune) and G13 GPS coordinates, which are on today's form but were missing from the catalog |
 | **Identification documents** | component | Accordion | The identity documents uploader (`IdentificationDocuments.tsx`) |
@@ -730,7 +730,7 @@ patient step; no item-by-item hiding is needed. Rules:
 **FR-28.1 — Built-in Identity items.** New built-in items I1 to I10: Last name, First name, Sex, Date
 of birth or age (I1 to I4: locked visible; their Required follows the existing name rules and
 `PATIENT_SEX_REQUIRED` / `PATIENT_AGE_REQUIRED` until migrated, FR-28.4), National ID (I5), Subject
-number (I6), Health ID (I7), Alias (I8), Primary phone (I9), Email (I10). Like G1 to G11 they save to
+number (I6, labelled "Unique Health ID number"; I7 retired in v8), Alias (I8), Primary phone (I9), Email (I10). Like G1 to G11 they save to
 their existing columns or identity types, keep their type, and can be shown, hidden, reordered and made required.
 
 **Identity items are locked to the Identity section (decision 2026-12-07, Casey).** I1 to I10 can be
@@ -954,7 +954,7 @@ additional-attribute/observation store (patient-level), the order/sample observa
 | G13 | GPS coordinates (latitude, longitude) | Number pair (locked type) | Patient | Existing GPS fields; Visible migrates from `PATIENT_GPS_CAPTURE_ENABLED` (v7) |
 
 > **v7 Identity section (system, Grid display).** I1 Last name, I2 First name, I3 Sex, I4 Date of birth
-> or age (locked visible), I5 National ID, I6 Subject number, I7 Health ID, I8 Alias, I9 Primary phone,
+> or age (locked visible), I5 National ID, I6 Subject number (labelled "Unique Health ID number" on today's form), I8 Alias, I9 Primary phone,
 > I10 Email, all saving to their existing columns or identity types. **v8:** I11 Middle name
 > (`Person.middleName`) and I12 Client chart number (`Patient.chartNumber`), default off (FR-32). G9 Race and ethnicity and G11 Date
 > of death sit in Identity by default. **Emergency contact** (system, Accordion): C1 Emergency contact
