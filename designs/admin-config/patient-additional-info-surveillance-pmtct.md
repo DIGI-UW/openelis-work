@@ -862,6 +862,13 @@ authored question can be linked to tests and panels from the Test Catalog (the l
   inline answer-options editor (Dictionary-backed, FR-3), Required, help text and live preview. It is
   one component, not a second editor. A question made there is saved as an ordinary authored
   order-level question in the clinical Order view (FR-14) and linked to the test in the same save.
+- **Search first, create last (keeps the question list small).** The section has one **Add question**
+  field. Typing searches every order-level question in the clinical Order view, authored and
+  test-linked, by text and code; each result shows its type, answers and **Used by** count, and
+  picking one links it. **Create "…" as a new question** appears only after a search has run, as the
+  last result, and opens the builder with the typed text filled in. Before the new question is
+  saved, the builder lists up to three **similar questions** (matching words or the same answer
+  options) with **Use this instead**, the same pattern as adding a diagnosis.
 - **Shared, and it says so.** A question can be linked to several tests. The side panel shows
   **Used by: Lipid panel, Glucose, +3** above the editor, and an edit changes the question for every
   test that asks it. Type locks once answered (FR-14.3) and removal rules (FR-14.2) apply as anywhere
