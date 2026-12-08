@@ -1,0 +1,169 @@
+{
+  "$schema": "https://openelis-global.org/contracts/analyzer/v1/analyzer-profile.schema.json",
+  "schemaVersion": "2.0",
+  "profileMeta": {
+    "id": "bd-epicenter",
+    "version": "1.0.0",
+    "displayName": "BD EpiCenter (MGIT 960, Phoenix, BACTEC)",
+    "manufacturer": "BD",
+    "confidence": "LOW"
+  },
+  "analyzer_name": "BD EpiCenter (MGIT 960, Phoenix, BACTEC)",
+  "manufacturer": "BD",
+  "model": "EpiCenter",
+  "category": "MICROBIOLOGY",
+  "protocol": {
+    "name": "ASTM",
+    "version": "E-1394-97",
+    "lowerLayerVersion": "E1381_95"
+  },
+  "identifier_pattern": "EPICENTER",
+  "transport": ["TCP/IP"],
+  "transport_config": {
+    "TCP/IP": {}
+  },
+  "communication": {
+    "mode": "ANALYZER_INITIATED",
+    "supports_lis_initiated": false
+  },
+  "capabilities": {
+    "inboundResults": true,
+    "outboundOrders": false,
+    "connectionTest": true
+  },
+  "default_test_mappings": [],
+  "configDefaults": {
+    "dataFlow": "RESULTS_ONLY",
+    "connectionRole": "SERVER",
+    "transport": "TCP/IP",
+    "aggregationMode": "BY_SPECIMEN",
+    "aggregationWindowSeconds": 15,
+    "extractionOverrides": {
+      "resultRecordSelection": {
+        "mode": "ALL"
+      },
+      "resultParts": {
+        "testCode": "R.3.4",
+        "call": "R.4",
+        "unit": "R.5",
+        "range": "R.6",
+        "flag": "R.7",
+        "status": "R.8",
+        "note": "C.4",
+        "specimenDescriptor": "O.16"
+      }
+    },
+    "flagMappings": {},
+    "transforms": {},
+    "numberFormat": "."
+  },
+  "connectionFields": [
+    {
+      "key": "dataFlow",
+      "labelKey": "analyzer.setup.connect.dataFlow",
+      "inputKind": "SELECT",
+      "required": true,
+      "choices": [
+        {
+          "value": "RESULTS_ONLY",
+          "labelKey": "analyzer.setup.connect.dataFlow.resultsOnly"
+        }
+      ]
+    },
+    {
+      "key": "transport",
+      "labelKey": "analyzer.connection.field.transport",
+      "inputKind": "SELECT",
+      "required": true,
+      "choices": [
+        {
+          "value": "TCP/IP",
+          "labelKey": "analyzer.connection.transport.TCP/IP"
+        }
+      ]
+    },
+    {
+      "key": "connectionRole",
+      "labelKey": "analyzer.connection.field.connectionRole",
+      "inputKind": "SELECT",
+      "required": true,
+      "choices": [
+        {
+          "value": "SERVER",
+          "labelKey": "analyzer.connection.role.server"
+        }
+      ]
+    },
+    {
+      "key": "host",
+      "labelKey": "analyzer.connection.field.host",
+      "helpTextKey": "analyzer.connection.field.host.help",
+      "inputKind": "TEXT",
+      "required": false,
+      "choices": [],
+      "visibleWhen": {
+        "fieldKey": "transport",
+        "operator": "EQUALS",
+        "value": "TCP/IP"
+      }
+    },
+    {
+      "key": "senderId",
+      "labelKey": "analyzer.connection.field.senderId",
+      "helpTextKey": "analyzer.connection.field.senderId.help",
+      "inputKind": "TEXT",
+      "required": false,
+      "choices": [],
+      "visibleWhen": {
+        "fieldKey": "transport",
+        "operator": "EQUALS",
+        "value": "TCP/IP"
+      }
+    },
+    {
+      "key": "port",
+      "labelKey": "analyzer.connection.field.port",
+      "inputKind": "NUMBER",
+      "required": true,
+      "choices": [],
+      "visibleWhen": {
+        "fieldKey": "transport",
+        "operator": "EQUALS",
+        "value": "TCP/IP"
+      }
+    },
+    {
+      "key": "numberFormat",
+      "labelKey": "analyzer.connection.field.numberFormat",
+      "inputKind": "SELECT",
+      "required": false,
+      "choices": [
+        {
+          "value": ".",
+          "labelKey": "analyzer.connection.numberFormat.point"
+        },
+        {
+          "value": ",",
+          "labelKey": "analyzer.connection.numberFormat.comma"
+        }
+      ]
+    }
+  ],
+  "controlResultRecognition": {
+    "mode": "RULES",
+    "rules": {
+      "astm-order-action-control": {
+        "ruleType": "FIELD_EQUALS",
+        "targetField": "O.12",
+        "operand": "Q"
+      }
+    }
+  },
+  "catalog": {
+    "revision": 1,
+    "source": "SHIPPED",
+    "status": "ACTIVE",
+    "publishedAt": "2026-11-20T00:00:00Z",
+    "publishedBy": "distribution"
+  }
+}

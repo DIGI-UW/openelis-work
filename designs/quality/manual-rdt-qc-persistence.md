@@ -1,5 +1,7 @@
 # Manual & RDT QC Persistence — Functional Requirements Specification
 
+> **Supersession note (2026-09-09, Runs FRS / OGC-1200).** FR-C1's scope ("same test + lab unit + session window") is replaced by **the run and the covered test**. D1 must satisfy the Runs record (a run with per-test verdicts, referenced by every Result) and OGC-1054's constraint that `QcRun` is not part of the target architecture. RDT control stays a QC record (not a test component). Control-per-run policy is configured per test in QC Targets (Runs FR-H1). See `designs/results-validation/runs.md`.
+
 **Status:** Draft for review
 **Technology:** Java / Spring backend, React + Carbon (`@carbon/react`) frontend
 **Surfaces:** QC data layer (backend), Quality Assurance menu → Statistical QC pillar (Manual QC leaf), Results Entry (capture UI — owned by the Results Entry FRS, referenced not redesigned here), Validation (QC-fail signal consumer)

@@ -1,5 +1,7 @@
 # FRS — Analyzer Results Import (redesign, revisited)
 
+> **Supersession note (2026-09-09, Runs FRS / OGC-1200).** Overview & IA, G1 (entry point) and FR-A2 (whole-run QC gate) are superseded: the review is `/Results?run=<id>` on the Results worklist, the entry point is the Runs chip, and QC holds are **per covered test**. All other FRs and G2–G13 remain in force and are consumed by Runs FR-C and FR-E. OGC-288 is re-scoped to "run header and analyzer rows on the Results worklist". See `designs/results-validation/runs.md` (staged in `upload/runs-frs.md` until registered).
+
 **Status:** Draft for review · **Supersedes:** `analyzer-import.md` (the wireframe-era redesign; all its
 QC-first / run-settings / sidebar mechanics are carried forward, restructured to FRS form and made
 multi-component-aware).

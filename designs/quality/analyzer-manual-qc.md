@@ -1,7 +1,6 @@
 # Analyzer Manual QC Recording
 
-> **Superseded in part (2026-10-26, OGC-1015 Instruments v2.0):** BR-AQC-005 (non-blocking) is reversed by D-364. A failed periodic check locks that instrument's tests until the next passing control. See `analyzer-maintenance.md`.
-
+> **Scope note (2026-09-09, Runs FRS / OGC-1200).** Unchanged in scope: instrument-level periodic QC stays outside the run model. Its status line is surfaced in the run header's Run settings block for analyzer-source runs. Data-model caveat: OGC-1054 (engineering repo, 2026-09-02) states `QcRun` is not part of the target architecture; storage of this feature's QC runs is engineering's decision alongside OGC-1147 D1. OGC-428 description rewritten to the current minimal ticket style on 2026-09-09.
 ## Functional Requirements Specification — v1.0
 
 **Version:** 1.0

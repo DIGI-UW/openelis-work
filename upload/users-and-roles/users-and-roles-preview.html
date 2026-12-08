@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Users and Roles: OpenELIS Preview</title>
+<link rel="stylesheet" href="https://unpkg.com/@carbon/styles@1/css/styles.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js" crossorigin></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js" crossorigin></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+<style>
+ :root{--blue:#0f62fe;--blue-hover:#0353e9;--blue-10:#edf5ff;--gray-10:#f4f4f4;--gray-20:#e0e0e0;--gray-30:#c6c6c6;--gray-50:#8d8d8d;--gray-60:#6f6f6f;--gray-70:#525252;--gray-80:#393939;--gray-100:#161616;--red:#da1e28;--red-10:#fff1f1;--green:#24a148;--white:#fff}
+ *{box-sizing:border-box}
+ body{margin:0;font-family:'IBM Plex Sans',system-ui,sans-serif;color:var(--gray-100);background:var(--white)}
+ .ic{width:16px;height:16px;flex:none}
+ .tile .ic{width:20px;height:20px;color:var(--gray-70)}
+ .mono{font-family:'IBM Plex Mono',ui-monospace,monospace}
+ .bnr{background:var(--blue);color:#fff;font:12px 'IBM Plex Mono',ui-monospace,monospace;padding:6px 16px;display:flex;gap:16px;flex-wrap:wrap}
+ .hdr{background:var(--gray-100);color:#fff;height:48px;display:flex;align-items:center;padding:0 16px;gap:12px;font-size:14px}
+ .hdr b{font-weight:600}
+ .hdr .sp{flex:1}
+ .shell{display:flex;min-height:calc(100vh - 78px)}
+ .nav{width:272px;flex:none;background:var(--gray-10);border-right:1px solid var(--gray-20);padding:8px 0 24px;overflow-y:auto;max-height:calc(100vh - 78px);position:sticky;top:0}
+ .nav .pin{display:block;padding:10px 16px;font-size:14px;color:var(--gray-80);cursor:pointer;border:0;background:none;width:100%;text-align:left}
+ .nav .pin:hover{background:var(--gray-20)}
+ .nav h2{font-size:12px;letter-spacing:.32px;text-transform:none;color:var(--gray-70);font-weight:600;margin:16px 16px 4px;padding-top:12px;border-top:1px solid var(--gray-20)}
+ .nav .it{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;text-align:left;padding:8px 16px;font-size:14px;color:var(--gray-80);cursor:pointer;font-family:inherit;border-left:3px solid transparent}
+ .nav .it:hover{background:var(--gray-20);color:var(--gray-100)}
+ .nav .it.on{background:var(--gray-20);border-left-color:var(--blue);color:var(--gray-100);font-weight:600}
+ .nav .it .ic{width:16px;height:16px;flex:none;color:var(--gray-70)}
+ .nav .it .chev{margin-left:auto;font-size:11px;color:var(--gray-60)}
+ .nav .ch{padding-left:42px;font-size:13.5px}
+ .nav .trans{font-size:11px;color:var(--gray-60);margin-left:4px}
+ main{flex:1;min-width:0;padding:16px 32px 64px}
+ .crumb{font-size:12px;color:var(--gray-70);margin-bottom:8px}
+ .crumb a{color:var(--blue);text-decoration:none;cursor:pointer}
+ .crumb span.t{color:var(--gray-70)}
+ h1{font-size:28px;font-weight:400;margin:0 0 4px}
+ .sub{color:var(--gray-70);font-size:14px;margin:0 0 20px;max-width:72ch}
+ .btn{font:14px 'IBM Plex Sans',system-ui,sans-serif;border:0;cursor:pointer;padding:0 16px;height:32px;display:inline-flex;align-items:center;gap:6px}
+ .btn.pri{background:var(--blue);color:#fff}.btn.pri:hover{background:var(--blue-hover)}
+ .btn.sec{background:var(--gray-80);color:#fff}
+ .btn.gh{background:none;color:var(--blue)}.btn.gh:hover{background:var(--gray-20)}
+ .btn.dan{background:var(--red);color:#fff}
+ .btn[disabled]{background:var(--gray-30);color:var(--gray-50);cursor:not-allowed}
+ .btn.sm{height:28px;padding:0 12px;font-size:13px}
+ .tag{display:inline-flex;align-items:center;font-size:12px;padding:1px 8px;border-radius:12px;background:var(--gray-20);color:var(--gray-80);margin-left:6px;white-space:nowrap}
+ .tag.blue{background:#d0e2ff;color:#0043ce}.tag.red{background:#ffd7d9;color:#a2191f}.tag.green{background:#a7f0ba;color:#0e6027}.tag.purple{background:#e8daff;color:#6929c4}
+ input.ti,select.ti,textarea.ti{font:14px 'IBM Plex Sans',system-ui,sans-serif;background:var(--gray-10);border:0;border-bottom:1px solid var(--gray-50);height:36px;padding:0 12px;min-width:240px;color:var(--gray-100)}
+ textarea.ti{height:72px;padding:8px 12px;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:12.5px;width:100%}
+ input.ti:focus,select.ti:focus,textarea.ti:focus{outline:2px solid var(--blue);outline-offset:-2px}
+ .search{position:relative;flex:1;min-width:260px;max-width:520px}
+ .search input{width:100%;height:40px;padding-left:36px}
+ .search .mag{position:absolute;left:10px;top:11px;color:var(--gray-60)}
+ .seg{display:inline-flex;border:1px solid var(--gray-80)}
+ .seg button{font:14px 'IBM Plex Sans',system-ui,sans-serif;border:0;background:#fff;padding:0 16px;height:38px;cursor:pointer;color:var(--gray-80)}
+ .seg button.on{background:var(--gray-100);color:#fff}
+ .tog{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:14px;user-select:none}
+ .tog .sw{width:40px;height:22px;border-radius:11px;background:var(--gray-50);position:relative;transition:.15s;flex:none}
+ .tog .sw::after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.15s}
+ .tog.on .sw{background:var(--green)}.tog.on .sw::after{left:21px}
+ .tog.dis{opacity:.45;cursor:not-allowed}
+ .toolbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:8px;position:sticky;top:0;background:#fff;padding:8px 0;z-index:5}
+ .count{font-size:13px;color:var(--gray-70)}
+ .count a{color:var(--blue);cursor:pointer;margin-left:6px}
+ .note{display:flex;gap:10px;padding:12px 16px;border-left:3px solid var(--blue);background:var(--blue-10);font-size:14px;margin:8px 0 16px;align-items:flex-start}
+ .note.warn{border-left-color:#f1c21b;background:#fcf4d6}.note.err{border-left-color:var(--red);background:var(--red-10)}
+ .note b{font-weight:600}
+ .cols{display:flex;gap:28px;align-items:flex-start}
+ .areas{width:232px;flex:none;position:sticky;top:64px}
+ .areas .lab{font-size:12px;color:var(--gray-70);margin:4px 0 6px}
+ .areas button{display:flex;justify-content:space-between;width:100%;border:0;background:none;padding:7px 10px;font:14px 'IBM Plex Sans',system-ui,sans-serif;cursor:pointer;color:var(--gray-80);text-align:left;border-left:2px solid transparent}
+ .areas button:hover{background:var(--gray-10)}
+ .areas button.on{border-left-color:var(--blue);background:var(--gray-10);font-weight:600;color:var(--gray-100)}
+ .areas button .n{color:var(--gray-60);font-weight:400;font-size:12.5px}
+ .list{flex:1;min-width:0}
+ .ah{font-size:12px;letter-spacing:.32px;text-transform:uppercase;color:var(--gray-70);font-weight:600;padding:20px 0 6px;border-bottom:1px solid var(--gray-30);display:flex;justify-content:space-between}
+ .row{border-bottom:1px solid var(--gray-20);padding:12px 12px 12px 16px;position:relative}
+ .row.mk::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--red)}
+ .row .top{display:flex;gap:12px;align-items:flex-start}
+ .row .main{flex:1;min-width:0}
+ .row .lbl{font-size:14px;font-weight:600}
+ .row .desc{font-size:13.5px;color:var(--gray-70);margin-top:2px}
+ .row .mks{font-size:13px;color:var(--red);margin-top:4px;font-weight:500}
+ .row .val{font-size:14px;text-align:right;min-width:140px;max-width:300px;word-break:break-word}
+ .row .dflt{font-size:12px;color:var(--gray-60)}
+ .row.open{background:var(--gray-10)}
+ .mem{display:grid;grid-template-columns:minmax(160px,260px) 1fr;gap:4px 16px;font-size:13.5px;margin-top:8px;max-width:640px}
+ .mem .k{color:var(--gray-70);word-break:break-word}
+ .mem span{min-width:0;overflow-wrap:anywhere}
+ .exp{margin-top:12px;padding-top:12px;border-top:1px solid var(--gray-20)}
+ .fld{display:grid;grid-template-columns:220px 1fr;gap:8px 16px;align-items:center;margin:10px 0;max-width:760px}
+ .fld label{font-size:13px;color:var(--gray-80)}
+ .fld .help{grid-column:2;font-size:12px;color:var(--gray-60);margin-top:-4px}
+ .guide{font-size:13.5px;color:var(--gray-80);line-height:1.55;max-width:78ch;margin:4px 0 8px}
+ .meta{font-size:12px;color:var(--gray-60);display:flex;gap:14px;flex-wrap:wrap;margin-top:8px}
+ .meta a{color:var(--blue);cursor:pointer}
+ .foot{display:flex;gap:8px;align-items:center;margin-top:14px;position:sticky;bottom:0;background:var(--gray-10);padding:10px 0}
+ .foot .sp{flex:1}
+ .lnk{border-bottom:1px solid var(--gray-20);padding:12px 16px;display:flex;justify-content:space-between;font-size:14px}
+ .lnk a{color:var(--blue);cursor:pointer}
+ .empty{padding:40px 16px;text-align:center;color:var(--gray-70);font-size:14px}
+ .empty a{color:var(--blue);cursor:pointer}
+ .toast{position:fixed;top:92px;right:24px;background:var(--gray-100);color:#fff;padding:12px 16px;font-size:14px;border-left:3px solid var(--green);z-index:50;display:flex;gap:16px;align-items:center;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+ .toast a{color:#78a9ff;cursor:pointer}
+ .scrim{position:fixed;inset:0;background:rgba(22,22,22,.5);display:flex;align-items:center;justify-content:center;z-index:60}
+ .modal{background:#fff;width:min(560px,92vw);box-shadow:0 4px 16px rgba(0,0,0,.3)}
+ .modal .mb{padding:16px 16px 24px}
+ .modal .lab{font-size:12px;color:var(--gray-70)}
+ .modal h3{font-size:20px;font-weight:400;margin:4px 0 12px}
+ .modal p{font-size:14px;line-height:1.5;margin:0 0 12px}
+ .modal .mf{display:flex}
+ .modal .mf .btn{flex:1;height:56px;align-items:flex-start;padding-top:14px}
+ .modal.dng h3{color:var(--red)}
+ .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin:8px 0 8px}
+ .tile{background:var(--gray-10);padding:16px;cursor:pointer;border:1px solid transparent;min-height:96px}
+ .tile:hover{background:var(--gray-20)}
+ .tile .tt{font-size:14px;font-weight:600;display:flex;gap:8px;align-items:center}
+ .tile .td{font-size:13px;color:var(--gray-70);margin-top:6px}
+ .tile .tk{font-size:12.5px;margin-top:8px;display:flex;flex-wrap:wrap;gap:4px 10px}
+ .tile .tk a{color:var(--blue);cursor:pointer}
+ .sec h2{font-size:16px;font-weight:600;margin:24px 0 2px}
+ .sec .sd{font-size:13px;color:var(--gray-70);margin-bottom:8px}
+ table.dt{width:100%;border-collapse:collapse;font-size:14px}
+ table.dt th{background:var(--gray-20);text-align:left;font-weight:600;padding:10px 12px;font-size:13px}
+ table.dt td{padding:10px 12px;border-bottom:1px solid var(--gray-20);vertical-align:middle}
+ table.dt tr.inact td{color:var(--gray-60)}
+ table.dt tr.open>td{background:var(--gray-10)}
+ table.dt td.act{white-space:nowrap;text-align:right}
+ .tile2{background:#fff;border:1px solid var(--gray-20);padding:16px;margin-bottom:16px}
+ .tile2 h3{font-size:16px;font-weight:600;margin:0 0 10px}
+ .radio{display:flex;gap:24px;font-size:14px;align-items:center;flex-wrap:wrap}
+ .radio label{display:flex;gap:6px;align-items:center;cursor:pointer}
+ .thumb{width:72px;height:72px;border:1px dashed var(--gray-50);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--gray-60);background:#fff}
+ .thumb.sig{width:144px;height:36px}
+ .img{display:flex;gap:16px;align-items:center;margin:8px 0}
+ .tree .node{display:flex;align-items:center;gap:10px;padding:7px 12px;border-bottom:1px solid var(--gray-20);font-size:14px;position:relative}
+ .tree .node.chg{background:var(--blue-10)}
+ .tree .node.chg::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--blue)}
+ .tree .node.sec{background:var(--gray-10);font-size:12px;letter-spacing:.32px;text-transform:uppercase;font-weight:600;color:var(--gray-70)}
+ .tree .tw{width:18px;border:0;background:none;cursor:pointer;color:var(--gray-70);font-size:12px}
+ .tree .eid{font:12px 'IBM Plex Mono',ui-monospace,monospace;color:var(--gray-60)}
+ .tree .sp{flex:1}
+ .tree .hb{font-size:12px;color:var(--gray-60);font-style:italic}
+ .stick{position:sticky;bottom:0;background:var(--gray-100);color:#fff;display:flex;gap:12px;align-items:center;padding:10px 16px;margin-top:12px;z-index:5}
+ .stick .sp{flex:1}
+ .reg{display:grid;grid-template-columns:180px 1fr;gap:10px 20px;font-size:14px;max-width:880px;margin-top:8px}
+ .reg .k{color:var(--gray-70);font-size:13px}
+ .hist{background:#fff;border:1px solid var(--gray-20);padding:8px 12px;margin-top:10px;font-size:13px;max-width:640px}
+ .hist div{padding:4px 0;border-bottom:1px solid var(--gray-10)}
+ .pager{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--gray-70);padding:8px 12px;background:var(--gray-10)}
+ td.mkcell{box-shadow:inset 4px 0 0 var(--red)}
+ table.dt.grid th,table.dt.grid td{padding:6px 10px;font-size:13px}
+ table.dt.grid td input,table.dt.grid th input{width:16px;height:16px}
+ fieldset[disabled] input,fieldset[disabled] select{opacity:.7}
+ a:focus,button:focus{outline:2px solid var(--blue);outline-offset:-2px}
+ @media (max-width:900px){.nav{display:none}.cols{flex-direction:column}.areas{width:100%;position:static}main{padding:16px}}
+</style>
+</head>
+<body>
+<div class="bnr"><span>Visual Preview: Users and Roles FRS v0.1</span><span id="route">/MasterListsPage</span><span>OpenELIS design mockup, not a live application</span></div>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useMemo, useEffect, useRef } = React;
+const t = (k, f) => f || k;
+
+/* ---------------- Icons (simple inline glyphs standing in for @carbon/icons-react) ---------------- */
+const G = ({ d }) => <svg className="ic" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3">{d}</svg>;
+const IC = {
+  settings: <G d={<><circle cx="8" cy="8" r="2.2"/><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M12.6 3.4l-1.4 1.4M4.8 11.2l-1.4 1.4"/></>}/>,
+  report: <G d={<><path d="M4 1.5h6l2.5 2.5v10.5H4z"/><path d="M6 7h5M6 9.5h5M6 12h3"/></>}/>,
+  flow: <G d={<><circle cx="3.5" cy="4" r="1.5"/><circle cx="12.5" cy="12" r="1.5"/><path d="M5 4h4a2 2 0 012 2v4.5"/></>}/>,
+  code: <G d={<><path d="M5.5 4L2 8l3.5 4M10.5 4L14 8l-3.5 4"/></>}/>,
+  menu: <G d={<><path d="M2 4h12M2 8h12M2 12h8"/></>}/>,
+  number: <G d={<><path d="M5 2l-1 12M11 2l-1 12M2.5 5.5h11M2 10.5h11"/></>}/>,
+  tag: <G d={<><path d="M2 2h6l6 6-6 6-6-6z"/><circle cx="5" cy="5" r="1"/></>}/>,
+  calendar: <G d={<><rect x="2" y="3" width="12" height="11"/><path d="M2 6.5h12M5 1.5v3M11 1.5v3"/></>}/>,
+  language: <G d={<><circle cx="8" cy="8" r="6.5"/><path d="M1.5 8h13M8 1.5c2.5 2.5 2.5 10.5 0 13M8 1.5c-2.5 2.5-2.5 10.5 0 13"/></>}/>,
+  building: <G d={<><path d="M3 14.5V2h7v12.5M10 6h3v8.5M5 4.5h1M7 4.5h1M5 7h1M7 7h1M5 9.5h1M7 9.5h1"/></>}/>,
+  palette: <G d={<><path d="M8 1.5a6.5 6.5 0 100 13c1 0 1.2-.8.8-1.5-.5-.9.1-1.8 1.1-1.8H12a2.5 2.5 0 002.5-2.5C14.5 4.4 11.6 1.5 8 1.5z"/><circle cx="5" cy="7" r=".8"/><circle cx="8" cy="4.5" r=".8"/><circle cx="11" cy="7" r=".8"/></>}/>,
+  users: <G d={<><circle cx="6" cy="5" r="2.5"/><path d="M1.5 14c0-2.5 2-4.5 4.5-4.5s4.5 2 4.5 4.5M11 2.8a2.3 2.3 0 010 4.4M12.5 9.8c1.2.6 2 2 2 3.7"/></>}/>,
+  send: <G d={<><path d="M14.5 1.5L1.5 7l5 2 2 5z"/><path d="M6.5 9l8-7.5"/></>}/>,
+  location: <G d={<><path d="M8 14.5s-5-4.6-5-8.5a5 5 0 0110 0c0 3.9-5 8.5-5 8.5z"/><circle cx="8" cy="6" r="1.8"/></>}/>,
+  badge: <G d={<><circle cx="8" cy="5.5" r="3.5"/><path d="M5.5 8.5L4.5 14.5 8 12.5l3.5 2-1-6"/></>}/>,
+  catalog: <G d={<><path d="M2 2.5h5v11H2zM9 2.5h5v11H9z"/></>}/>,
+  archive: <G d={<><rect x="1.5" y="2.5" width="13" height="3"/><path d="M2.5 5.5v8h11v-8M6 8.5h4"/></>}/>,
+  micro: <G d={<><circle cx="6" cy="6" r="3.5"/><circle cx="11.5" cy="11.5" r="2.5"/><path d="M8.5 8.5l1.2 1.2"/></>}/>,
+  bug: <G d={<><ellipse cx="8" cy="9" rx="3.5" ry="4.5"/><path d="M8 4.5V2.5M4.5 8H1.5M11.5 8h3M4.8 12l-2 1.8M11.2 12l2 1.8"/></>}/>,
+  leaf: <G d={<><path d="M2.5 13.5C2.5 6 7 2.5 13.5 2.5 13.5 9 10 13.5 2.5 13.5z"/><path d="M2.5 13.5L9 7"/></>}/>,
+  program: <G d={<><rect x="2" y="2" width="12" height="12"/><path d="M5 5.5h6M5 8h6M5 10.5h3"/></>}/>,
+  book: <G d={<><path d="M2.5 2.5h4.5a1 1 0 011 1v10a1 1 0 00-1-1H2.5zM13.5 2.5H9a1 1 0 00-1 1v10a1 1 0 011-1h4.5z"/></>}/>,
+  connect: <G d={<><circle cx="3.5" cy="8" r="2"/><circle cx="12.5" cy="8" r="2"/><path d="M5.5 8h5"/></>}/>,
+  export: <G d={<><path d="M8 10.5V1.5M4.5 5L8 1.5 11.5 5M2.5 10v4h11v-4"/></>}/>,
+  send2: <G d={<><path d="M2 8h10M8 4l4 4-4 4"/></>}/>,
+  bell: <G d={<><path d="M4 7a4 4 0 118 0c0 4 1.5 5 1.5 5h-11S4 11 4 7z"/><path d="M6.5 14a1.5 1.5 0 003 0"/></>}/>,
+  alarm: <G d={<><circle cx="8" cy="9" r="5"/><path d="M8 6.5V9l1.8 1.2M2 3.5l2-2M14 3.5l-2-2"/></>}/>,
+  swap: <G d={<><path d="M2 5h10l-2.5-2.5M14 11H4l2.5 2.5"/></>}/>,
+  search: <G d={<><circle cx="7" cy="7" r="4.5"/><path d="M10.3 10.3l4 4"/></>}/>,
+  log: <G d={<><path d="M3 2.5h10v11H3z"/><path d="M5.5 5.5h5M5.5 8h5M5.5 10.5h3"/></>}/>,
+  trash: <G d={<><path d="M2.5 4h11M6 4V2.5h4V4M4 4l.8 10h6.4L12 4"/></>}/>,
+  check: <G d={<><rect x="2" y="2" width="12" height="12"/><path d="M5 8l2 2 4-4"/></>}/>,
+};
+
+/* ---------------- Sidebar definition (AF-8: one definition feeds the sidebar and the admin home) ---------------- */
+const NAV = [
+  { id: 'config', label: 'Config', desc: "How this lab's workflows behave", items: [
+    { label: 'Configuration', route: 'configuration', icon: 'settings', d: 'Every laboratory setting in one place.' },
+    { label: 'Report Management', route: 'reportManagement', icon: 'report', d: 'Paper size, report header and branding, templates.' },
+    { label: 'Workflow Settings', icon: 'flow', trans: true, d: 'Old settings pages, merging into Configuration.', children: [
+      { label: 'Order Entry', route: 'SampleEntryConfigurationMenu' }, { label: 'Patient Entry', route: 'PatientConfigurationMenu' },
+      { label: 'Result Entry', route: 'ResultConfigurationMenu' }, { label: 'Validation', route: 'ValidationConfigurationMenu' },
+      { label: 'Workplan', route: 'WorkPlanConfigurationMenu' }, { label: 'Non-Conformity', route: 'NonConformityConfigurationMenu' } ] },
+    { label: 'Application Properties', route: 'commonproperties', icon: 'code', trans: true, d: 'Server properties, merging into Configuration.' },
+    { label: 'Menu Configuration', icon: 'menu', d: 'Which menu entries are switched on.', children: [
+      { label: 'Main Menu', route: 'globalMenuManagement' }, { label: 'Billing Menu', route: 'billingMenuManagement' },
+      { label: 'Non-Conform Menu', route: 'nonConformityMenuManagement' }, { label: 'Patient Menu', route: 'patientMenuManagement' } ] },
+    { label: 'Lab Number Format', route: 'labNumber', icon: 'number', d: 'How accession numbers are built.' },
+    { label: 'Label Presets', route: 'labelPresets', icon: 'tag', d: 'Barcode label sizes and what prints on them.' },
+    { label: 'Calendar', route: 'calendarManagement', icon: 'calendar', d: 'Holidays and working days for turnaround time.' },
+    { label: 'Localization', icon: 'language', d: 'Languages and translations.', children: [
+      { label: 'Languages', route: 'languageManagement' }, { label: 'Translations', route: 'translationManagement' } ] },
+  ]},
+  { id: 'organization', label: 'Organization', desc: 'Who the lab is and who works in it', items: [
+    { label: 'Site Information', route: 'SiteInformationMenu', icon: 'building', trans: true, d: 'Old settings page, merging into Configuration.' },
+    { label: 'Site Branding', route: 'SiteBrandingMenu', icon: 'palette', d: 'Logos, favicon and colours.' },
+    { label: 'Users and Roles', icon: 'users', d: 'People who sign in, and what their roles allow.', children: [
+      { label: 'Users', route: 'userManagement' }, { label: 'Roles', route: 'roleManagement' } ] },
+    { label: 'Notify Users', route: 'NotifyUser', icon: 'send', d: 'Send a message to signed-in users.' },
+    { label: 'Locations & Organizations', icon: 'location', d: 'Facilities, wards, sampling sites, areas.', children: [
+      { label: 'Organizations', route: 'locations' }, { label: 'Sampling Sites', route: 'locations/sites' },
+      { label: 'Geographic Areas', route: 'locations/areas' }, { label: 'Import / Export', route: 'locations/import' } ] },
+    { label: 'Providers', icon: 'badge', d: 'Requesting clinicians and their titles.', children: [
+      { label: 'Providers', route: 'providerMenu' }, { label: 'Provider Titles', route: 'providerTitleMenu' } ] },
+  ]},
+  { id: 'resources', label: 'Resources', desc: 'Catalog and reference data the lab tests against', items: [
+    { label: 'Test Catalog', icon: 'catalog', d: 'Tests, panels, sample types, lab units, rules.', children: [
+      { label: 'Tests', route: 'TestCatalogList' }, { label: 'Panels', route: 'TestCatalogList?entity=panels' },
+      { label: 'Sample Types', route: 'SampleTypeEditor' }, { label: 'Lab Units', route: 'LabUnitManagement' },
+      { label: 'Import Catalog (CSV)', route: 'CatalogImport' }, { label: 'Reflex Rules', route: 'reflex' }, { label: 'Calculated Values', route: 'calculatedValue' } ] },
+    { label: 'Test Management (legacy)', route: 'testManagementConfigMenu', icon: 'archive', d: 'Methods, units of measure, result select lists.' },
+    { label: 'Microbiology Reference', icon: 'micro', d: 'Organisms, antibiotics, AST panels, breakpoints.', children: [
+      { label: 'Organisms', route: 'MicrobiologyReference/organisms' }, { label: 'Antibiotics', route: 'MicrobiologyReference/antibiotics' },
+      { label: 'AST Panels', route: 'MicrobiologyReference/ast-panels' }, { label: 'Culture Methods', route: 'MicrobiologyReference/culture-setups' },
+      { label: 'Breakpoint Standards', route: 'MicrobiologyReference/breakpoints' }, { label: 'Patient Origins', route: 'MicrobiologyReference/patient-origins' } ] },
+    { label: 'Vector Surveillance', icon: 'bug', d: 'Species, trap types, field map.', children: [
+      { label: 'Species', route: 'vectorSurveillanceSetup/species' }, { label: 'Trap Types', route: 'vectorSurveillanceSetup/trap-types' },
+      { label: 'Manual Entry Field Map', route: 'vectorSurveillanceSetup/manual-entry-fields' } ] },
+    { label: 'Environmental Compliance Standards', icon: 'leaf', d: 'Regulatory limits for environmental results.', children: [
+      { label: 'Standards', route: 'ComplianceStandardsAdmin/standards' }, { label: 'Test Thresholds', route: 'ComplianceStandardsAdmin/thresholds' } ] },
+    { label: 'Programs', route: 'program', icon: 'program', d: 'Programs and their questionnaires.' },
+    { label: 'Dictionary', route: 'DictionaryMenu', icon: 'book', d: 'Coded answers and lookup values.' },
+  ]},
+  { id: 'automation', label: 'Automation', desc: 'Integrations, notifications and system upkeep', items: [
+    { label: 'External Connections', route: 'externalConnections', icon: 'connect', d: 'Servers OpenELIS exchanges data with.' },
+    { label: 'FHIR Data Export Status', route: 'dataExportStatus', icon: 'export', d: 'Whether subscribers are receiving data.' },
+    { label: 'Result Reporting', route: 'resultReportingConfiguration', icon: 'send2', d: 'Result and surveillance feeds.' },
+    { label: 'Test Notifications', route: 'testNotificationConfigMenu', icon: 'bell', d: 'Who is told when a result is ready.' },
+    { label: 'Notification Triggers', icon: 'alarm', d: 'Triggers, message templates, sent messages.', children: [
+      { label: 'Triggers', route: 'notificationTriggerConfig/triggers' }, { label: 'Templates', route: 'notificationTriggerConfig/templates' },
+      { label: 'Sent Messages', route: 'notificationTriggerConfig/sent' } ] },
+    { label: 'Batch Test Reassignment', route: 'batchTestReassignment', icon: 'swap', d: 'Move or cancel tests in bulk.' },
+    { label: 'Search Index', route: 'SearchIndexManagement', icon: 'search', d: 'Rebuild the patient search index.' },
+    { label: 'Logging', route: 'loggingManagement', icon: 'log', d: 'Log level and live server log.' },
+    { label: 'Database Cleaning', route: 'DatabaseCleaning', icon: 'trash', d: 'Training installations only.' },
+  ]},
+  { id: 'compliance', label: 'Compliance', desc: "The lab's own quality rules", items: [
+    { label: 'Sample Acceptance Checklist', icon: 'check', d: 'What reception checks before accepting a sample.', children: [
+      { label: 'All Domains', route: 'SampleAcceptanceChecklist/all' }, { label: 'Clinical', route: 'SampleAcceptanceChecklist/clinical' },
+      { label: 'Environmental', route: 'SampleAcceptanceChecklist/environmental' }, { label: 'Vector', route: 'SampleAcceptanceChecklist/vector' } ] },
+  ]},
+];
+
+/* find the path of a route in NAV, for the breadcrumb */
+function findPath(route) {
+  for (const s of NAV) for (const it of s.items) {
+    if (it.route === route) return { item: it, group: null, section: s };
+    if (it.children) for (const c of it.children) if (c.route === route) return { item: c, group: it, section: s };
+  }
+  return null;
+}
+
+/* ---------------- Shared pieces (AS-1 page header, AF-11 breadcrumb, toasts, modals, toggle) ---------------- */
+function Crumb({ route, go, extra }) {
+  const p = findPath(route);
+  return (
+    <div className="crumb">
+      <a onClick={() => go('')}>{t('home.label', 'Home')}</a> / <a onClick={() => go('')}>{t('breadcrums.admin.managment', 'Admin Management')}</a>
+      {p && p.group && <> / <span className="t">{p.group.label}</span></>}
+      {p && <> / {extra ? <a onClick={() => go(route)}>{p.item.label}</a> : <span className="t">{p.item.label}</span>}</>}
+      {extra && <> / <span className="t">{extra}</span></>}
+    </div>
+  );
+}
+function Header({ route, go, title, sub }) {
+  /* sub may contain a link node */
+  return (<><Crumb route={route} go={go} /><h1>{title}</h1><p className="sub">{sub}</p></>);
+}
+function Toggle({ on, onChange, label, disabled }) {
+  return (
+    <span className={'tog' + (on ? ' on' : '') + (disabled ? ' dis' : '')} role="switch" aria-checked={on} tabIndex={0}
+      onClick={() => !disabled && onChange(!on)} onKeyDown={(e) => { if (!disabled && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); onChange(!on); } }}>
+      <span className="sw" />{label && <span>{label}</span>}
+    </span>
+  );
+}
+function Modal({ danger, label, title, children, primary, onPrimary, onCancel, primaryDisabled }) {
+  return (
+    <div className="scrim" onClick={onCancel}>
+      <div className={'modal' + (danger ? ' dng' : '')} role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
+        <div className="mb">{label && <div className="lab">{label}</div>}<h3>{title}</h3>{children}</div>
+        <div className="mf"><button className="btn sec" onClick={onCancel} autoFocus>{t('common.cancel', 'Cancel')}</button>
+          <button className={'btn ' + (danger ? 'dan' : 'pri')} disabled={primaryDisabled} onClick={onPrimary}>{primary}</button></div>
+      </div>
+    </div>
+  );
+}
+function useToast() {
+  const [toast, setToast] = useState(null);
+  const show = (msg, action) => { setToast({ msg, action }); };
+  useEffect(() => { if (!toast) return; const h = setTimeout(() => setToast(null), toast.action ? 10000 : 5000); return () => clearTimeout(h); }, [toast]);
+  const node = toast && <div className="toast" role="status" aria-live="polite"><span>{toast.msg}</span>{toast.action && <a onClick={() => { toast.action.fn(); setToast(null); }}>{toast.action.label}</a>}</div>;
+  return [node, show];
+}
+
+
+/* ---------------- Preview data (illustrative; the shipped privilege mapping is PR #3443 changeset 012-004) ---------------- */
+const TODAY = '2026-10-12';
+const UNITS = ['Hematology', 'Chemistry', 'Microbiology', 'Serology', 'TB Laboratory', 'Histopathology', 'Cytology'];
+const GROUPS = [
+  ['basic', 'Basic access', 'Needed to sign in and use any screen.'], ['orders', 'Orders, samples and patients'], ['results', 'Results'],
+  ['quality', 'Quality'], ['reports', 'Reports'], ['storage', 'Storage and inventory'], ['catalog', 'Test catalog and reference data'], ['admin', 'Administration'],
+];
+const P = (code, label, g) => ({ code, label, g });
+const PRIVS = [
+  P('role:view', 'See role names', 'basic'), P('system_user:view', 'See user names', 'basic'), P('user_role:view', 'See who holds which role', 'basic'),
+  P('site_info:view', 'Read site settings', 'basic'), P('catalogue:view', 'See tests, panels and sample types', 'basic'),
+  P('order:view', 'View orders', 'orders'), P('order:create', 'Create orders and register samples', 'orders'), P('order:edit', 'Edit orders', 'orders'),
+  P('patient:view', 'View patient details', 'orders'), P('patient:create', 'Register new patients', 'orders'), P('patient:edit', 'Edit patient details', 'orders'),
+  P('sample_requester:view', 'See who requested a sample', 'orders'), P('referral:view', 'View referrals', 'orders'), P('referral:manage', 'Send and receive referrals', 'orders'),
+  P('shipment:view', 'View sample shipments', 'orders'), P('shipment:edit', 'Edit sample shipments', 'orders'),
+  P('result:view', 'View results and workplans', 'results'), P('result:enter', 'Enter test results', 'results'), P('result:modify', 'Change results already entered', 'results'),
+  P('result:validate', 'Validate results for release', 'results'), P('result:pathology-sign-off', 'Sign out pathology cases', 'results'),
+  P('analyzer:import', 'Import results from analyzers', 'results'), P('analyzer:configure', 'Set up analyzers and test mappings', 'results'), P('esig:use', 'Sign results electronically', 'results'),
+  P('nce:view', 'View non-conforming events', 'quality'), P('nce:create', 'Report non-conforming events', 'quality'), P('nce:edit', 'Investigate and close non-conforming events', 'quality'),
+  P('eqa:view', 'View EQA programs and results', 'quality'), P('eqa:manage', 'Manage EQA programs and submissions', 'quality'), P('alert:view', 'See alerts', 'quality'), P('audit:view', 'Read the audit trail', 'quality'),
+  P('report:run', 'Run and view reports', 'reports'), P('report:export', 'Export report data', 'reports'),
+  P('storage:view', 'See where samples are stored', 'storage'), P('storage:manage', 'Store, move and dispose of samples', 'storage'), P('coldstorage:view', 'See freezer temperatures', 'storage'), P('inventory:view', 'View reagent and supply stock', 'storage'), P('inventory:manage', 'Receive and use stock', 'storage'),
+  P('test:configure', 'Change tests, panels and lab units', 'catalog'), P('dictionary:manage', 'Change dictionary entries', 'catalog'), P('organization:view', 'View organizations and sites', 'catalog'), P('provider:view', 'View providers', 'catalog'), P('provider:manage', 'Add and change providers', 'catalog'),
+  P('user:manage', 'Manage user accounts and their roles', 'admin'), P('role:manage', 'Create and change roles', 'admin'), P('system:configure', 'Change system settings', 'admin'), P('notification:manage', 'Set up notifications', 'admin'), P('extconnection:manage', 'Set up external connections', 'admin'),
+];
+const BASIC = ['role:view', 'system_user:view', 'user_role:view', 'site_info:view', 'catalogue:view'];
+const R = (id, name, desc, scope, own, extra) => ({ id, name, desc, scope, own: [...BASIC, ...own], shipped: true, on: true, parent: null, ...extra });
+const ROLES0 = [
+  { id: 'ga', name: 'Global Administrator', desc: 'Can do everything, including future additions.', scope: 'lab', own: [], shipped: true, on: true, parent: null, all: true },
+  R('uaa', 'User Account Administrator', 'Manages user accounts and their roles.', 'lab', ['user:manage']),
+  R('audit', 'Audit Trail', 'Reads the audit trail.', 'lab', ['audit:view', 'order:view', 'patient:view', 'result:view']),
+  R('analyser', 'Analyser Import', 'For the account analyzer software signs in with.', 'lab', ['analyzer:import']),
+  R('eqa', 'EQA Coordinator', 'Runs external quality assessment.', 'lab', ['eqa:view', 'eqa:manage', 'report:run', 'result:view']),
+  R('rec', 'Reception', 'Registers patients and samples.', 'unit', ['order:view', 'order:create', 'order:edit', 'patient:view', 'patient:create', 'patient:edit', 'sample_requester:view', 'referral:view', 'shipment:view', 'nce:view', 'nce:create', 'storage:view', 'organization:view', 'provider:view']),
+  R('res', 'Results', 'Enters results at the bench.', 'unit', ['order:view', 'patient:view', 'result:view', 'result:enter', 'result:modify', 'nce:view', 'nce:create', 'storage:view', 'inventory:view', 'alert:view']),
+  R('val', 'Validation', 'Validates results for release.', 'unit', ['order:view', 'patient:view', 'result:view', 'result:validate', 'nce:view', 'nce:edit', 'alert:view', 'esig:use']),
+  R('rep', 'Reports', 'Runs reports for the lab unit.', 'unit', ['order:view', 'patient:view', 'result:view', 'report:run', 'report:export']),
+  R('path', 'Pathologist', 'Signs out histopathology cases.', 'unit', ['order:view', 'patient:view', 'result:view', 'result:pathology-sign-off', 'esig:use']),
+  R('cyto', 'Cytopathologist', 'Signs out cytology cases.', 'unit', ['order:view', 'patient:view', 'result:view', 'result:pathology-sign-off', 'esig:use']),
+  R('mod', 'Result Modifier', 'Corrects results after validation.', 'unit', ['result:view', 'result:modify']),
+  { id: 'srec', name: 'Senior Reception', desc: 'Reception who also close non-conformities.', scope: 'unit', own: ['nce:edit'], shipped: false, on: true, parent: 'rec' },
+];
+const U = (id, first, last, login, exp, whole, units, extra) => ({ id, first, last, login, exp, whole, units, timeout: 480, on: true, blocked: false, ...extra });
+const USERS0 = [
+  U(1, 'System', 'Administrator', 'admin', '2030-01-01', ['ga'], {}, { builtin: true }),
+  U(2, 'Rosa', 'Kila', 'r.kila', '2027-03-01', ['ga'], {}),
+  U(3, 'Joseph', 'Wanpis', 'j.wanpis', '2027-01-15', ['uaa'], { ALL: ['rep'] }),
+  U(4, 'Hélène', "N'Guessan", 'h.nguessan', '2026-10-30', [], { Microbiology: ['res', 'val'], Serology: ['res'] }),
+  U(5, 'Marie', 'Kouassi', 'm.kouassi', '2027-02-01', [], { Hematology: ['res', 'val'], Chemistry: ['res', 'val'], Microbiology: ['val'] }, { on: false }),
+  U(6, 'Peter', 'Tau', 'p.tau', '2026-09-30', [], { ALL: ['rec'] }),
+  U(7, 'Grace', 'Mondo', 'g.mondo', '2027-05-20', [], { ALL: ['rec'] }),
+  U(8, 'Kila', 'Raka', 'k.raka', '2027-04-02', [], { Hematology: ['res', 'val'] }),
+  U(9, 'Agnes', 'Oa', 'a.oa', '2026-11-05', [], { Chemistry: ['res'] }),
+  U(10, 'Jean-Pierre', 'Mbeki', 'jp.mbeki', '2027-06-30', [], { Microbiology: ['res', 'val'], 'TB Laboratory': ['res', 'val'] }),
+  U(11, 'Lucy', 'Yaga', 'l.yaga', '2027-01-01', ['audit'], {}),
+  U(12, 'Analyzer', 'Bridge', 'bridge', '2030-01-01', ['analyser'], {}),
+  U(13, 'Samuel', 'Kaupa', 's.kaupa', '2027-02-14', [], { Histopathology: ['path'] }),
+  U(14, 'Ruth', 'Siaguru', 'r.siaguru', '2027-02-14', [], { Cytology: ['cyto'], Histopathology: ['res'] }),
+  U(15, 'Daniel', 'Ume', 'd.ume', '2026-12-01', [], { ALL: ['srec'] }),
+  U(16, 'Esther', 'Boga', 'e.boga', '2027-03-11', ['eqa'], { Serology: ['res', 'val', 'rep'] }),
+  U(17, 'Thomas', 'Pora', 't.pora', '2026-08-01', [], { ALL: ['rec'] }, { on: false }),
+  U(18, 'Mary', 'Wohengu', 'm.wohengu', '2027-07-07', [], { Chemistry: ['res', 'val', 'mod'] }),
+  U(19, 'Francis', 'Aisi', 'f.aisi', '2027-01-20', [], { 'TB Laboratory': ['res'] }, { blocked: true }),
+  U(20, 'Ana', 'Lohia', 'a.lohia', '2027-04-18', [], { ALL: ['srec'] }),
+  U(21, 'Ben', 'Morea', 'b.morea', '2027-02-28', [], { Hematology: ['res'], Chemistry: ['res'] }),
+  U(22, 'Cecilia', 'Kare', 'c.kare', '2026-10-25', [], { Microbiology: ['res'] }),
+  U(23, 'David', 'Ilave', 'd.ilave', '2027-05-05', [], { ALL: ['rep'] }),
+  U(24, 'Elsie', 'Nalu', 'e.nalu', '2027-03-30', [], { Serology: ['res'] }),
+  U(25, 'Felix', 'Gima', 'f.gima', '2027-01-09', [], { Hematology: ['res', 'val'], Chemistry: ['res'] }),
+  U(26, 'Gabriel', 'Ope', 'g.ope', '2027-06-12', [], { ALL: ['rec'] }),
+  U(27, 'Hannah', 'Vagi', 'h.vagi', '2027-02-02', [], { Microbiology: ['res', 'val'] }),
+  U(28, 'Isaac', 'Tom', 'i.tom', '2026-07-15', [], { Chemistry: ['res'] }, { on: false }),
+  U(29, 'Josephine', 'Rai', 'j.rai', '2027-08-08', [], { 'TB Laboratory': ['res', 'val'] }),
+  U(30, 'Kevin', 'Sale', 'k.sale', '2027-09-09', [], { Hematology: ['rec', 'res'] }),
+];
+const ME = 2; /* the preview is signed in as Rosa Kila, Global Administrator */
+const RULES = [['len', 'At least 8 characters', (p) => p.length >= 8], ['case', 'Upper and lower case letters', (p) => /\p{Lu}/u.test(p) && /\p{Ll}/u.test(p)], ['digit', 'At least one digit', (p) => /\d/.test(p)], ['sym', 'One of * $ # !', (p) => /[*$#!]/.test(p)]];
+const NAME_OK = /^[\p{L}][\p{L}\p{M} .'’-]*$/u;
+const LOGIN_OK = /^[\p{L}\p{M}0-9._@-]+$/u;
+const plusYear = () => '2027-10-12';
+const daysTo = (d) => Math.round((new Date(d) - new Date(TODAY)) / 86400000);
+const fmtDate = (d) => { const [y, m, dd] = d.split('-'); return `${dd}/${m}/${y}`; };
+const norm = (s) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+const HIST_U = [['2026-10-02 14:05', 'r.kila', 'added Validation in Microbiology'], ['2026-09-18 09:12', 'j.wanpis', 'replaced the password'], ['2026-06-03 11:40', 'r.kila', 'changed Password expires from 03/06/2026 to 01/02/2027'], ['2025-11-20 08:30', 'r.kila', 'created the user']];
+const HIST_R = [['2026-10-06 10:22', 'r.kila', 'added "Investigate and close non-conforming events"'], ['2026-09-30 16:01', 'r.kila', 'created the role, based on Reception']];
+const HIST_S = [['2026-10-09 02:00', 'OpenELIS 3.5.1', 'added "See tests, panels and sample types"'], ['2026-04-09 02:00', 'OpenELIS 3.5.0', 'created the role']];
+
+/* ---------------- Role helpers ---------------- */
+const roleOf = (roles, id) => roles.find((r) => r.id === id);
+function effective(roles, id, seen = new Set()) {
+  const r = roleOf(roles, id); if (!r || seen.has(id)) return new Set(); seen.add(id);
+  if (r.all) return new Set(PRIVS.map((p) => p.code));
+  const s = new Set(r.own);
+  if (r.parent) { const pr = roleOf(roles, r.parent); if (pr && pr.on) effective(roles, r.parent, seen).forEach((c) => s.add(c)); }
+  return s;
+}
+const holdsRole = (u, id) => u.whole.includes(id) || Object.values(u.units).some((l) => l.includes(id));
+const ADMIN_CODES = new Set(PRIVS.filter((p) => p.g === 'admin').map((p) => p.code));
+const adminPower = (roles, id) => { const r = roleOf(roles, id); return !!r && (r.all || [...effective(roles, id)].some((c) => ADMIN_CODES.has(c))); };
+const holdsAdmin = (roles, u) => [...u.whole, ...Object.values(u.units).flat()].some((id) => adminPower(roles, id));
+const canSignIn = (u) => u.on && daysTo(u.exp) >= 0 && !u.blocked;
+const holders = (users, id) => users.filter((u) => u.on && holdsRole(u, id));
+function roleTags(u, roles) {
+  const out = u.whole.map((id) => { const r = roleOf(roles, id); return { k: id, t: r.name, off: !r.on, tip: '' }; });
+  const per = {};
+  Object.entries(u.units).forEach(([unit, ids]) => ids.forEach((id) => { (per[id] = per[id] || []).push(unit); }));
+  Object.entries(per).forEach(([id, us]) => { const r = roleOf(roles, id);
+    const where = us.includes('ALL') ? 'All lab units' : us.length === 1 ? us[0] : `${us.length} lab units`;
+    out.push({ k: id, t: `${r.name} · ${where}`, off: !r.on, tip: us.includes('ALL') ? '' : us.join(', ') }); });
+  return out;
+}
+function allows(roles, whole, units) {
+  const act = (ids) => ids.filter((id) => { const r = roleOf(roles, id); return r && r.on; });
+  if (act(whole).includes('ga')) return 'ALL';
+  const every = new Set(); act(whole).forEach((id) => effective(roles, id).forEach((c) => every.add(c)));
+  const per = {}; Object.entries(units).forEach(([unit, ids]) => { const s = new Set(); act(ids).forEach((id) => effective(roles, id).forEach((c) => s.add(c))); if (s.size) per[unit === 'ALL' ? 'All lab units' : unit] = s; });
+  return { every, per };
+}
+function PrivList({ set }) {
+  return (<div style={{ columns: 2, columnGap: 28, fontSize: 13 }}>
+    {GROUPS.filter(([g]) => g !== 'basic').map(([g, gl]) => { const ps = PRIVS.filter((p) => p.g === g && set.has(p.code)); if (!ps.length) return null;
+      return <div key={g} style={{ breakInside: 'avoid', marginBottom: 8 }}><div style={{ fontWeight: 600, fontSize: 12, color: 'var(--gray-70)' }}>{gl}</div>{ps.map((p) => <div key={p.code}>{p.label}</div>)}</div>; })}
+  </div>);
+}
+
+/* ---------------- Users (UR-A to UR-F) ---------------- */
+const EMPTY_U = () => ({ id: 'new', first: '', last: '', login: '', pw1: '', pw2: '', replacing: true, exp: plusYear(), timeout: 480, blocked: false, allow: false, whole: [], units: {}, on: true });
+function Users({ go, users, setUsers, roles, viewer, query }) {
+  const me = viewer === 'uaa' ? 3 : ME;
+  const isGA = viewer === 'ga';
+  const [q, setQ] = useState(''); const [role, setRole] = useState(query.get('role') || ''); const [unit, setUnit] = useState(''); const [signin, setSignin] = useState(''); const [status, setStatus] = useState('active');
+  const [pg, setPg] = useState(0); const [sel, setSel] = useState(new Set()); const [batchExp, setBatchExp] = useState('');
+  const [open, setOpen] = useState(null); const [draft, setDraft] = useState(null); const [touched, setTouched] = useState(new Set()); const [summary, setSummary] = useState(null);
+  const [guard, setGuard] = useState(null); const [offU, setOffU] = useState(null); const [batchOff, setBatchOff] = useState(false); const [danger, setDanger] = useState(false); const [typed, setTyped] = useState('');
+  const [allConfirm, setAllConfirm] = useState(false); const [unitMsg, setUnitMsg] = useState(''); const [copied, setCopied] = useState(''); const [hist, setHist] = useState(false); const [failSim, setFailSim] = useState(false);
+  const [toastNode, toast] = useToast();
+  const sorted = [...users].sort((a, b) => (a.last + a.first).localeCompare(b.last + b.first));
+  const gaOK = users.filter((u) => canSignIn(u) && u.whole.includes('ga'));
+  const lastGA = (u) => u.whole.includes('ga') && canSignIn(u) && gaOK.length <= 1;
+  const match = (u) => {
+    if (q && !norm(`${u.first} ${u.last} ${u.login}`).includes(norm(q))) return false;
+    if (status !== 'all' && (status === 'active') !== u.on) return false;
+    if (signin === 'expired' && daysTo(u.exp) >= 0) return false;
+    if (signin === 'expiring' && !(daysTo(u.exp) >= 0 && daysTo(u.exp) <= 30)) return false;
+    if (signin === 'blocked' && !u.blocked) return false;
+    if (unit) {
+      const lists = unit === 'ALL' ? [u.units.ALL] : [u.units[unit], u.units.ALL];
+      const ok = lists.some((l) => l && l.length && (!role || l.includes(role)));
+      if (!ok) return false;
+    } else if (role && !holdsRole(u, role)) return false;
+    return true;
+  };
+  const vis = sorted.filter(match);
+  const filtered = q || role || unit || signin || status !== 'active';
+  const inStatus = users.filter((u) => status === 'all' || (status === 'active') === u.on).length;
+  const filterNames = [q && `"${q}"`, role && `Role ${roleOf(roles, role).name}`, unit && `Lab unit ${unit === 'ALL' ? 'All lab units' : unit}`, signin && `Sign-in ${({ expired: 'Password expired', expiring: 'Expires within 30 days', blocked: 'Sign-in blocked' })[signin]}`, `Status ${status[0].toUpperCase() + status.slice(1)}`].filter(Boolean).join(', ');
+  const page = vis.slice(pg * 25, pg * 25 + 25);
+  const clear = () => { setQ(''); setRole(''); setUnit(''); setSignin(''); setStatus('active'); setPg(0); };
+  const protectedU = (u) => u.id === me || (!isGA && holdsAdmin(roles, u)) || (u.on && lastGA(u));
+  const whyLocked = (u) => u.id === me ? "You can't switch off your own account." : (!isGA && holdsAdmin(roles, u)) ? 'Only a Global Administrator can change this.' : 'At least one Global Administrator must be able to sign in.';
+
+  const orig = open && open !== 'new' ? users.find((u) => u.id === open) : null;
+  const ro = orig && !isGA && holdsAdmin(roles, orig);
+  const dirty = !!draft && (open === 'new' ? !!(draft.first || draft.last || draft.login || draft.pw1 || draft.whole.length || Object.keys(draft.units).length) : JSON.stringify({ ...draft, pw1: '', pw2: '', replacing: false, allow: false }) !== JSON.stringify({ ...orig, pw1: '', pw2: '', replacing: false, allow: false }) || !!draft.pw1 || draft.allow);
+  const openRow = (id) => { if (dirty && id !== open) { setGuard({ to: id }); return; } doOpen(id); };
+  const doOpen = (id) => {
+    setOpen(id); setTouched(new Set()); setSummary(null); setCopied(''); setUnitMsg(''); setHist(false); setFailSim(false);
+    setDraft(id === null ? null : id === 'new' ? EMPTY_U() : { ...JSON.parse(JSON.stringify(users.find((u) => u.id === id))), pw1: '', pw2: '', replacing: false, allow: false });
+  };
+  const errs = (() => {
+    if (!draft) return {};
+    const e = {};
+    if (!draft.first.trim()) e.first = 'Enter a first name.'; else if (!NAME_OK.test(draft.first.trim())) e.first = 'Use letters, spaces, apostrophes, hyphens and full stops only.';
+    if (!draft.last.trim()) e.last = 'Enter a last name.'; else if (!NAME_OK.test(draft.last.trim())) e.last = 'Use letters, spaces, apostrophes, hyphens and full stops only.';
+    const other = users.find((u) => u.login.toLowerCase() === draft.login.trim().toLowerCase() && u.id !== draft.id);
+    if (!draft.login.trim()) e.login = 'Enter a login name.'; else if (!LOGIN_OK.test(draft.login.trim())) e.login = 'Use letters, digits and . _ - @ only.'; else if (other) e.login = `This login name is already used by ${other.first} ${other.last}.`;
+    if (draft.replacing) { const bad = RULES.filter(([, , f]) => !f(draft.pw1)); if (!draft.pw1) e.pw1 = 'Enter a password.'; else if (bad.length) e.pw1 = `The password does not meet: ${bad.map((b) => b[1].toLowerCase()).join('; ')}.`; if (draft.pw1 && draft.pw2 !== draft.pw1) e.pw2 = 'The passwords do not match.'; }
+    if (!draft.exp) e.exp = 'Choose a date.';
+    else if (daysTo(draft.exp) < 0 && draft.id === me) e.exp = "You can't set a past expiry date on your own account.";
+    else if (daysTo(draft.exp) < 0 && orig && lastGA(orig)) e.exp = 'At least one Global Administrator must be able to sign in.';
+    const t = Number(draft.timeout); if (!Number.isInteger(t) || t < 1 || t > 600) e.timeout = 'Enter a number of minutes from 1 to 600.';
+    return e;
+  })();
+  const show = (f) => touched.has(f) || summary;
+  const blur = (f) => setTouched((s) => new Set([...s, f]));
+  const set = (k, v) => setDraft((d) => ({ ...d, [k]: v }));
+  const canManage = (whole, units) => { const a = allows(roles, whole, units); return a === 'ALL' || a.every.has('user:manage'); };
+  const selfDemote = orig && orig.id === me && canManage(orig.whole, orig.units) && !canManage(draft.whole, draft.units);
+  const commit = () => {
+    const rec = { ...draft, first: draft.first.trim(), last: draft.last.trim(), login: draft.login.trim(), timeout: Number(draft.timeout), blocked: draft.allow ? false : draft.blocked };
+    ['pw1', 'pw2', 'replacing', 'allow'].forEach((k) => delete rec[k]);
+    const rolesChanged = !orig || JSON.stringify([orig.whole, orig.units]) !== JSON.stringify([draft.whole, draft.units]);
+    if (open === 'new') { rec.id = Math.max(...users.map((u) => u.id)) + 1; setUsers([rec, ...users]); }
+    else setUsers(users.map((u) => (u.id === open ? rec : u)));
+    toast(`Saved user ${rec.first} ${rec.last}.` + (rolesChanged && (rec.whole.length || Object.keys(rec.units).length) ? ` ${rec.first} gets these changes the next time they sign in.` : ''));
+    setOpen(null); setDraft(null); setDanger(false); setTyped('');
+  };
+  const save = () => {
+    const keys = Object.keys(errs);
+    if (keys.length) { setSummary(keys); return; }
+    if (failSim) { setSummary(['server']); return; }
+    if (selfDemote) { setDanger(true); return; }
+    commit();
+  };
+  const switchUser = (u, on) => {
+    if (!on) { setOffU(u); return; }
+    setUsers(users.map((x) => (x.id === u.id ? { ...x, on: true } : x)));
+    toast(`${u.first} ${u.last} switched on.` + (daysTo(u.exp) < 0 ? ` Their password expired on ${fmtDate(u.exp)}; set a new one before they can sign in.` : ''), daysTo(u.exp) < 0 ? { label: 'Edit', fn: () => { openRow(u.id); setTimeout(() => document.getElementById('u-sec-signin')?.scrollIntoView(), 50); } } : null);
+  };
+  const toggleSel = (id) => setSel((s) => { const n = new Set(s); n.has(id) ? n.delete(id) : n.add(id); return n; });
+  const selUsers = users.filter((u) => sel.has(u.id));
+  const skipped = selUsers.filter(protectedU);
+
+  /* role editing helpers */
+  const unitRoles = roles.filter((r) => r.scope === 'unit' && (r.on || (draft && Object.values(draft.units).some((l) => l.includes(r.id)))));
+  const wholeRoles = roles.filter((r) => r.scope === 'lab' && (r.on || (draft && draft.whole.includes(r.id)))).sort((a, b) => (a.id === 'ga' ? -1 : b.id === 'ga' ? 1 : a.name.localeCompare(b.name)));
+  const lockedRole = (r) => (!isGA && adminPower(roles, r.id)) || (orig && orig.builtin && r.id === 'ga') || (orig && r.id === 'ga' && lastGA(orig));
+  const setCell = (unitKey, rid, v) => setDraft((d) => { const l = new Set(d.units[unitKey] || []); v ? l.add(rid) : l.delete(rid); return { ...d, units: { ...d.units, [unitKey]: [...l] } }; });
+  const addUnit = (val) => {
+    setUnitMsg('');
+    if (!val) return;
+    const keys = Object.keys(draft.units);
+    if (val === 'ALL' && keys.length) { setAllConfirm(true); return; }
+    if (val !== 'ALL' && draft.units.ALL) { setUnitMsg('Remove All lab units first to choose single lab units.'); return; }
+    setDraft((d) => ({ ...d, units: { ...d.units, [val]: [] } }));
+  };
+  const copyFrom = (id) => { const s = users.find((u) => u.id === Number(id)); if (!s) return; const skip = new Set(); const ok = (r) => { const x = roleOf(roles, r); const good = x.on && (isGA || !adminPower(roles, r)); if (!good) skip.add(x.name); return good; };
+    const units = {}; Object.entries(s.units).forEach(([k, l]) => { units[k] = l.filter(ok); });
+    setDraft((d) => ({ ...d, whole: s.whole.filter(ok), units })); setCopied({ name: `${s.first} ${s.last}`, skip: [...skip] }); };
+
+  const fieldErr = (f) => show(f) && errs[f] ? <div className="help" style={{ color: 'var(--red)' }} id={`u-${f}-err`}>{errs[f]}</div> : null;
+  const form = () => {
+    const a = allows(roles, draft.whole, draft.units);
+    return (<td colSpan={7} className={selfDemote ? 'mkcell' : ''}>
+      <div style={{ fontWeight: 600, fontSize: 16, margin: '4px 0 6px' }}>{open === 'new' ? 'New user' : `${orig.first} ${orig.last}`}</div>
+      <div className="meta" style={{ marginTop: 0 }}><a href="#u-sec-account" onClick={(e) => { e.preventDefault(); document.getElementById('u-sec-account').scrollIntoView(); }}>Account</a><a onClick={() => document.getElementById('u-sec-signin').scrollIntoView()}>Sign-in</a><a onClick={() => document.getElementById('u-sec-roles').scrollIntoView()}>Roles</a></div>
+      {ro && <div className="note warn"><span>Only a Global Administrator can change this.</span></div>}
+      {summary && <div className="note err" role="alert"><span>{summary[0] === 'server' ? <><b>That didn't save. Your changes are still here.</b> The server could not be reached. <a style={{ color: 'var(--blue)', cursor: 'pointer' }} onClick={() => { setFailSim(false); setSummary(null); }}>Retry</a></> : <><b>Fix {summary.length === 1 ? 'this' : `these ${summary.length}`} before saving:</b>{summary.map((k) => <div key={k}><a style={{ color: 'var(--blue)', cursor: 'pointer' }} onClick={() => document.getElementById('u-' + k)?.focus()}>{errs[k]}</a></div>)}</>}</span></div>}
+      <fieldset disabled={ro} style={{ border: 0, padding: 0, margin: 0 }}>
+      <div className="sec" id="u-sec-account"><h2>Account</h2></div>
+      <div className="fld"><label htmlFor="u-first">First name</label><input id="u-first" className="ti" autoFocus value={draft.first} onBlur={() => blur('first')} onChange={(e) => set('first', e.target.value)} aria-invalid={!!(show('first') && errs.first)} />{fieldErr('first')}</div>
+      <div className="fld"><label htmlFor="u-last">Last name</label><input id="u-last" className="ti" value={draft.last} onBlur={() => blur('last')} onChange={(e) => set('last', e.target.value)} />{fieldErr('last')}</div>
+      <div className="fld"><label htmlFor="u-login">Login name</label><input id="u-login" className="ti" value={draft.login} readOnly={orig && orig.builtin} onBlur={() => blur('login')} onChange={(e) => set('login', e.target.value)} />
+        {fieldErr('login') || <div className="help">{orig && orig.builtin ? 'This is the built-in administrator account.' : open !== 'new' ? 'They sign in with the new name from their next sign-in.' : 'Letters, digits and . _ - @'}</div>}</div>
+
+      <div className="sec" id="u-sec-signin"><h2>Sign-in</h2></div>
+      {draft.blocked && !draft.allow && <div className="note warn"><span>Sign-in is blocked for this account (set in an earlier version of OpenELIS). <button className="btn gh sm" onClick={() => set('allow', true)}>Allow sign-in</button></span></div>}
+      {draft.allow && <div className="note"><span>Sign-in will be allowed when you save.</span></div>}
+      {!draft.replacing ? (
+        <div className="fld"><label>Password</label><span>Set <button className="btn gh sm" onClick={() => setDraft((d) => ({ ...d, replacing: true, exp: d.exp === orig.exp ? plusYear() : d.exp }))}>Replace</button></span></div>
+      ) : (<>
+        <div className="fld"><label htmlFor="u-pw1">{open === 'new' ? 'Temporary password' : 'New password'}</label><input id="u-pw1" type="password" className="ti" value={draft.pw1} onBlur={() => blur('pw1')} onChange={(e) => set('pw1', e.target.value)} autoComplete="new-password" />{fieldErr('pw1')}</div>
+        <div className="fld"><label htmlFor="u-pw2">Repeat password</label><input id="u-pw2" type="password" className="ti" value={draft.pw2} onBlur={() => blur('pw2')} onChange={(e) => set('pw2', e.target.value)} autoComplete="new-password" />{fieldErr('pw2')}</div>
+        <div className="fld"><label>Password rules</label><div style={{ fontSize: 13 }}>{RULES.map(([k, l, f]) => <div key={k} style={{ color: f(draft.pw1) ? 'var(--green)' : 'var(--gray-70)' }}>{f(draft.pw1) ? '✓' : '○'} {l}</div>)}</div>
+          <div className="help">{(draft.first || 'They')} will be asked to choose a new password the first time they sign in.{open !== 'new' && <> <a style={{ color: 'var(--blue)', cursor: 'pointer' }} onClick={() => setDraft((d) => ({ ...d, replacing: false, pw1: '', pw2: '', exp: orig.exp }))}>Keep current password</a></>}</div></div>
+      </>)}
+      <div className="fld"><label htmlFor="u-exp">Password expires</label><input id="u-exp" type="date" className="ti" style={{ minWidth: 180 }} value={draft.exp} onBlur={() => blur('exp')} onChange={(e) => set('exp', e.target.value)} />
+        {fieldErr('exp') || (draft.exp && daysTo(draft.exp) < 0 ? <div className="help" style={{ color: '#8e6a00' }}>{draft.first || 'They'} can't sign in after this date until a new password is set.</div> : null)}</div>
+      <div className="fld"><label htmlFor="u-timeout">Session timeout (minutes)</label><input id="u-timeout" type="number" className="ti" style={{ minWidth: 100, width: 120 }} value={draft.timeout} onBlur={() => blur('timeout')} onChange={(e) => set('timeout', e.target.value)} />{fieldErr('timeout') || <div className="help">Signed out after this many minutes without activity.</div>}</div>
+
+      <div className="sec" id="u-sec-roles"><h2>Roles</h2></div>
+      {selfDemote && <div className="mks" style={{ color: 'var(--red)', fontWeight: 500, fontSize: 13, margin: '4px 0 8px' }}>You will lose access to Users when you save.</div>}
+      <div className="fld"><label htmlFor="u-copy">Copy roles from</label><select id="u-copy" className="ti" value="" onChange={(e) => copyFrom(e.target.value)}><option value="">Choose a user</option>{sorted.filter((u) => u.on && u.id !== draft.id).map((u) => <option key={u.id} value={u.id}>{u.last}, {u.first} ({u.login})</option>)}</select>
+        {copied && <div className="help" style={{ color: 'var(--gray-80)' }}>Copied roles from {copied.name}. Review them, then Save.{copied.skip.length > 0 && ` Not copied: ${copied.skip.join(', ')}.`}</div>}</div>
+      <div style={{ fontWeight: 600, fontSize: 14, marginTop: 12 }}>Whole-lab roles</div><div className="sd" style={{ fontSize: 13, color: 'var(--gray-70)' }}>Apply everywhere in the lab.</div>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(300px,1fr))', gap: '6px 20px', margin: '8px 0 12px', maxWidth: 900 }}>
+        {wholeRoles.map((r) => { const lk = lockedRole(r); return (
+          <label key={r.id} style={{ display: 'flex', gap: 8, fontSize: 14, alignItems: 'flex-start', opacity: lk ? 0.6 : 1 }} title={lk ? (!isGA ? 'Only a Global Administrator can change this.' : orig && orig.builtin ? 'This is the built-in administrator account.' : 'At least one Global Administrator must be able to sign in.') : ''}>
+            <input type="checkbox" disabled={lk} checked={draft.whole.includes(r.id)} onChange={(e) => set('whole', e.target.checked ? [...draft.whole, r.id] : draft.whole.filter((x) => x !== r.id))} />
+            <span>{r.name}{!r.on && ' (off)'}<br /><span style={{ fontSize: 12, color: 'var(--gray-60)' }}>{r.desc}</span></span></label>); })}
+      </div>
+      <div style={{ fontWeight: 600, fontSize: 14 }}>Lab unit roles</div><div style={{ fontSize: 13, color: 'var(--gray-70)' }}>Apply only in the lab units you choose.</div>
+      <table className="dt grid" style={{ margin: '8px 0', width: 'auto', minWidth: 640 }}><thead><tr><th scope="col">Lab unit</th><th scope="col">All</th>{unitRoles.map((r) => <th scope="col" key={r.id} title={r.desc}>{r.name}{!r.on && ' (off)'}</th>)}<th /></tr></thead><tbody>
+        {Object.keys(draft.units).map((uk) => { const l = draft.units[uk]; const name = uk === 'ALL' ? 'All lab units' : uk; const actv = unitRoles.filter((r) => r.on);
+          return (<tr key={uk}><th scope="row" style={{ fontWeight: 500, background: 'none' }}>{name}</th>
+            <td><input type="checkbox" aria-label={`All roles in ${name}`} checked={actv.length > 0 && actv.every((r) => l.includes(r.id))} onChange={(e) => setDraft((d) => ({ ...d, units: { ...d.units, [uk]: e.target.checked ? actv.map((r) => r.id) : [] } }))} /></td>
+            {unitRoles.map((r) => <td key={r.id} style={{ textAlign: 'center' }}><input type="checkbox" aria-label={`${r.name} in ${name}`} checked={l.includes(r.id)} disabled={!r.on && !l.includes(r.id)} onChange={(e) => setCell(uk, r.id, e.target.checked)} /></td>)}
+            <td><button className="btn gh sm" onClick={() => setDraft((d) => { const u2 = { ...d.units }; delete u2[uk]; return { ...d, units: u2 }; })}>Remove</button></td></tr>); })}
+        {!Object.keys(draft.units).length && <tr><td colSpan={unitRoles.length + 3} style={{ color: 'var(--gray-60)', fontSize: 13 }}>No lab unit roles yet.</td></tr>}
+      </tbody></table>
+      <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}><label htmlFor="u-addunit" style={{ fontSize: 13 }}>Add lab unit</label><select id="u-addunit" className="ti" value="" onChange={(e) => addUnit(e.target.value)}><option value="">Choose</option>{!draft.units.ALL && <option value="ALL">All lab units</option>}{UNITS.filter((x) => !draft.units[x]).map((x) => <option key={x}>{x}</option>)}</select>
+        {unitMsg && <span style={{ fontSize: 13, color: 'var(--red)' }}>{unitMsg}</span>}</div>
+      <details style={{ marginTop: 14, maxWidth: 900, borderTop: '1px solid var(--gray-30)', borderBottom: '1px solid var(--gray-30)', padding: '8px 0' }}><summary style={{ cursor: 'pointer', fontSize: 14 }}>What these roles allow</summary>
+        <div style={{ padding: '8px 0 0 16px' }}>{a === 'ALL' ? <p style={{ fontSize: 14 }}>Everything.</p> : (!a.every.size && !Object.keys(a.per).length) ? <p style={{ fontSize: 13, color: 'var(--gray-60)' }}>No roles yet.</p> : <>
+          {a.every.size > 0 && <><div style={{ fontWeight: 600, margin: '4px 0' }}>Everywhere</div><PrivList set={a.every} /></>}
+          {Object.entries(a.per).map(([un, s]) => <div key={un}><div style={{ fontWeight: 600, margin: '8px 0 4px' }}>{un}</div><PrivList set={new Set([...s].filter((c) => !a.every.has(c)))} /></div>)}</>}</div></details>
+      </fieldset>
+      {open !== 'new' && <div className="meta"><a onClick={() => setHist(!hist)}>History</a><label style={{ display: 'flex', gap: 4, alignItems: 'center' }}><input type="checkbox" checked={failSim} onChange={(e) => setFailSim(e.target.checked)} />Preview: make the next save fail</label></div>}
+      {hist && <div className="hist">{HIST_U.map(([w, who, what]) => <div key={w}><b>{w}</b> · {who} {what}</div>)}</div>}
+      {!ro && <div className="foot"><button className="btn pri" onClick={save}>Save</button><button className="btn gh" onClick={() => doOpen(null)}>Cancel</button></div>}
+      {ro && <div className="foot"><button className="btn gh" onClick={() => { setOpen(null); setDraft(null); }}>Close</button></div>}
+    </td>);
+  };
+
+  return (<div>{toastNode}
+    <Header route="userManagement" go={go} title="Users" sub="Everyone who can sign in to OpenELIS, and the roles that decide what they can do." />
+    <div className="toolbar">
+      <div className="search"><span className="mag">{IC.search}</span><input className="ti" value={q} onChange={(e) => { setQ(e.target.value); setPg(0); }} placeholder="Search by name or login" aria-label="Search by name or login" /></div>
+      <select className="ti" style={{ minWidth: 170 }} aria-label="Role" value={role} onChange={(e) => { setRole(e.target.value); setPg(0); }}><option value="">Role: Any</option>
+        {[...roles].sort((a, b) => (a.on !== b.on ? (a.on ? -1 : 1) : a.scope !== b.scope ? (a.scope === 'lab' ? -1 : 1) : a.name.localeCompare(b.name))).map((r) => <option key={r.id} value={r.id}>{r.name}{!r.on ? ' (off)' : ''}</option>)}</select>
+      <select className="ti" style={{ minWidth: 170 }} aria-label="Lab unit" value={unit} onChange={(e) => { setUnit(e.target.value); setPg(0); }}><option value="">Lab unit: Any</option><option value="ALL">All lab units</option>{UNITS.map((u) => <option key={u}>{u}</option>)}</select>
+      <select className="ti" style={{ minWidth: 170 }} aria-label="Sign-in" value={signin} onChange={(e) => { setSignin(e.target.value); setPg(0); }}><option value="">Sign-in: Any</option><option value="expired">Password expired</option><option value="expiring">Expires within 30 days</option><option value="blocked">Sign-in blocked</option></select>
+      <select className="ti" style={{ minWidth: 140 }} aria-label="Status" value={status} onChange={(e) => { setStatus(e.target.value); setPg(0); }}><option value="active">Status: Active</option><option value="inactive">Status: Inactive</option><option value="all">Status: All</option></select>
+      <span style={{ flex: 1 }} />
+      <button className="btn gh" onClick={() => toast(`Downloaded users-${TODAY}.csv (${vis.length} users).`)}>{IC.export} Export</button>
+      <button className="btn pri" onClick={() => openRow('new')}>Add user</button>
+    </div>
+    {filtered && <div className="count" style={{ marginBottom: 8 }}>Showing {vis.length} of {inStatus}<a onClick={clear}>Clear filters</a></div>}
+    {sel.size > 0 && <div className="stick" style={{ position: 'static', marginTop: 0, marginBottom: 8, background: 'var(--blue)' }}><span>{sel.size} selected</span><span className="sp" />
+      <button className="btn sm" style={{ background: 'none', color: '#fff' }} onClick={() => setBatchOff(true)}>Deactivate</button>
+      <button className="btn sm" style={{ background: 'none', color: '#fff' }} onClick={() => { setUsers(users.map((u) => (sel.has(u.id) ? { ...u, on: true } : u))); toast(`${sel.size} users switched on.`); setSel(new Set()); }}>Reactivate</button>
+      <label style={{ fontSize: 13 }}>Set password expiry <input type="date" className="ti" style={{ minWidth: 150, height: 28 }} value={batchExp} onChange={(e) => setBatchExp(e.target.value)} /></label>
+      <button className="btn sm" style={{ background: '#fff', color: 'var(--blue)' }} disabled={!batchExp} onClick={() => { const past = daysTo(batchExp) < 0; const skipE = selUsers.filter((u) => past && (u.id === me || u.whole.includes('ga') && canSignIn(u) && gaOK.filter((g) => !sel.has(g.id)).length === 0)); const ids = new Set(selUsers.filter((u) => !skipE.includes(u)).map((u) => u.id)); setUsers(users.map((u) => (ids.has(u.id) ? { ...u, exp: batchExp } : u))); toast(`Password expiry set to ${fmtDate(batchExp)} for ${ids.size} users.` + (skipE.length ? ` Not changed: ${skipE.map((u) => `${u.first} ${u.last}`).join(', ')}.` : '')); setSel(new Set()); setBatchExp(''); }}>Apply</button>
+      <button className="btn sm" style={{ background: 'none', color: '#fff' }} onClick={() => toast(`Downloaded users-${TODAY}.csv (${sel.size} users).`)}>Export selected</button>
+      <button className="btn sm" style={{ background: 'none', color: '#fff' }} onClick={() => setSel(new Set())}>Cancel</button></div>}
+    <table className="dt"><thead><tr><th style={{ width: 32 }}><input type="checkbox" aria-label="Select all on this page" checked={page.length > 0 && page.every((u) => sel.has(u.id))} onChange={(e) => setSel((s) => { const n = new Set(s); page.forEach((u) => (e.target.checked ? n.add(u.id) : n.delete(u.id))); return n; })} /></th><th>Name</th><th>Login name</th><th>Roles</th><th>Password expires</th><th style={{ textAlign: 'right' }}>Active</th><th /></tr></thead><tbody>
+      {open === 'new' && <tr className="open">{form()}</tr>}
+      {page.map((u) => { const tags = roleTags(u, roles); const d = daysTo(u.exp); const lk = protectedU(u);
+        return (<React.Fragment key={u.id}>
+          <tr className={(u.on ? '' : 'inact') + (open === u.id ? ' open' : '')}>
+            <td><input type="checkbox" aria-label={`Select ${u.first} ${u.last}`} checked={sel.has(u.id)} onChange={() => toggleSel(u.id)} /></td>
+            <td>{u.last}, {u.first}{!u.on && <span className="tag">Inactive</span>}{u.blocked && <span className="tag red">Sign-in blocked</span>}</td>
+            <td className="mono" style={{ fontSize: 13 }}>{u.login}</td>
+            <td style={{ maxWidth: 380 }}>{tags.slice(0, 3).map((t) => <span key={t.k} className={'tag' + (t.off ? '' : ' blue')} style={{ marginLeft: 0, marginRight: 4, marginBottom: 2, textDecoration: t.off ? 'line-through' : 'none' }} title={t.tip}>{t.t}{t.off ? ' (off)' : ''}</span>)}
+              {tags.length > 3 && <span className="tag" title={tags.slice(3).map((t) => t.t).join(', ')}>+{tags.length - 3}</span>}{!tags.length && <span style={{ color: 'var(--gray-60)', fontSize: 13 }}>None</span>}</td>
+            <td style={{ whiteSpace: 'nowrap' }}>{fmtDate(u.exp)}{d < 0 ? <span className="tag red">Expired</span> : d <= 30 ? <span className="tag" style={{ background: '#fcf4d6', color: '#8e6a00' }}>Expires in {d} {d === 1 ? 'day' : 'days'}</span> : null}</td>
+            <td style={{ textAlign: 'right' }} title={lk ? whyLocked(u) : ''}><Toggle on={u.on} disabled={lk} onChange={(x) => switchUser(u, x)} /></td>
+            <td className="act"><button className="btn gh sm" aria-expanded={open === u.id} onClick={() => openRow(open === u.id ? null : u.id)}>Edit</button></td></tr>
+          {open === u.id && <tr className="open">{form()}</tr>}
+        </React.Fragment>); })}
+      {!vis.length && <tr><td colSpan={7}><div className="empty">No users match: {filterNames}. <a onClick={clear}>Clear filters</a></div></td></tr>}
+    </tbody></table>
+    {vis.length > 25 && <div className="pager"><span>{pg * 25 + 1} to {Math.min(vis.length, pg * 25 + 25)} of {vis.length}</span><span><button className="btn gh sm" disabled={pg === 0} onClick={() => setPg(pg - 1)}>Previous</button><button className="btn gh sm" disabled={pg * 25 + 25 >= vis.length} onClick={() => setPg(pg + 1)}>Next</button></span></div>}
+
+    {guard && <Modal danger label="Unsaved changes" title="Discard changes?" primary="Discard" onCancel={() => setGuard(null)} onPrimary={() => { const g = guard.to; setGuard(null); doOpen(g); }}><p>Your changes to the open user have not been saved.</p></Modal>}
+    {offU && <Modal danger label="Users" title={`Switch off ${offU.first} ${offU.last}?`} primary="Switch off" onCancel={() => setOffU(null)} onPrimary={() => { setUsers(users.map((x) => (x.id === offU.id ? { ...x, on: false } : x))); toast(`${offU.first} ${offU.last} switched off.`); setOffU(null); }}><p>They can no longer sign in. Their roles, password and history are kept, and switching them on again restores everything.</p></Modal>}
+    {batchOff && <Modal danger label="Users" title={`Switch off ${sel.size - skipped.length} users?`} primary="Switch off" primaryDisabled={sel.size === skipped.length} onCancel={() => setBatchOff(false)} onPrimary={() => { const ids = new Set(selUsers.filter((u) => !protectedU(u)).map((u) => u.id)); setUsers(users.map((x) => (ids.has(x.id) ? { ...x, on: false } : x))); toast(`${ids.size} users switched off.`); setBatchOff(false); setSel(new Set()); }}>
+      <p>They can no longer sign in. Their roles, passwords and history are kept.</p>{skipped.length > 0 && <p>{skipped.length} {skipped.length === 1 ? 'user is' : 'users are'} not changed: {skipped.map((u) => `${u.first} ${u.last} (${whyLocked(u).replace(/\.$/, '')})`).join('; ')}.</p>}</Modal>}
+    {danger && <Modal danger label="Your own account" title="Remove your own administrator role?" primary="Save" primaryDisabled={typed !== orig.login} onCancel={() => { setDanger(false); setTyped(''); }} onPrimary={commit}>
+      <p>You will lose access to Users when you save.</p><label style={{ fontSize: 13 }}>Type "{orig.login}" to confirm<br /><input className="ti" value={typed} onChange={(e) => setTyped(e.target.value)} style={{ marginTop: 6, width: '100%' }} /></label></Modal>}
+    {allConfirm && <Modal label="Lab unit roles" title="Replace lab unit permissions?" primary="Replace permissions" onCancel={() => setAllConfirm(false)} onPrimary={() => { setDraft((d) => ({ ...d, units: { ALL: [] } })); setAllConfirm(false); }}>
+      <p>Switching to All lab units removes these lab unit permissions: {Object.entries(draft.units).map(([k, l]) => `${k} (${l.map((id) => roleOf(roles, id).name).join(', ') || 'no permissions ticked'})`).join('; ')}.</p></Modal>}
+  </div>);
+}
+
+/* ---------------- Roles (UR-G to UR-I) ---------------- */
+function Roles({ go, users, roles, setRoles }) {
+  const [q, setQ] = useState(''); const [scope, setScope] = useState(''); const [source, setSource] = useState(''); const [status, setStatus] = useState('active');
+  const [open, setOpen] = useState(null); const [draft, setDraft] = useState(null); const [pq, setPq] = useState(''); const [grantedOnly, setGrantedOnly] = useState(false);
+  const [guard, setGuard] = useState(null); const [review, setReview] = useState(null); const [offR, setOffR] = useState(null); const [hist, setHist] = useState(false); const [tried, setTried] = useState(false);
+  const [toastNode, toast] = useToast();
+  const order = (a, b) => (a.id === 'ga' ? -1 : b.id === 'ga' ? 1 : a.scope !== b.scope ? (a.scope === 'lab' ? -1 : 1) : a.name.localeCompare(b.name));
+  const vis = [...roles].sort(order).filter((r) => (!q || norm(r.name + ' ' + r.desc).includes(norm(q))) && (!scope || r.scope === scope) && (!source || (source === 'shipped') === r.shipped) && (status === 'all' || (status === 'active') === r.on));
+  const filtered = q || scope || source || status !== 'active';
+  const filterNames = [q && `"${q}"`, scope && `Applies to ${scope === 'lab' ? 'Whole lab' : 'Per lab unit'}`, source && `Source ${source === 'shipped' ? 'Shipped' : 'Custom'}`, `Status ${status[0].toUpperCase() + status.slice(1)}`].filter(Boolean).join(', ');
+  const clear = () => { setQ(''); setScope(''); setSource(''); setStatus('active'); };
+  const orig = open && open !== 'new' ? roleOf(roles, open) : null;
+  const dirty = !!draft && (open === 'new' || JSON.stringify(draft) !== JSON.stringify(orig));
+  const doOpen = (id, seed) => { setOpen(id); setPq(''); setGrantedOnly(false); setHist(false); setTried(false); setDraft(id === null ? null : id === 'new' ? seed : JSON.parse(JSON.stringify(roleOf(roles, id)))); };
+  const openRow = (id, seed) => { if (dirty && id !== open) { setGuard({ to: id, seed }); return; } doOpen(id, seed); };
+  const newRole = (base, mode) => {
+    if (!base) return { id: 'new', name: '', desc: '', scope: 'unit', own: [...BASIC], shipped: false, on: true, parent: null };
+    if (mode === 'based') return { id: 'new', name: '', desc: '', scope: base.scope, own: [...BASIC], shipped: false, on: true, parent: base.id, basedFrom: base.name };
+    return { id: 'new', name: `Copy of ${base.name}`.slice(0, 30), desc: base.desc, scope: base.scope, own: [...effective(roles, base.id)], shipped: false, on: true, parent: null, copyOf: base.name };
+  };
+  const nameErr = (() => { if (!draft || (orig && orig.shipped)) return ''; const n = draft.name.trim(); if (!n) return 'Enter a name.'; if (n.length > 30) return 'Use 30 characters or fewer.';
+    const dup = roles.find((r) => r.id !== draft.id && norm(r.name) === norm(n)); return dup ? `A role named ${dup.name} already exists.` : ''; })();
+  const descErr = draft && draft.desc.length > 80 ? 'Use 80 characters or fewer.' : '';
+  const effOf = (d) => { const s = new Set(d.own); if (d.parent) { const pr = roleOf(roles, d.parent); if (pr && pr.on) effective(roles, d.parent).forEach((c) => s.add(c)); } return s; };
+  const inheritedOf = (d) => (d.parent && roleOf(roles, d.parent)?.on ? effective(roles, d.parent) : new Set());
+  const nHold = (id) => holders(users, id).length;
+  const commit = () => {
+    const rec = { ...draft, name: draft.name.trim() }; delete rec.basedFrom; delete rec.copyOf;
+    if (open === 'new') { rec.id = 'c' + Date.now(); setRoles([...roles, rec]); } else setRoles(roles.map((r) => (r.id === open ? rec : r)));
+    toast(`Saved role ${rec.name}.`); setReview(null); doOpen(null);
+  };
+  const save = () => {
+    setTried(true); if (nameErr || descErr) return;
+    if (orig) { const before = effective(roles, orig.id); const after = effOf(draft); const add = [...after].filter((c) => !before.has(c)); const rem = [...before].filter((c) => !after.has(c));
+      if (rem.length && nHold(orig.id) > 0) { setReview({ add, rem, n: nHold(orig.id) }); return; } }
+    commit();
+  };
+  const switchRole = (r, on) => {
+    if (on) { setRoles(roles.map((x) => (x.id === r.id ? { ...x, on: true } : x))); toast(`${r.name} switched on.`); return; }
+    if (nHold(r.id) > 0 || roles.some((x) => x.parent === r.id && x.on)) { setOffR(r); return; }
+    setRoles(roles.map((x) => (x.id === r.id ? { ...x, on: false } : x)));
+    toast(`${r.name} switched off.`, { label: 'Undo', fn: () => setRoles((rs) => rs.map((x) => (x.id === r.id ? { ...x, on: true } : x))) });
+  };
+  const label = (c) => PRIVS.find((p) => p.code === c)?.label || c;
+
+  const form = () => {
+    const ship = orig && orig.shipped; const ga = draft.all; const inh = inheritedOf(draft); const eff = effOf(draft);
+    const held = orig ? nHold(orig.id) : 0; const people = orig ? holders(users, orig.id) : [];
+    const parentOpts = roles.filter((r) => r.on && r.scope === draft.scope && r.id !== draft.id && !r.all && (() => { let x = r; const seen = new Set(); while (x && x.parent && !seen.has(x.id)) { seen.add(x.id); if (x.parent === draft.id) return false; x = roleOf(roles, x.parent); } return true; })());
+    return (<td colSpan={7}>
+      <div style={{ fontWeight: 600, fontSize: 16, margin: '4px 0 6px' }}>{open === 'new' ? 'New role' : orig.name}</div>
+      <div className="meta" style={{ marginTop: 0 }}><a onClick={() => document.getElementById('r-sec-d').scrollIntoView()}>Details</a><a onClick={() => document.getElementById('r-sec-p').scrollIntoView()}>Privileges</a>{orig && <a onClick={() => document.getElementById('r-sec-u').scrollIntoView()}>People with this role</a>}</div>
+      <div className="sec" id="r-sec-d"><h2>Details</h2></div>
+      {ship && !ga && <div className="note"><span>Shipped roles are kept up to date by OpenELIS updates. To change what this role allows, duplicate it, or add a role based on it.
+        <span style={{ display: 'flex', gap: 8, marginTop: 8 }}><button className="btn sec sm" onClick={() => doOpen('new', newRole(orig, 'based'))}>Add role based on {orig.name}</button><button className="btn gh sm" onClick={() => doOpen('new', newRole(orig, 'copy'))}>Duplicate</button></span></span></div>}
+      {ship ? (<div className="reg" style={{ gridTemplateColumns: '160px 1fr' }}><span className="k">Name</span><span>{draft.name}</span><span className="k">Description</span><span>{draft.desc}</span><span className="k">Applies to</span><span>{draft.scope === 'lab' ? 'Whole lab' : 'Per lab unit'}</span><span className="k">Based on</span><span>None</span></div>) : (<>
+        <div className="fld"><label htmlFor="r-name">Name</label><input id="r-name" className="ti" autoFocus value={draft.name} maxLength={40} onChange={(e) => setDraft({ ...draft, name: e.target.value })} />{tried && nameErr ? <div className="help" style={{ color: 'var(--red)' }}>{nameErr}</div> : <div className="help">{draft.name.trim().length} of 30 characters</div>}</div>
+        <div className="fld"><label htmlFor="r-desc">Description</label><input id="r-desc" className="ti" style={{ width: 480 }} value={draft.desc} onChange={(e) => setDraft({ ...draft, desc: e.target.value })} />{descErr && <div className="help" style={{ color: 'var(--red)' }}>{descErr}</div>}</div>
+        <div className="fld"><label>Applies to</label>{held > 0 ? <span>{draft.scope === 'lab' ? 'Whole lab' : 'Per lab unit'}<div className="help" style={{ marginTop: 2 }}>Held by {held} {held === 1 ? 'person' : 'people'}. Remove it from them to change where it applies.</div></span>
+          : <div className="radio"><label><input type="radio" checked={draft.scope === 'lab'} onChange={() => setDraft({ ...draft, scope: 'lab', parent: null })} />Whole lab</label><label><input type="radio" checked={draft.scope === 'unit'} onChange={() => setDraft({ ...draft, scope: 'unit', parent: null })} />Per lab unit</label></div>}</div>
+        <div className="fld"><label htmlFor="r-parent">Based on</label><select id="r-parent" className="ti" value={draft.parent || ''} onChange={(e) => setDraft({ ...draft, parent: e.target.value || null })}><option value="">None</option>{parentOpts.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</select>
+          <div className="help">{draft.copyOf ? `A copy does not change when ${draft.copyOf} is updated by OpenELIS. Use Based on to keep in step.` : 'Gets everything that role allows, including what OpenELIS updates add to it.'}</div></div>
+      </>)}
+
+      <div className="sec" id="r-sec-p"><h2>Privileges</h2></div>
+      {ga ? <p style={{ fontSize: 14 }}>Global Administrator can do everything in OpenELIS, including anything added by future updates.</p> : (<>
+        <div className="sd" style={{ fontSize: 13, color: 'var(--gray-80)' }}>{eff.size} privileges: {[...draft.own].filter((c) => !inh.has(c)).length} added here{draft.parent ? `, ${inh.size} from ${roleOf(roles, draft.parent).name}` : ''}.</div>
+        <div style={{ display: 'flex', gap: 12, alignItems: 'center', margin: '8px 0' }}><div className="search" style={{ maxWidth: 340, minWidth: 220 }}><span className="mag">{IC.search}</span><input className="ti" aria-label="Search privileges" placeholder="Search privileges" value={pq} onChange={(e) => setPq(e.target.value)} /></div>
+          <select className="ti" style={{ minWidth: 160 }} aria-label="Show" value={grantedOnly ? 'g' : ''} onChange={(e) => setGrantedOnly(!!e.target.value)}><option value="">Show: All</option><option value="g">Show: Granted only</option></select></div>
+        <div style={{ columns: 2, columnGap: 32, maxWidth: 1000 }}>
+          {GROUPS.map(([g, gl, gd]) => { const all = PRIVS.filter((p) => p.g === g); const ps = all.filter((p) => (!pq || norm(p.label + ' ' + p.code).includes(norm(pq))) && (!grantedOnly || eff.has(p.code))); if (!ps.length) return null;
+            return (<fieldset key={g} style={{ border: 0, padding: 0, margin: '0 0 14px', breakInside: 'avoid' }}><legend style={{ fontWeight: 600, fontSize: 13, padding: 0 }}>{gl} <span style={{ fontWeight: 400, color: 'var(--gray-60)' }}>{all.filter((p) => eff.has(p.code)).length} of {all.length}</span></legend>
+              {g === 'basic' && <div style={{ fontSize: 12, color: 'var(--gray-60)' }}>Every role has these; without them OpenELIS cannot show its menus.</div>}
+              {ps.map((p) => { const fromP = inh.has(p.code); return (<label key={p.code} style={{ display: 'flex', gap: 8, fontSize: 13.5, padding: '3px 0', alignItems: 'baseline', opacity: ship && !fromP ? 1 : 1 }}>
+                <input type="checkbox" disabled={ship || fromP || g === 'basic'} checked={eff.has(p.code) || g === 'basic'} onChange={(e) => setDraft({ ...draft, own: e.target.checked ? [...draft.own, p.code] : draft.own.filter((c) => c !== p.code) })} />
+                <span>{p.label} <span className="mono" style={{ fontSize: 11.5, color: 'var(--gray-60)' }}>{p.code}</span>{fromP && <span className="tag" style={{ fontSize: 11 }}>from {roleOf(roles, draft.parent).name}</span>}</span></label>); })}
+            </fieldset>); })}
+        </div></>)}
+
+      {orig && <><div className="sec" id="r-sec-u"><h2>People with this role</h2></div>
+        {people.length ? <div style={{ fontSize: 14 }}>{people.slice(0, 10).map((u) => { const where = orig.scope === 'unit' ? Object.entries(u.units).filter(([, l]) => l.includes(orig.id)).map(([k]) => (k === 'ALL' ? 'All lab units' : k)).join(', ') : ''; return <div key={u.id}>{u.first} {u.last}{where && <span style={{ color: 'var(--gray-60)' }}> · {where}</span>}</div>; })}
+          <a style={{ color: 'var(--blue)', cursor: 'pointer', fontSize: 13 }} onClick={() => go('userManagement?role=' + orig.id)}>See all {people.length} in Users</a></div> : <div style={{ fontSize: 13, color: 'var(--gray-60)' }}>Nobody holds this role. Give it to people on the Users page.</div>}</>}
+      {orig && <div className="meta"><a onClick={() => setHist(!hist)}>History</a></div>}
+      {hist && <div className="hist">{(orig.shipped ? HIST_S : HIST_R).map(([w, who, what]) => <div key={w}><b>{w}</b> · {who} {what}</div>)}</div>}
+      {orig && !ship && !ga && (() => { const before = effective(roles, orig.id); const after = effOf(draft); const add = [...after].filter((c) => !before.has(c)); const rem = [...before].filter((c) => !after.has(c)); if (!add.length && !rem.length) return null; return (<div className="note" style={{ marginBottom: 0 }}><span>{add.length > 0 && <div><b>Adds:</b> {add.map(label).join(', ')}</div>}{rem.length > 0 && <div><b>Removes:</b> {rem.map(label).join(', ')}</div>}{held > 0 && <div>{held} {held === 1 ? 'person gets' : 'people get'} these changes the next time they sign in.</div>}</span></div>); })()}
+      <div className="foot">{ship ? <button className="btn gh" onClick={() => doOpen(null)}>Close</button> : <><button className="btn pri" onClick={save}>Save</button><button className="btn gh" onClick={() => doOpen(null)}>Cancel</button></>}</div>
+    </td>);
+  };
+
+  return (<div>{toastNode}
+    <Header route="roleManagement" go={go} title="Roles" sub={<>A role is a set of things a person may do. Give roles to people on the <a style={{ color: 'var(--blue)', cursor: 'pointer' }} onClick={() => go('userManagement')}>Users page</a>.</>} />
+    <div className="note warn"><span><b>Needs PR #3443.</b> This page appears once privilege-based access (OGC-384) is merged. Privilege sets in this preview are illustrative.</span></div>
+    <div className="toolbar">
+      <div className="search"><span className="mag">{IC.search}</span><input className="ti" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search roles" aria-label="Search roles" /></div>
+      <select className="ti" style={{ minWidth: 170 }} aria-label="Applies to" value={scope} onChange={(e) => setScope(e.target.value)}><option value="">Applies to: All</option><option value="lab">Whole lab</option><option value="unit">Per lab unit</option></select>
+      <select className="ti" style={{ minWidth: 150 }} aria-label="Source" value={source} onChange={(e) => setSource(e.target.value)}><option value="">Source: All</option><option value="shipped">Shipped</option><option value="custom">Custom</option></select>
+      <select className="ti" style={{ minWidth: 140 }} aria-label="Status" value={status} onChange={(e) => setStatus(e.target.value)}><option value="active">Status: Active</option><option value="inactive">Status: Inactive</option><option value="all">Status: All</option></select>
+      <span style={{ flex: 1 }} /><button className="btn pri" onClick={() => openRow('new', newRole())}>Add role</button>
+    </div>
+    {filtered && <div className="count" style={{ marginBottom: 8 }}>Showing {vis.length} of {roles.length}<a onClick={clear}>Clear filters</a></div>}
+    <table className="dt"><thead><tr><th>Role</th><th>Applies to</th><th>Based on</th><th>People</th><th>Source</th><th style={{ textAlign: 'right' }}>Active</th><th /></tr></thead><tbody>
+      {open === 'new' && <tr className="open">{form()}</tr>}
+      {vis.map((r) => { const n = nHold(r.id); return (<React.Fragment key={r.id}>
+        <tr className={(r.on ? '' : 'inact') + (open === r.id ? ' open' : '')}>
+          <td><div style={{ fontWeight: 500 }}>{r.name}{!r.on && <span className="tag">Inactive</span>}</div><div style={{ fontSize: 12.5, color: 'var(--gray-70)' }}>{r.desc}</div></td>
+          <td>{r.scope === 'lab' ? 'Whole lab' : 'Per lab unit'}</td><td>{r.parent ? roleOf(roles, r.parent).name : ''}</td>
+          <td><a style={{ color: 'var(--blue)', cursor: 'pointer' }} onClick={() => go('userManagement?role=' + r.id)}>{n}</a></td>
+          <td><span className={'tag' + (r.shipped ? '' : ' purple')} style={{ marginLeft: 0 }}>{r.shipped ? 'Shipped' : 'Custom'}</span></td>
+          <td style={{ textAlign: 'right' }} title={r.all ? 'Global Administrator cannot be switched off.' : ''}><Toggle on={r.on} disabled={!!r.all} onChange={(x) => switchRole(r, x)} /></td>
+          <td className="act"><button className="btn gh sm" aria-expanded={open === r.id} onClick={() => openRow(open === r.id ? null : r.id)}>Edit</button>{!r.all && <button className="btn gh sm" onClick={() => openRow('new', newRole(r, 'copy'))}>Duplicate</button>}</td></tr>
+        {open === r.id && <tr className="open">{form()}</tr>}
+      </React.Fragment>); })}
+      {!vis.length && <tr><td colSpan={7}><div className="empty">No roles match: {filterNames}. <a onClick={clear}>Clear filters</a></div></td></tr>}
+    </tbody></table>
+    {guard && <Modal danger label="Unsaved changes" title="Discard changes?" primary="Discard" onCancel={() => setGuard(null)} onPrimary={() => { const g = guard; setGuard(null); doOpen(g.to, g.seed); }}><p>Your changes to the open role have not been saved.</p></Modal>}
+    {review && <Modal label="Roles" title={`Save changes to ${draft.name}?`} primary="Save changes" onCancel={() => setReview(null)} onPrimary={commit}>
+      {review.add.length > 0 && <><p style={{ fontWeight: 600, marginBottom: 4 }}>Added</p><ul style={{ margin: '0 0 12px 18px', fontSize: 14 }}>{review.add.map((c) => <li key={c}>{label(c)}</li>)}</ul></>}
+      {review.rem.length > 0 && <><p style={{ fontWeight: 600, marginBottom: 4 }}>Removed</p><ul style={{ margin: '0 0 12px 18px', fontSize: 14 }}>{review.rem.map((c) => <li key={c}>{label(c)}</li>)}</ul></>}
+      <p>{review.n} {review.n === 1 ? 'person gets' : 'people get'} these changes the next time they sign in.</p></Modal>}
+    {offR && (() => { const n = nHold(offR.id); const kids = roles.filter((x) => x.parent === offR.id && x.on); return (
+      <Modal danger label="Roles" title={`Switch off ${offR.name}?`} primary="Switch off" onCancel={() => setOffR(null)} onPrimary={() => { setRoles(roles.map((x) => (x.id === offR.id ? { ...x, on: false } : x))); toast(`${offR.name} switched off.`); setOffR(null); }}>
+        <p>{n} {n === 1 ? 'person holds' : 'people hold'} it. While it is off it gives them nothing and can't be given to anyone. Their assignments are kept.</p>
+        {kids.length > 0 && <p>{kids.length} {kids.length === 1 ? 'role is based on it and loses' : 'roles are based on it and lose'} what they get from it: {kids.map((k) => k.name).join(', ')}.</p>}</Modal>); })()}
+  </div>);
+}
+
+/* ---------------- App shell ---------------- */
+function Sidebar({ route, go, viewer }) {
+  const [openG, setOpenG] = useState(new Set(['Users and Roles']));
+  const r0 = route.split('?')[0];
+  const sections = viewer === 'uaa'
+    ? [{ id: 'organization', label: 'Organization', items: [{ label: 'Users and Roles', icon: 'users', children: [{ label: 'Users', route: 'userManagement' }] }] }]
+    : NAV;
+  return (
+    <nav className="nav" aria-label="Admin">
+      <button className="pin" onClick={() => go('')}>← Back to main menu</button>
+      {sections.map((s) => (<div key={s.id}><h2>{s.label}</h2>
+        {s.items.map((it) => it.children ? (<div key={it.label}>
+          <button className="it" aria-expanded={openG.has(it.label)} onClick={() => { const x = new Set(openG); x.has(it.label) ? x.delete(it.label) : x.add(it.label); setOpenG(x); }}>{IC[it.icon]}<span>{it.label}{it.trans && <span className="trans">merging</span>}</span><span className="chev">{openG.has(it.label) ? '▾' : '▸'}</span></button>
+          {openG.has(it.label) && it.children.map((c) => <button key={c.route} className={'it ch' + (r0 === c.route ? ' on' : '')} aria-current={r0 === c.route ? 'page' : undefined} onClick={() => go(c.route)}>{c.label}</button>)}
+        </div>) : (
+          <button key={it.label} className={'it' + (r0 === it.route ? ' on' : '')} onClick={() => go(it.route)}>{IC[it.icon]}<span>{it.label}{it.trans && <span className="trans">merging</span>}</span></button>))}
+      </div>))}
+    </nav>
+  );
+}
+function Elsewhere({ route, go }) {
+  return (<div><Crumb route={route} go={go} /><h1>{(findPath(route) || { item: { label: route } }).item.label}</h1>
+    <div className="note"><span>This preview covers <b>Users and Roles</b> only. Every other admin page is in <span className="mono">admin-redesign-preview.html</span>. <a style={{ color: 'var(--blue)', cursor: 'pointer' }} onClick={() => go('userManagement')}>Open Users</a></span></div></div>);
+}
+function App() {
+  const [route, setRoute] = useState('userManagement');
+  const [users, setUsers] = useState(USERS0); const [roles, setRoles] = useState(ROLES0); const [viewer, setViewer] = useState('ga');
+  const go = (r) => { setRoute(r); window.scrollTo(0, 0); };
+  useEffect(() => { document.getElementById('route').textContent = '/MasterListsPage' + (route ? '/' + route : ''); }, [route]);
+  const r0 = route.split('?')[0]; const qs = new URLSearchParams(route.split('?')[1] || '');
+  const changeViewer = (v) => { setViewer(v); setRoute('userManagement'); };
+  let page;
+  if (r0 === 'userManagement') page = <Users key={route + viewer} go={go} users={users} setUsers={setUsers} roles={roles} viewer={viewer} query={qs} />;
+  else if (r0 === 'roleManagement' && viewer === 'ga') page = <Roles go={go} users={users} roles={roles} setRoles={setRoles} />;
+  else page = <Elsewhere route={r0} go={go} />;
+  return (<>
+    <div className="hdr"><b>OpenELIS Global</b><span style={{ color: '#c6c6c6' }}>Central Public Health Laboratory</span><span className="sp" />
+      <label style={{ fontSize: 13, color: '#c6c6c6' }}>Preview signed in as <select value={viewer} onChange={(e) => changeViewer(e.target.value)} style={{ marginLeft: 6, background: '#393939', color: '#fff', border: 0, height: 28 }}><option value="ga">r.kila (Global Administrator)</option><option value="uaa">j.wanpis (User Account Administrator)</option></select></label>
+      <span>English</span></div>
+    <div className="shell"><Sidebar route={route} go={go} viewer={viewer} /><main>{page}</main></div>
+  </>);
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+
+</script>
+</body>
+</html>

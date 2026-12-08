@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Catalyst in OpenELIS: OpenELIS Preview</title>
+  <link rel="stylesheet" href="https://unpkg.com/@carbon/styles@1/css/styles.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js" crossorigin></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body { background: #f4f4f4; margin: 0; font-family: 'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif; color: #161616; }
+    .preview-banner { background: #0f62fe; color: #fff; padding: 6px 1rem; font-size: 12px; font-family: 'IBM Plex Mono', monospace; display: flex; gap: 1rem; flex-wrap: wrap; }
+    .reviewer { background: #e8daff; padding: 6px 1rem; font-size: 12px; display: flex; gap: 1.25rem; flex-wrap: wrap; align-items: center; border-bottom: 1px solid #be95ff; }
+    .reviewer label { display: flex; gap: .35rem; align-items: center; cursor: pointer; }
+    .reviewer select { font-size: 12px; padding: 2px 4px; }
+    .oe-header { height: 48px; background: #161616; color: #f4f4f4; display: flex; align-items: center; padding: 0 0 0 1rem; position: relative; }
+    .oe-header .brand { font-size: 14px; font-weight: 600; letter-spacing: .1px; }
+    .oe-header .brand span { font-weight: 400; color: #c6c6c6; margin-left: .5rem; }
+    .oe-header .actions { margin-left: auto; display: flex; height: 100%; }
+    .hdr-btn { width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; background: none; border: 0; color: #f4f4f4; cursor: pointer; }
+    .hdr-btn:hover, .hdr-btn.active { background: #393939; }
+    .hdr-btn:focus { outline: 2px solid #fff; outline-offset: -2px; }
+    .shell { display: flex; min-height: calc(100vh - 48px - 52px); }
+    .sidenav { width: 256px; background: #fff; border-right: 1px solid #e0e0e0; padding: .5rem 0; flex-shrink: 0; }
+    .sn-section { font-size: 12px; color: #6f6f6f; padding: 1rem 1rem .25rem; font-weight: 600; text-transform: none; }
+    .sn-item { display: block; width: 100%; text-align: left; background: none; border: 0; padding: .5rem 1rem; font-size: 14px; color: #525252; cursor: pointer; border-left: 3px solid transparent; }
+    .sn-item:hover { background: #e8e8e8; color: #161616; }
+    .sn-item.active { background: #e0e0e0; color: #161616; border-left-color: #0f62fe; font-weight: 600; }
+    .sn-item.child { padding-left: 2rem; }
+    .sn-item.grandchild { padding-left: 3rem; }
+    .sn-parent { font-size: 14px; color: #161616; padding: .5rem 1rem .5rem 2rem; }
+    main { flex: 1; padding: 1.5rem 2rem 3rem; min-width: 0; }
+    .crumbs { font-size: 12px; color: #0f62fe; margin-bottom: .5rem; }
+    .crumbs span.sep { color: #6f6f6f; margin: 0 .35rem; }
+    .crumbs span.leaf { color: #161616; }
+    h1.page { font-size: 28px; font-weight: 400; margin: 0 0 .25rem; }
+    .source-line { font-size: 12px; color: #525252; margin-bottom: 1.25rem; display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
+    .row { display: flex; gap: 1rem; flex-wrap: wrap; }
+    .card { background: #fff; padding: 1rem; border: 1px solid #e0e0e0; }
+    .muted { color: #525252; font-size: 14px; }
+    .small { font-size: 12px; color: #525252; }
+    .stack > * + * { margin-top: 1rem; }
+    .btnrow { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: .75rem; }
+    .composer textarea { width: 100%; min-height: 80px; padding: .75rem 1rem; font: inherit; font-size: 14px; border: 0; border-bottom: 1px solid #8d8d8d; background: #f4f4f4; resize: vertical; }
+    .composer textarea:focus { outline: 2px solid #0f62fe; outline-offset: -2px; }
+    .turn-summary { background: #fff; border: 1px solid #e0e0e0; padding: .5rem 1rem; font-size: 14px; display: flex; justify-content: space-between; cursor: pointer; }
+    .desc { border-left: 3px solid #0f62fe; background: #edf5ff; padding: .75rem 1rem; font-size: 14px; }
+    .desc h4 { margin: 0 0 .35rem; font-size: 12px; font-weight: 600; color: #0043ce; }
+    pre.query { background: #262626; color: #f4f4f4; font-family: 'IBM Plex Mono', monospace; font-size: 12px; padding: .75rem 1rem; overflow-x: auto; margin: .5rem 0 0; white-space: pre; }
+    textarea.query-edit { width: 100%; min-height: 180px; background: #262626; color: #f4f4f4; font-family: 'IBM Plex Mono', monospace; font-size: 12px; padding: .75rem 1rem; border: 0; margin-top: .5rem; }
+    .notif { display: flex; gap: .75rem; padding: .75rem 1rem; font-size: 14px; border-left: 3px solid; align-items: flex-start; }
+    .notif.warning { background: #fcf4d6; border-color: #f1c21b; }
+    .notif.error { background: #fff1f1; border-color: #da1e28; }
+    .notif.info { background: #edf5ff; border-color: #0043ce; }
+    .notif.success { background: #defbe6; border-color: #24a148; }
+    .notif b { font-weight: 600; }
+    table.cds--data-table { width: 100%; }
+    .cds--data-table td:first-child { white-space: nowrap; }
+    .cds--data-table td, .cds--data-table th { font-size: 14px; }
+    .side-panel { width: 360px; flex-shrink: 0; background: #fff; border-left: 1px solid #e0e0e0; padding: 1rem; }
+    .overlay-panel { position: fixed; top: 100px; right: 0; bottom: 0; width: 420px; background: #fff; border-left: 1px solid #8d8d8d; box-shadow: -4px 0 12px rgba(0,0,0,.15); z-index: 50; display: flex; flex-direction: column; }
+    .overlay-panel .op-head { padding: 1rem; border-bottom: 1px solid #e0e0e0; display: flex; justify-content: space-between; align-items: center; }
+    .overlay-panel .op-body { padding: 1rem; overflow-y: auto; flex: 1; }
+    .grid-dash { display: grid; grid-template-columns: repeat(6, 1fr); gap: 1rem; }
+    .w-full { grid-column: span 6; } .w-half { grid-column: span 3; } .w-third { grid-column: span 2; }
+    .tile-head { display: flex; justify-content: space-between; align-items: flex-start; gap: .5rem; }
+    .tile-head h3 { font-size: 16px; font-weight: 600; margin: 0; }
+    .kpi { font-size: 42px; font-weight: 300; margin: .5rem 0 .25rem; }
+    .kpi-status { display: flex; gap: .35rem; align-items: center; font-size: 14px; }
+    .schema-item { padding: .5rem 0; border-bottom: 1px solid #e0e0e0; font-size: 14px; }
+    .schema-item .small { display: block; }
+    .field-row { display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
+    .field { display: flex; flex-direction: column; gap: .25rem; min-width: 220px; flex: 1; }
+    .field label { font-size: 12px; color: #525252; }
+    .field input, .field select { font: inherit; font-size: 14px; padding: .55rem .75rem; border: 0; border-bottom: 1px solid #8d8d8d; background: #f4f4f4; }
+    .toggle { display: inline-flex; align-items: center; gap: .5rem; cursor: pointer; font-size: 14px; }
+    .toggle .sw { width: 48px; height: 24px; border-radius: 12px; background: #8d8d8d; position: relative; transition: background .1s; }
+    .toggle .sw::after { content: ''; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: left .1s; }
+    .toggle.on .sw { background: #24a148; } .toggle.on .sw::after { left: 27px; }
+    .section-h { font-size: 20px; font-weight: 400; margin: 1.75rem 0 .75rem; display: flex; justify-content: space-between; align-items: center; }
+    .order-summary dl { display: grid; grid-template-columns: 180px 1fr; gap: .4rem 1rem; margin: 0; font-size: 14px; }
+    .order-summary dt { color: #525252; }
+    .chart-legend { display: flex; gap: 1rem; font-size: 12px; color: #525252; margin-top: .25rem; flex-wrap: wrap; }
+    .swatch { display: inline-block; width: 10px; height: 10px; margin-right: 4px; vertical-align: middle; }
+    .stepbar { font-size: 12px; color: #525252; margin-bottom: .75rem; }
+    .linkbtn { background: none; border: 0; color: #0f62fe; cursor: pointer; font: inherit; font-size: 14px; padding: 0; text-decoration: underline; }
+    .withheld { color: #6f6f6f; font-style: italic; }
+    .home-attn { border-left: 3px solid #da1e28; }
+    @media (max-width: 900px) { .sidenav { display: none; } main { padding: 1rem; } .w-half, .w-third { grid-column: span 6; } .overlay-panel { width: 100%; } .side-panel { width: 100%; } }
+  </style>
+</head>
+<body class="cds--white">
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useEffect } = React;
+const t = (key, fallback) => fallback || key;
+
+/* ---------- Mock data (fictional) ---------- */
+const LAB = 'Central Public Health Laboratory';
+const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep'];
+const VL_SUPPRESSED = [412, 398, 455, 470, 431, 488, 502, 476, 519];
+const VL_NOT = [71, 66, 74, 69, 63, 70, 64, 61, 58];
+const CLINIC_ROWS = [
+  { month: '2026-09', clinic: 'Port Moresby General Hospital', unit: 'Virology', suppressed: 188, notSuppressed: 19 },
+  { month: '2026-09', clinic: 'Gerehu Clinic', unit: 'Virology', suppressed: 94, notSuppressed: 11 },
+  { month: '2026-09', clinic: 'Tokarara Clinic', unit: 'Virology', suppressed: 77, notSuppressed: 9 },
+  { month: '2026-09', clinic: 'Badili Clinic', unit: 'Virology', suppressed: 61, notSuppressed: 7 },
+  { month: '2026-09', clinic: 'Kila Kila Clinic', unit: 'Virology', suppressed: 54, notSuppressed: 8 },
+  { month: '2026-09', clinic: '6 Mile Clinic', unit: 'Virology', suppressed: 45, notSuppressed: 4 },
+  { month: '2026-08', clinic: 'Port Moresby General Hospital', unit: 'Virology', suppressed: 171, notSuppressed: 21 },
+  { month: '2026-08', clinic: 'Gerehu Clinic', unit: 'Virology', suppressed: 90, notSuppressed: 12 },
+  { month: '2026-08', clinic: 'Tokarara Clinic', unit: 'Virology', suppressed: 72, notSuppressed: 10 },
+  { month: '2026-08', clinic: 'Badili Clinic', unit: 'Virology', suppressed: 58, notSuppressed: 8 },
+];
+const TB_TAT = [
+  { site: 'Port Moresby General', pct: 91 }, { site: 'Gerehu', pct: 84 }, { site: 'Tokarara', pct: 78 },
+  { site: 'Badili', pct: 88 }, { site: 'Kila Kila', pct: 69 }, { site: '6 Mile', pct: 81 },
+];
+const SAVED = {
+  datasets: [
+    { name: 'VL suppression by month and clinic, 2026', owner: 'Grace Kila', sharing: 'lab', refreshed: '20 Oct 2026 08:12', origin: 'Question', archived: false },
+    { name: 'TB GeneXpert TAT within 48 h by site, Q3', owner: 'Grace Kila', sharing: 'lab', refreshed: '19 Oct 2026 16:40', origin: 'Question', archived: false },
+    { name: 'Virology results export, Sep 2026', owner: 'You', sharing: 'me', refreshed: '15 Oct 2026 10:03', origin: 'Imported export', archived: false },
+    { name: 'Rejected samples by reason, Jan to Jun', owner: 'Peter Iamo', sharing: 'lab', refreshed: '2 Jul 2026 09:15', origin: 'Question', archived: true },
+  ],
+  charts: [
+    { name: 'VL suppression rate, 2026', type: 'Single value', owner: 'Grace Kila', sharing: 'lab', refreshed: '20 Oct 2026 08:12', archived: false },
+    { name: 'Suppressed vs not suppressed by month', type: 'Bar', owner: 'Grace Kila', sharing: 'lab', refreshed: '20 Oct 2026 08:12', archived: false },
+    { name: 'TB TAT within 48 h by site', type: 'Bar', owner: 'Grace Kila', sharing: 'lab', refreshed: '19 Oct 2026 16:40', archived: false },
+    { name: 'Virology results by clinic, Sep', type: 'Table', owner: 'You', sharing: 'me', refreshed: '15 Oct 2026 10:03', archived: false },
+  ],
+  dashboards: [
+    { name: 'HIV program quarterly review', owner: 'Grace Kila', sharing: 'lab', refreshed: '20 Oct 2026 08:12', charts: 4, archived: false },
+    { name: 'TB turnaround', owner: 'Grace Kila', sharing: 'lab', refreshed: '19 Oct 2026 16:40', charts: 2, archived: false },
+  ],
+};
+const SCHEMA = [
+  { name: 'Results', desc: 'One row per test result: value, unit, status, validated time', fields: 14 },
+  { name: 'Samples', desc: 'Lab number, sample type, collected and received times, condition', fields: 11 },
+  { name: 'Orders', desc: 'Requester, referring clinic, priority, program', fields: 9 },
+  { name: 'Tests', desc: 'Test name, LOINC code, lab unit, method', fields: 7 },
+  { name: 'Lab units', desc: 'Virology, Hematology, Chemistry, Microbiology, TB', fields: 3 },
+  { name: 'Referring clinics', desc: 'Facility name, code, district, province', fields: 6 },
+  { name: 'Non-conformities', desc: 'Reason, date, category, action taken', fields: 8 },
+  { name: 'Patients', desc: 'Sex, age at collection, district of residence', fields: 4, identifying: 'Name, date of birth, national ID, phone (identifying data)' },
+];
+const QUERY = `SELECT date_trunc('month', s.collection_date) AS month,
+       o.referring_clinic                     AS clinic,
+       count(*) FILTER (WHERE r.numeric_value < 1000)  AS suppressed,
+       count(*) FILTER (WHERE r.numeric_value >= 1000) AS not_suppressed
+FROM   reporting.results r
+JOIN   reporting.samples s ON s.sample_id = r.sample_id
+JOIN   reporting.orders  o ON o.order_id  = s.order_id
+WHERE  r.test_loinc = '25836-8'
+  AND  r.status = 'VALIDATED'
+  AND  r.is_qc = false
+  AND  s.collection_date >= DATE '2026-01-01'
+  AND  s.collection_date <  DATE '2026-10-01'
+GROUP  BY 1, 2
+ORDER  BY 1 DESC, 3 DESC;`;
+
+/* ---------- Small UI helpers ---------- */
+const Tag = ({ kind = 'gray', children }) => <span className={`cds--tag cds--tag--${kind}`} style={{ margin: 0 }}>{children}</span>;
+const Btn = ({ kind = 'primary', size = 'sm', onClick, children, disabled, title }) => (
+  <button className={`cds--btn cds--btn--${kind} cds--btn--${size}`} onClick={onClick} disabled={disabled} title={title}>{children}</button>
+);
+const Notif = ({ kind = 'info', title, children }) => (
+  <div className={`notif ${kind}`} role={kind === 'error' ? 'alert' : 'status'}>
+    <div><b>{title}</b>{children ? <span> {children}</span> : null}</div>
+  </div>
+);
+const Toggle = ({ on, onClick, label }) => (
+  <span className={`toggle ${on ? 'on' : ''}`} role="switch" aria-checked={on} tabIndex={0} onClick={onClick} onKeyDown={(e) => (e.key === ' ' || e.key === 'Enter') && onClick()}>
+    <span className="sw"></span>{label}
+  </span>
+);
+const ChatIcon = () => (<svg width="20" height="20" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M17.74 30 16 29l4-7h6a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h9v2H6a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4h20a4 4 0 0 1 4 4v12a4 4 0 0 1-4 4h-4.84Z"/><path d="M8 10h16v2H8zm0 6h10v2H8z"/></svg>);
+const HelpIcon = () => (<svg width="20" height="20" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M16 2a14 14 0 1 0 14 14A14 14 0 0 0 16 2Zm0 26a12 12 0 1 1 12-12 12 12 0 0 1-12 12Z"/><circle cx="16" cy="23.5" r="1.5"/><path d="M17 8h-1.5a4.49 4.49 0 0 0-4.5 4.5v.5h2v-.5a2.5 2.5 0 0 1 2.5-2.5H17a2.5 2.5 0 0 1 0 5h-2v4.5h2V17a4.5 4.5 0 0 0 0-9Z"/></svg>);
+const UserIcon = () => (<svg width="20" height="20" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M16 4a5 5 0 1 1-5 5 5 5 0 0 1 5-5m0-2a7 7 0 1 0 7 7 7 7 0 0 0-7-7Zm10 28h-2v-5a5 5 0 0 0-5-5h-6a5 5 0 0 0-5 5v5H6v-5a7 7 0 0 1 7-7h6a7 7 0 0 1 7 7Z"/></svg>);
+
+function BarChart({ data, labelKey, series, height = 200, max }) {
+  const top = max || Math.max(...data.map(d => series.reduce((a, s) => a + d[s.key], 0)));
+  const bw = 100 / data.length;
+  return (
+    <div>
+      <svg viewBox={`0 0 100 ${height / 3}`} style={{ width: '100%', height }} preserveAspectRatio="none" role="img" aria-label="Bar chart">
+        {[0.25, 0.5, 0.75, 1].map(f => <line key={f} x1="0" x2="100" y1={(height / 3) * (1 - f)} y2={(height / 3) * (1 - f)} stroke="#e0e0e0" strokeWidth="0.15" />)}
+        {data.map((d, i) => {
+          let acc = 0;
+          return series.map((s, j) => {
+            const h = (d[s.key] / top) * (height / 3 - 6);
+            const y = height / 3 - acc - h; acc += h;
+            return <rect key={i + '-' + j} x={i * bw + bw * 0.18} width={bw * 0.64} y={y} height={h} fill={s.color} />;
+          });
+        })}
+      </svg>
+      <div style={{ display: 'flex', fontSize: 11, color: '#525252' }}>
+        {data.map((d, i) => <div key={i} style={{ width: bw + '%', textAlign: 'center', overflow: 'hidden', whiteSpace: 'nowrap', textOverflow: 'ellipsis' }}>{d[labelKey]}</div>)}
+      </div>
+      {series.length > 1 && <div className="chart-legend">{series.map(s => <span key={s.key}><span className="swatch" style={{ background: s.color }}></span>{s.label}</span>)}</div>}
+    </div>
+  );
+}
+
+function HBar({ data }) {
+  return (
+    <div role="img" aria-label="Horizontal bar chart">
+      {data.map(d => (
+        <div key={d.site} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, margin: '4px 0' }}>
+          <div style={{ width: 130, color: '#525252' }}>{d.site}</div>
+          <div style={{ flex: 1, background: '#f4f4f4', height: 14 }}><div style={{ width: d.pct + '%', height: '100%', background: d.pct < 75 ? '#da1e28' : '#0f62fe' }}></div></div>
+          <div style={{ width: 70 }}>{d.pct}%{d.pct < 75 ? ' (below 75)' : ''}</div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function Kpi({ value, status }) {
+  return (
+    <div>
+      <div className="kpi">{value}</div>
+      <div className="kpi-status">
+        {status === 'green' ? <Tag kind="green">{t('label.catalyst.threshold.met', 'Above 85% target')}</Tag> : <Tag kind="red">{t('label.catalyst.threshold.missed', 'Below 85% target')}</Tag>}
+      </div>
+    </div>
+  );
+}
+
+/* ---------- Screens ---------- */
+function Crumbs({ items }) {
+  return (
+    <nav className="crumbs" aria-label="Breadcrumb">
+      {items.map((it, i) => (
+        <React.Fragment key={i}>
+          {i > 0 && <span className="sep">/</span>}
+          {i === items.length - 1 ? <span className="leaf">{it}</span> : <span>{it}</span>}
+        </React.Fragment>
+      ))}
+    </nav>
+  );
+}
+
+function SourceLine({ source }) {
+  return (
+    <div className="source-line">
+      <Tag kind="cool-gray">{source === 'fhir' ? t('label.catalyst.source.fhir', 'FHIR analytics, refreshed 09:40 today') : t('label.catalyst.source.live', 'OpenELIS live data')}</Tag>
+      <span>{LAB}</span>
+    </div>
+  );
+}
+
+function AskScreen({ ctx }) {
+  const { role, advancedAllowed, source, gatewayDown, externalModel } = ctx;
+  const [q, setQ] = useState('Suppressed HIV viral load results by month and referring clinic, January to September 2026');
+  const [stage, setStage] = useState('empty');
+  const [showQuery, setShowQuery] = useState(false);
+  const [advanced, setAdvanced] = useState(false);
+  const [sql, setSql] = useState(QUERY);
+  const [edited, setEdited] = useState(false);
+  const [schemaOpen, setSchemaOpen] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const [turns, setTurns] = useState([]);
+  const [failRun, setFailRun] = useState(false);
+
+  const cont = () => { setStage('preparing'); setTimeout(() => setStage(q.toLowerCase().includes('patients') ? 'clarify' : 'ready'), 900); };
+  const run = () => { setStage('running'); setTimeout(() => setStage(failRun ? 'failed' : 'results'), 1100); setEdited(false); };
+  const followUp = () => {
+    setTurns([...turns, { n: turns.length + 1, q, summary: 'by referring clinic, 412 rows' }]);
+    setQ('Now only for children under 15'); setStage('empty'); setSaved(false); setShowQuery(false);
+  };
+  const rows = role === 'analyst' ? CLINIC_ROWS : CLINIC_ROWS;
+
+  return (
+    <div style={{ display: 'flex', gap: '1rem' }}>
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <Crumbs items={['Home', 'Reports', 'Catalyst', t('nav.reports.catalyst.ask', 'Ask a question')]} />
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '1rem', flexWrap: 'wrap' }}>
+          <h1 className="page">{t('nav.reports.catalyst.ask', 'Ask a question')}</h1>
+          <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
+            {advancedAllowed && <Toggle on={advanced} onClick={() => setAdvanced(!advanced)} label={t('label.catalyst.advancedMode', 'Advanced mode')} />}
+            <Btn kind="ghost" onClick={() => { setStage('empty'); setTurns([]); setSaved(false); }}>{t('button.catalyst.newSession', 'New session')}</Btn>
+          </div>
+        </div>
+        <SourceLine source={source} />
+        {gatewayDown && <div style={{ marginBottom: '1rem' }}><Notif kind="error" title={t('message.catalyst.unreachable', "Catalyst can't be reached right now. Your saved work is safe.")}><button className="linkbtn">{t('button.catalyst.tryAgain', 'Try again')}</button></Notif></div>}
+
+        <div className="stack">
+          {turns.map(tu => (
+            <div key={tu.n} className="turn-summary"><span>{t('label.catalyst.turnSummary', `Question ${tu.n}: ${tu.summary}`)}</span><span className="small">Read only</span></div>
+          ))}
+
+          {stage === 'empty' && turns.length === 0 && <h2 style={{ fontSize: 20, fontWeight: 400, margin: '0 0 .25rem' }}>{t('heading.catalyst.ask.empty', 'What would you like to find out?')}</h2>}
+
+          <div className="card composer">
+            <label className="cds--label" htmlFor="q">{turns.length ? t('label.catalyst.followUp', 'Ask a follow-up') : stage === 'clarify' ? t('label.catalyst.answer', 'Your answer') : t('label.catalyst.question', 'Your question')}</label>
+            <textarea id="q" value={q} onChange={e => setQ(e.target.value)} disabled={stage === 'preparing' || stage === 'running'} />
+            <div className="small" style={{ marginTop: '.4rem' }}>{t('helper.catalyst.noIdentifiers', "Don't type patient names or ID numbers. To ask about one patient, open their record and use Ask Catalyst.")}</div>
+            {externalModel && <div style={{ marginTop: '.5rem' }}><Notif kind="warning" title={t('warning.catalyst.externalModel', 'Questions are sent to an external service.')} /></div>}
+            <div className="btnrow" style={{ alignItems: 'center' }}>
+              {stage === 'preparing'
+                ? <><span className="small">{t('status.catalyst.preparing', 'Preparing your question')}...</span><Btn kind="ghost" onClick={() => setStage('empty')}>{t('button.catalyst.cancel', 'Cancel')}</Btn></>
+                : <Btn onClick={cont} disabled={gatewayDown || !q.trim() || stage === 'running'}>{t('button.catalyst.continue', 'Continue')}</Btn>}
+              <button className="linkbtn" onClick={() => setSchemaOpen(!schemaOpen)}>{t('link.catalyst.dataAvailable', 'What data is available?')}</button>
+            </div>
+          </div>
+
+          {stage === 'clarify' && (
+            <Notif kind="info" title="Catalyst needs one more detail:">Do you mean patients tested at this lab, or patients enrolled in a program? Answer in the box above.</Notif>
+          )}
+
+          {['ready', 'running', 'results', 'failed'].includes(stage) && (
+            <div className="card">
+              <div className="desc">
+                <h4>{t('label.catalyst.willCount', 'What will be counted')}</h4>
+                Validated HIV viral load results (LOINC 25836-8), samples collected 1 January to 30 September 2026, counted by month and referring clinic as suppressed (below 1,000 copies/mL) or not suppressed.
+                <div className="small" style={{ marginTop: '.35rem' }}>{t('label.catalyst.qcExcluded', 'QC samples left out')}{role === 'analyst' ? '. Limited to your lab units: Virology.' : '.'}</div>
+              </div>
+              <div style={{ marginTop: '.75rem' }}>
+                <Notif kind="warning" title="Repeat tests are counted separately.">A patient tested twice in a month counts twice. Ask for "latest result per patient" to count people instead.</Notif>
+              </div>
+              <div className="btnrow">
+                {(stage === 'ready' || edited) && <Btn onClick={run} disabled={gatewayDown}>{t('button.catalyst.getResults', 'Get results')}</Btn>}
+                {stage === 'running' && <><span className="small">{t('status.catalyst.running', 'Getting results (3 s)')}</span><Btn kind="ghost" onClick={() => setStage('ready')}>{t('button.catalyst.cancel', 'Cancel')}</Btn></>}
+                {!advanced && <Btn kind="ghost" onClick={() => setShowQuery(!showQuery)}>{showQuery ? t('button.catalyst.hideQuery', 'Hide query') : t('button.catalyst.showQuery', 'Show query')}</Btn>}
+                <label className="small" style={{ display: 'flex', gap: 4, alignItems: 'center', marginLeft: 'auto' }}><input type="checkbox" checked={failRun} onChange={() => setFailRun(!failRun)} /> Preview only: make the next run fail</label>
+              </div>
+              {advanced
+                ? <><textarea className="query-edit" aria-label="SQL query" value={sql} onChange={e => { setSql(e.target.value); setEdited(true); }} />{edited && stage === 'results' && <Notif kind="warning" title={t('message.catalyst.outOfDate', 'Out of date: the query changed.')}>Press Get results to run the edited query.</Notif>}</>
+                : showQuery && <pre className="query" aria-label="Query (read only)">{QUERY}</pre>}
+            </div>
+          )}
+
+          {stage === 'failed' && (
+            <Notif kind="error" title={t('message.catalyst.timeout', 'This took longer than 60 seconds. Try a shorter period or fewer groups.')}>
+              <span>Your question and query are kept. </span><button className="linkbtn" onClick={run}>{t('button.catalyst.tryAgain', 'Try again')}</button>
+              {advancedAllowed && <> · <button className="linkbtn" onClick={() => setAdvanced(true)}>{t('button.catalyst.editQuery', 'Edit query')}</button></>}
+            </Notif>
+          )}
+
+          {stage === 'results' && (
+            <div className="card">
+              <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '.5rem' }}>
+                <div><b>{t('label.catalyst.rowCount', '54 rows')}</b> <span className="small">Results as of 20 Oct 2026 10:42</span></div>
+                <Btn kind="ghost" size="sm">{t('button.catalyst.reportProblem', 'Report a problem')}</Btn>
+              </div>
+              <div className="cds--data-table-container" style={{ marginTop: '.5rem' }}>
+                <table className="cds--data-table cds--data-table--sm">
+                  <thead><tr><th>Month</th><th>Referring clinic</th><th>Lab unit</th><th>Suppressed</th><th>Not suppressed</th></tr></thead>
+                  <tbody>{rows.map((r, i) => <tr key={i}><td>{r.month}</td><td>{r.clinic}</td><td>{r.unit}</td><td>{r.suppressed}</td><td>{r.notSuppressed}</td></tr>)}</tbody>
+                </table>
+              </div>
+              <div className="small" style={{ marginTop: '.4rem' }}>Showing 10 of 54 rows. Save as Dataset to see them all.</div>
+              {saved
+                ? <div style={{ marginTop: '.75rem' }}><Notif kind="success" title="Saved as Dataset:">VL suppression by month and clinic, 2026. <button className="linkbtn" onClick={() => ctx.go('dataset')}>Open Dataset</button></Notif></div>
+                : <div className="card" style={{ marginTop: '.75rem', background: '#f4f4f4' }}>
+                    <div className="field-row">
+                      <div className="field"><label>{t('label.catalyst.datasetName', 'Dataset name')}</label><input defaultValue="VL suppression by month and clinic, 2026" /></div>
+                      <div className="field"><label>{t('label.catalyst.description', 'Description (optional)')}</label><input placeholder="For the quarterly HIV program review" /></div>
+                    </div>
+                    <div className="btnrow" style={{ marginTop: 0 }}>
+                      <Btn onClick={() => setSaved(true)}>{t('button.catalyst.saveDataset', 'Save as Dataset')}</Btn>
+                      <Btn kind="tertiary">{t('button.catalyst.downloadCsv', 'Download CSV')}</Btn>
+                      <Btn kind="ghost" onClick={followUp}>{t('label.catalyst.followUp', 'Ask a follow-up')}</Btn>
+                    </div>
+                  </div>}
+            </div>
+          )}
+
+          {stage === 'empty' && turns.length === 0 && (
+            <div>
+              <div className="small" style={{ marginBottom: '.5rem', fontWeight: 600 }}>{t('heading.catalyst.recent', 'Recent questions')}</div>
+              {['TB GeneXpert results released within 48 hours by site, Q3 2026', 'Rejected samples by rejection reason, January to June 2026', 'Average hemoglobin by sex for antenatal clinic samples, 2026'].map(r => (
+                <div key={r} className="turn-summary" style={{ marginBottom: 4 }} onClick={() => setQ(r)}><span>{r}</span><span className="small">Reopen</span></div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {schemaOpen && (
+        <aside className="side-panel" aria-label={t('heading.catalyst.dataAvailable', 'Data you can ask about')}>
+          <div style={{ display: 'flex', justifyContent: 'space-between' }}><h3 style={{ fontSize: 16, margin: 0 }}>{t('heading.catalyst.dataAvailable', 'Data you can ask about')}</h3><button className="linkbtn" onClick={() => setSchemaOpen(false)}>Close</button></div>
+          <div className="field" style={{ marginTop: '.75rem' }}><input placeholder="Search tables and fields" aria-label="Search tables and fields" /></div>
+          <div className="small" style={{ margin: '.5rem 0' }}>No rows are shown here. {role === 'analyst' ? 'You can ask about Virology only.' : 'You can ask about all lab units.'}</div>
+          {SCHEMA.map(s => (
+            <div className="schema-item" key={s.name}>
+              <b>{s.name}</b> <span className="small" style={{ display: 'inline' }}>({s.fields} fields)</span>
+              <span className="small">{s.desc}</span>
+              {s.identifying && (role === 'manager' ? <span className="small">{s.identifying}</span> : <span className="small withheld">Identifying fields are not available to you.</span>)}
+            </div>
+          ))}
+        </aside>
+      )}
+    </div>
+  );
+}
+
+function SavedScreen({ ctx }) {
+  const [showArchived, setShowArchived] = useState(false);
+  const [owner, setOwner] = useState('all');
+  const [search, setSearch] = useState('');
+  const filt = (list) => list.filter(x => (showArchived || !x.archived) && (owner === 'all' || (owner === 'me' ? x.owner === 'You' : x.sharing === 'lab')) && x.name.toLowerCase().includes(search.toLowerCase()));
+  const sharingTag = (s) => s === 'lab' ? <Tag kind="blue">{t('label.catalyst.sharing.lab', 'Shared with the lab')}</Tag> : <Tag kind="gray">{t('label.catalyst.sharing.me', 'Only me')}</Tag>;
+  const Section = ({ title, list, cols, render, extra }) => (
+    <>
+      <div className="section-h"><span>{title} <span className="small">({list.length})</span></span>{extra}</div>
+      <div className="cds--data-table-container">
+        <table className="cds--data-table cds--data-table--sm">
+          <thead><tr>{cols.map(c => <th key={c}>{c}</th>)}<th></th></tr></thead>
+          <tbody>{list.length ? list.map((x, i) => render(x, i)) : <tr><td colSpan={cols.length + 1} className="small">Nothing matches these filters.</td></tr>}</tbody>
+        </table>
+      </div>
+    </>
+  );
+  const actions = (x, openTo) => (
+    <td style={{ whiteSpace: 'nowrap' }}>
+      {x.archived ? <Btn kind="ghost">{t('button.catalyst.restore', 'Restore')}</Btn>
+        : <>{openTo && <Btn kind="ghost" onClick={() => ctx.go(openTo)}>Open</Btn>}{x.owner === 'You' ? <Btn kind="ghost">{t('button.catalyst.archive', 'Archive')}</Btn> : <Btn kind="ghost">{t('button.catalyst.duplicate', 'Duplicate')}</Btn>}</>}
+    </td>
+  );
+  return (
+    <div>
+      <Crumbs items={['Home', 'Reports', 'Catalyst', t('nav.reports.catalyst.saved', 'Saved work')]} />
+      <h1 className="page">{t('nav.reports.catalyst.saved', 'Saved work')}</h1>
+      <SourceLine source={ctx.source} />
+      <div className="card" style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap', alignItems: 'flex-end' }}>
+        <div className="field" style={{ maxWidth: 360 }}><label>Search</label><input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search saved work" /></div>
+        <div className="field" style={{ maxWidth: 240 }}><label>Owner</label>
+          <select value={owner} onChange={e => setOwner(e.target.value)}><option value="all">Mine and shared</option><option value="me">Mine</option><option value="lab">Shared with the lab</option></select></div>
+        <Toggle on={showArchived} onClick={() => setShowArchived(!showArchived)} label={t('label.catalyst.showArchived', 'Show archived')} />
+      </div>
+      <Section title={t('heading.catalyst.datasets', 'Datasets')} list={filt(SAVED.datasets)} cols={['Name', 'Origin', 'Owner', 'Sharing', 'Last refreshed']}
+        render={(x, i) => <tr key={i}><td>{x.name}{x.archived && <> <Tag kind="gray">Archived</Tag></>}</td><td>{x.origin === 'Imported export' ? <Tag kind="purple">{t('label.catalyst.origin.import', 'Imported export')}</Tag> : t('label.catalyst.origin.question', 'Question')}</td><td>{x.owner}</td><td>{sharingTag(x.sharing)}</td><td>{x.refreshed}</td>{actions(x, 'dataset')}</tr>} />
+      <Section title={t('heading.catalyst.charts', 'Charts and tables')} list={filt(SAVED.charts)} cols={['Name', 'Type', 'Owner', 'Sharing', 'Last refreshed']}
+        render={(x, i) => <tr key={i}><td>{x.name}</td><td>{x.type}</td><td>{x.owner}</td><td>{sharingTag(x.sharing)}</td><td>{x.refreshed}</td>{actions(x, 'dataset')}</tr>} />
+      <Section title={t('heading.catalyst.dashboards', 'Dashboards')} list={filt(SAVED.dashboards)} cols={['Name', 'Charts', 'Owner', 'Sharing', 'Last refreshed']}
+        extra={<Btn kind="tertiary">{t('button.catalyst.newDashboard', 'New dashboard')}</Btn>}
+        render={(x, i) => <tr key={i}><td>{x.name}</td><td>{x.charts}</td><td>{x.owner}</td><td>{sharingTag(x.sharing)}</td><td>{x.refreshed}</td>{actions(x, 'dashboard')}</tr>} />
+    </div>
+  );
+}
+
+function DatasetScreen({ ctx }) {
+  const [editor, setEditor] = useState(false);
+  const [type, setType] = useState('bar');
+  const [show, setShow] = useState('count');
+  const [savedChart, setSavedChart] = useState(false);
+  const [versionsOpen, setVersionsOpen] = useState(false);
+  const analyst = ctx.role === 'analyst';
+  const data = MONTHS.map((m, i) => ({ m, s: VL_SUPPRESSED[i], n: VL_NOT[i] }));
+  return (
+    <div style={{ display: 'flex', gap: '1rem' }}>
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <Crumbs items={['Home', 'Reports', 'Catalyst', 'Saved work', 'VL suppression by month and clinic, 2026']} />
+        <h1 className="page">VL suppression by month and clinic, 2026</h1>
+        <SourceLine source={ctx.source} />
+        <div className="card">
+          <div className="order-summary"><dl>
+            <dt>Origin</dt><dd>Question: "Suppressed HIV viral load results by month and referring clinic, January to September 2026"</dd>
+            <dt>Owner</dt><dd>Grace Kila</dd>
+            <dt>Sharing</dt><dd><Tag kind="blue">Shared with the lab</Tag></dd>
+            <dt>{t('label.catalyst.resultsAsOf', 'Results as of')}</dt><dd>20 Oct 2026 08:12 · 54 rows</dd>
+          </dl></div>
+          {analyst && <div style={{ marginTop: '.75rem' }}><Notif kind="info" title={t('message.catalyst.limitedResults', 'Results are limited to what you can see.')}>You see Virology rows only.</Notif></div>}
+          <div className="btnrow">
+            <Btn onClick={() => setEditor(true)}>{t('button.catalyst.createChart', 'Create chart or table')}</Btn>
+            <Btn kind="tertiary">{t('button.catalyst.refresh', 'Refresh')}</Btn>
+            <Btn kind="ghost" onClick={() => ctx.go('ask')}>{t('button.catalyst.startFrom', 'Start from this question')}</Btn>
+            <Btn kind="ghost">{t('button.catalyst.downloadCsv', 'Download CSV')}</Btn>
+            <Btn kind="ghost" onClick={() => setVersionsOpen(!versionsOpen)}>{t('heading.catalyst.versions', 'Versions')} (3)</Btn>
+            <Btn kind="ghost">{t('button.catalyst.duplicate', 'Duplicate')}</Btn>
+          </div>
+          {versionsOpen && (
+            <div className="cds--data-table-container" style={{ marginTop: '.75rem' }}>
+              <table className="cds--data-table cds--data-table--xs"><thead><tr><th>Version</th><th>Refreshed</th><th>By</th><th>Rows</th><th></th></tr></thead>
+                <tbody><tr><td>3 (current)</td><td>20 Oct 2026 08:12</td><td>Grace Kila</td><td>54</td><td></td></tr><tr><td>2</td><td>1 Oct 2026 07:55</td><td>Grace Kila</td><td>48</td><td><button className="linkbtn">View</button></td></tr><tr><td>1</td><td>3 Sep 2026 14:20</td><td>Grace Kila</td><td>42</td><td><button className="linkbtn">View</button></td></tr></tbody></table>
+            </div>
+          )}
+        </div>
+        <div className="cds--data-table-container" style={{ marginTop: '1rem' }}>
+          <table className="cds--data-table cds--data-table--sm">
+            <thead><tr><th>Month</th><th>Referring clinic</th><th>Lab unit</th><th>Suppressed</th><th>Not suppressed</th></tr></thead>
+            <tbody>{CLINIC_ROWS.map((r, i) => <tr key={i}><td>{r.month}</td><td>{r.clinic}</td><td>{r.unit}</td><td>{r.suppressed}</td><td>{r.notSuppressed}</td></tr>)}</tbody>
+          </table>
+        </div>
+        <div className="small" style={{ marginTop: '.4rem' }}>Rows 1 to 10 of 54 · 25 per page</div>
+      </div>
+      {editor && (
+        <aside className="side-panel" style={{ width: 400 }} aria-label="Chart editor">
+          <div style={{ display: 'flex', justifyContent: 'space-between' }}><h3 style={{ fontSize: 16, margin: 0 }}>{t('button.catalyst.createChart', 'Create chart or table')}</h3><button className="linkbtn" onClick={() => setEditor(false)}>Close</button></div>
+          <fieldset style={{ border: 0, padding: 0, margin: '1rem 0' }}>
+            <legend className="cds--label">Type</legend>
+            {[['table', 'Table'], ['single', 'Single value'], ['bar', 'Bar'], ['line', 'Line (over time)'], ['proportion', 'Proportion bar']].map(([k, l]) => (
+              <label key={k} style={{ display: 'block', fontSize: 14, margin: '.25rem 0' }}><input type="radio" name="ctype" checked={type === k} onChange={() => setType(k)} /> {l}{k === 'bar' ? ' (suggested)' : ''}</label>
+            ))}
+          </fieldset>
+          {type !== 'table' && <div className="field"><label>{t('label.catalyst.chart.show', 'Show')}</label>
+            <select value={show} onChange={e => setShow(e.target.value)}><option value="count">Number of records</option><option value="total">Total of Suppressed</option><option value="avg">Average of Suppressed</option></select></div>}
+          {(type === 'bar' || type === 'proportion') && <div className="field" style={{ marginTop: '.75rem' }}><label>{t('label.catalyst.chart.forEach', 'For each')}</label><select defaultValue="month"><option value="month">Month</option><option>Referring clinic</option><option>All records</option></select></div>}
+          {type === 'line' && <div className="field" style={{ marginTop: '.75rem' }}><label>{t('label.catalyst.chart.overTime', 'Over time')}</label><select><option>Month (by month)</option><option>Month (by quarter)</option></select></div>}
+          {(type === 'bar' || type === 'line') && <div className="field" style={{ marginTop: '.75rem' }}><label>{t('label.catalyst.chart.splitBy', 'Split by')} (optional)</label><select><option>None</option><option>Suppressed and not suppressed</option></select></div>}
+          <div className="field" style={{ marginTop: '.75rem' }}><label>Title</label><input defaultValue="Suppressed vs not suppressed by month" /></div>
+          <div className="card" style={{ marginTop: '1rem' }}>
+            <div className="small" style={{ marginBottom: '.5rem' }}>Preview from all 54 rows</div>
+            {type === 'single' ? <Kpi value="87.4%" status="green" /> :
+             type === 'table' ? <div className="small">Table with 5 columns in the Dataset's order.</div> :
+             <BarChart data={data} labelKey="m" series={[{ key: 's', label: 'Suppressed', color: '#0f62fe' }, { key: 'n', label: 'Not suppressed', color: '#a56eff' }]} height={160} />}
+            <button className="linkbtn small" style={{ marginTop: '.5rem', fontSize: 12 }}>Show as data table</button>
+          </div>
+          {savedChart ? <div style={{ marginTop: '1rem' }}><Notif kind="success" title="Chart saved.">Add it to a dashboard or to Home.</Notif><div className="btnrow"><Btn kind="tertiary" onClick={() => ctx.go('dashboard')}>Add to dashboard</Btn><Btn kind="ghost" onClick={() => ctx.go('home')}>{t('button.catalyst.addToHome', 'Add to Home')}</Btn></div></div>
+            : <div className="btnrow"><Btn onClick={() => setSavedChart(true)}>Save</Btn><Btn kind="ghost" onClick={() => setEditor(false)}>{t('button.catalyst.cancel', 'Cancel')}</Btn></div>}
+        </aside>
+      )}
+    </div>
+  );
+}
+
+function DashboardScreen({ ctx }) {
+  const [refreshing, setRefreshing] = useState(-1);
+  const [failed, setFailed] = useState(false);
+  const [published, setPublished] = useState(null);
+  const [failNext, setFailNext] = useState(false);
+  const refreshAll = () => {
+    setFailed(false); setRefreshing(0);
+    [1, 2, 3, 4].forEach(i => setTimeout(() => { setRefreshing(i === 4 ? -1 : i); if (i === 4 && failNext) setFailed(true); }, i * 500));
+  };
+  const data = MONTHS.map((m, i) => ({ m, s: VL_SUPPRESSED[i], n: VL_NOT[i] }));
+  const asOf = (i) => refreshing === i ? 'Refreshing...' : (failed && i === 3 ? null : '20 Oct 2026 08:12');
+  return (
+    <div>
+      <Crumbs items={['Home', 'Reports', 'Catalyst', 'Saved work', 'HIV program quarterly review']} />
+      <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '1rem' }}>
+        <h1 className="page">HIV program quarterly review</h1>
+        <div className="btnrow" style={{ marginTop: 0 }}>
+          <Btn kind="tertiary" onClick={refreshAll}>{t('button.catalyst.refreshAll', 'Refresh all')}</Btn>
+          {ctx.supersetOn && ctx.role === 'manager' && <Btn kind="ghost" onClick={() => setPublished('sent')}>{t('button.catalyst.publish', 'Publish to Superset')}</Btn>}
+          <Btn kind="ghost">{t('button.catalyst.print', 'Print or save as PDF')}</Btn>
+          <label className="small" style={{ display: 'flex', gap: 4, alignItems: 'center' }}><input type="checkbox" checked={failNext} onChange={() => setFailNext(!failNext)} /> Preview only: one chart fails</label>
+        </div>
+      </div>
+      <SourceLine source={ctx.source} />
+      {published && <div style={{ marginBottom: '1rem' }}><Notif kind="info" title="Sent to Superset.">State: Imported at 10:51. {t('message.catalyst.publish.overwrite', 'Changes made in Superset are replaced the next time you publish.')}</Notif></div>}
+      <div className="grid-dash">
+        <div className="card w-third">
+          <div className="tile-head"><h3>VL suppression rate, 2026</h3><Btn kind="ghost" size="sm">{t('button.catalyst.addToHome', 'Add to Home')}</Btn></div>
+          <Kpi value="87.4%" status="green" />
+          <div className="small">As of {asOf(0)}</div>
+        </div>
+        <div className="card w-third">
+          <div className="tile-head"><h3>Results this quarter</h3></div>
+          <div className="kpi">1,560</div><div className="small">Validated VL results, Jul to Sep</div>
+          <div className="small">As of {asOf(1)}</div>
+        </div>
+        <div className="card w-third">
+          <div className="tile-head"><h3>Not suppressed, Sep</h3></div>
+          <div className="kpi">58</div><Tag kind="red">Needs follow-up list</Tag>
+          <div className="small">As of {asOf(2)}</div>
+        </div>
+        <div className="card w-full">
+          <div className="tile-head"><h3>Suppressed vs not suppressed by month</h3><div style={{ display: 'flex', gap: 4 }}><Btn kind="ghost" size="sm">{t('button.catalyst.moveUp', 'Move up')}</Btn><Btn kind="ghost" size="sm">{t('button.catalyst.moveDown', 'Move down')}</Btn><Btn kind="ghost" size="sm">{t('label.catalyst.width.half', 'Half width')}</Btn></div></div>
+          {failed ? <div style={{ margin: '1rem 0' }}><Notif kind="error" title="This chart couldn't refresh.">It still shows the 20 Oct 08:12 result. <button className="linkbtn" onClick={() => setFailed(false)}>{t('button.catalyst.tryAgain', 'Try again')}</button></Notif></div> : null}
+          <BarChart data={data} labelKey="m" series={[{ key: 's', label: 'Suppressed', color: '#0f62fe' }, { key: 'n', label: 'Not suppressed', color: '#a56eff' }]} height={220} />
+          <div className="small">As of {asOf(3) || '20 Oct 2026 08:12 (refresh failed)'}</div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function HomeScreen({ ctx }) {
+  const [tiles, setTiles] = useState(['kpi', 'tb']);
+  return (
+    <div>
+      <Crumbs items={['Home']} />
+      <h1 className="page">Home</h1>
+      <div className="source-line"><span>{LAB}</span></div>
+      <div className="card home-attn" style={{ marginBottom: '1rem' }}>
+        <b>Attention</b>
+        <div className="small" style={{ marginTop: '.35rem' }}>3 critical results waiting for callback · 12 samples past turnaround target · 2 analyzer errors</div>
+      </div>
+      <div className="row" style={{ marginBottom: '1rem' }}>
+        {[['Orders entered today', '148'], ['Awaiting validation', '63'], ['Unprinted results', '27']].map(([l, v]) => (
+          <div key={l} className="card" style={{ flex: '1 1 180px' }}><div className="small">{l}</div><div style={{ fontSize: 28 }}>{v}</div></div>
+        ))}
+      </div>
+      {ctx.enabled && (
+        <>
+          <div className="section-h"><span>Pinned charts</span>{tiles.length < 6 && <Btn kind="tertiary" onClick={() => ctx.go('saved')}>Add a chart</Btn>}</div>
+          <div className="grid-dash">
+            {tiles.includes('kpi') && (
+              <div className="card w-third">
+                <div className="tile-head"><h3>VL suppression rate, 2026</h3><Tag kind="teal">{t('label.catalyst.tile.lab', 'Lab')}</Tag></div>
+                {ctx.gatewayDown ? <><Kpi value="87.4%" status="green" /><Tag kind="warm-gray">{t('message.catalyst.tile.couldntRefresh', "Couldn't refresh")}</Tag></> : <Kpi value="87.4%" status="green" />}
+                <div className="small">As of 20 Oct 2026 08:12</div>
+                <div className="btnrow"><Btn kind="ghost" size="sm">{t('button.catalyst.refresh', 'Refresh')}</Btn><Btn kind="ghost" size="sm" onClick={() => ctx.go('dataset')}>Open Dataset</Btn></div>
+              </div>
+            )}
+            {tiles.includes('tb') && (
+              <div className="card w-half" style={{ gridColumn: 'span 4' }}>
+                <div className="tile-head"><h3>TB GeneXpert results within 48 h by site, Q3</h3><Btn kind="ghost" size="sm" onClick={() => setTiles(tiles.filter(x => x !== 'tb'))}>{t('button.catalyst.unpin', 'Unpin')}</Btn></div>
+                <HBar data={TB_TAT} />
+                <div className="small">As of 19 Oct 2026 16:40 · target 75%</div>
+              </div>
+            )}
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+function OrderScreen() {
+  return (
+    <div>
+      <Crumbs items={['Home', 'Orders & Patients', 'Order DEV01260000000000068']} />
+      <h1 className="page">Order DEV01260000000000068</h1>
+      <div className="source-line"><span>Received 26 Sep 2026 09:14 · Referring clinic: Gerehu Clinic</span></div>
+      <div className="card order-summary">
+        <dl>
+          <dt>Patient</dt><dd>Female, 34 years · Program: HIV care and treatment</dd>
+          <dt>Tests</dt><dd>HIV-1 viral load (Virology) <Tag kind="green">Validated</Tag> · Amylase, serum (Chemistry) <Tag kind="green">Validated</Tag></dd>
+          <dt>HIV-1 viral load</dt><dd>1,840 copies/mL <Tag kind="red">Not suppressed</Tag></dd>
+          <dt>Collected</dt><dd>25 Sep 2026 15:30</dd>
+        </dl>
+      </div>
+      <div className="small" style={{ marginTop: '1rem' }}>Open <b>Ask Catalyst</b> in the header to ask about this order or patient.</div>
+    </div>
+  );
+}
+
+function ContextPanel({ ctx, onClose, screen }) {
+  const hasCtx = screen === 'order';
+  const [tags, setTags] = useState(hasCtx ? ['Patient', 'Order DEV01260000000000068', 'Test HIV-1 viral load'] : []);
+  const [stage, setStage] = useState('empty');
+  const [q, setQ] = useState(hasCtx ? 'Previous viral load results for this patient' : '');
+  useEffect(() => { setTags(screen === 'order' ? ['Patient', 'Order DEV01260000000000068', 'Test HIV-1 viral load'] : []); setStage('empty'); setQ(screen === 'order' ? 'Previous viral load results for this patient' : ''); }, [screen]);
+  return (
+    <div className="overlay-panel" role="dialog" aria-label={t('heading.catalyst.panel', 'Ask Catalyst')}>
+      <div className="op-head"><b>{t('heading.catalyst.panel', 'Ask Catalyst')}</b><button className="linkbtn" onClick={onClose}>Close</button></div>
+      <div className="op-body">
+        <div className="small" style={{ marginBottom: '.35rem' }}>Context from this page</div>
+        <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap', marginBottom: '.75rem' }}>
+          {tags.length ? tags.map(tg => <span key={tg} className="cds--tag cds--tag--blue cds--tag--filter" style={{ margin: 0 }}>{tg}<button className="cds--tag__close-icon" aria-label={`Remove ${tg}`} onClick={() => setTags(tags.filter(x => x !== tg))} style={{ background: 'none', border: 0, color: 'inherit', cursor: 'pointer' }}>×</button></span>)
+            : <span className="small">{t('label.catalyst.context.none', 'No context: questions cover the whole lab')}</span>}
+        </div>
+        <div className="composer">
+          <label className="cds--label" htmlFor="pq">{t('label.catalyst.question', 'Your question')}</label>
+          <textarea id="pq" value={q} onChange={e => setQ(e.target.value)} />
+        </div>
+        <div className="btnrow">
+          {stage === 'empty' && <Btn onClick={() => { setStage('preparing'); setTimeout(() => setStage('ready'), 800); }} disabled={!q.trim() || ctx.gatewayDown}>{t('button.catalyst.continue', 'Continue')}</Btn>}
+          {stage === 'preparing' && <span className="small">{t('status.catalyst.preparing', 'Preparing your question')}...</span>}
+        </div>
+        {ctx.gatewayDown && <Notif kind="error" title={t('message.catalyst.unreachable', "Catalyst can't be reached right now. Your saved work is safe.")} />}
+        {(stage === 'ready' || stage === 'results') && (
+          <div style={{ marginTop: '.75rem' }}>
+            <div className="desc"><h4>{t('label.catalyst.willCount', 'What will be counted')}</h4>
+              {tags.includes('Patient') ? 'All HIV-1 viral load results for the current patient, newest first, with collection date, value and lab number.' : 'All HIV-1 viral load results in the lab, newest first.'}
+              <div className="small" style={{ marginTop: '.35rem' }}>The patient is passed as a reference, not as text the model reads.</div></div>
+            {stage === 'ready' && <div className="btnrow"><Btn onClick={() => setStage('results')}>{t('button.catalyst.getResults', 'Get results')}</Btn></div>}
+          </div>
+        )}
+        {stage === 'results' && (
+          <div style={{ marginTop: '.75rem' }}>
+            <div className="small"><b>4 rows</b> · Results as of 20 Oct 2026 10:47</div>
+            <div className="cds--data-table-container" style={{ marginTop: '.35rem' }}>
+              <table className="cds--data-table cds--data-table--xs">
+                <thead><tr><th>Collected</th><th>Result</th><th>Lab number</th></tr></thead>
+                <tbody>
+                  <tr><td>2026-09-25</td><td>1,840 copies/mL</td><td>DEV01260000000000068</td></tr>
+                  <tr><td>2026-03-12</td><td>&lt;40 copies/mL</td><td>DEV01260000000000017</td></tr>
+                  <tr><td>2025-09-30</td><td>&lt;40 copies/mL</td><td>DEV01250000000004410</td></tr>
+                  <tr><td>2025-03-18</td><td>210 copies/mL</td><td>DEV01250000000001985</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div className="btnrow"><Btn kind="tertiary" onClick={() => ctx.go('ask')}>{t('button.catalyst.openFull', 'Open full view')}</Btn><Btn kind="ghost">{t('button.catalyst.saveDataset', 'Save as Dataset')}</Btn></div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function QueueScreen({ ctx }) {
+  const [review, setReview] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const cols = [['Lab number', 'Text'], ['Collection date', 'Date'], ['Lab unit', 'Text'], ['Test', 'Text'], ['Result', 'Text'], ['Unit', 'Text'], ['Result status', 'Text'], ['Referring clinic', 'Text']];
+  if (review) {
+    return (
+      <div>
+        <Crumbs items={['Home', 'Reports', 'Catalyst', t('heading.catalyst.importReview', 'Review the export')]} />
+        <h1 className="page">{t('heading.catalyst.importReview', 'Review the export')}</h1>
+        <div className="source-line"><Tag kind="purple">Imported export</Tag><span>Virology results export, Sep 2026 · Sample & Testing · 1 to 30 Sep 2026 · 1,214 rows · 8 columns</span></div>
+        <div className="card">
+          <div className="small" style={{ marginBottom: '.5rem' }}>Check each column's type. Lab numbers and results such as &lt;40 stay as Text. Blank cells and repeated lab numbers are kept as they are.</div>
+          <div className="cds--data-table-container">
+            <table className="cds--data-table cds--data-table--sm">
+              <thead><tr><th>#</th><th>Column</th><th>Type</th><th>Example</th></tr></thead>
+              <tbody>{cols.map(([c, ty], i) => <tr key={c}><td>{i + 1}</td><td>{c}</td><td><select defaultValue={ty} aria-label={`Type for ${c}`}><option>Text</option><option>Number</option><option>Date</option></select></td><td className="small">{['DEV01260000000000242', '2026-09-03', 'Virology', 'HIV-1 viral load', '<40', 'copies/mL', 'Validated', 'Gerehu Clinic'][i]}</td></tr>)}</tbody>
+            </table>
+          </div>
+          {saved ? <div style={{ marginTop: '1rem' }}><Notif kind="success" title="Saved as Dataset.">Only you can see it, because its rows were fixed under your access. <button className="linkbtn" onClick={() => ctx.go('dataset')}>Open Dataset</button></Notif></div>
+            : <div className="btnrow"><Btn onClick={() => setSaved(true)}>{t('button.catalyst.saveDataset', 'Save as Dataset')}</Btn><Btn kind="ghost" onClick={() => setReview(false)}>{t('button.catalyst.cancel', 'Cancel')}</Btn></div>}
+        </div>
+      </div>
+    );
+  }
+  return (
+    <div>
+      <Crumbs items={['Home', 'Reports', 'Report Print Queue']} />
+      <h1 className="page">Report Print Queue</h1>
+      <div className="source-line"><span>Showing: Data exports (your jobs)</span></div>
+      <div className="cds--data-table-container">
+        <table className="cds--data-table cds--data-table--sm">
+          <thead><tr><th>Export</th><th>Report type</th><th>Period</th><th>Submitted</th><th>State</th><th>Rows</th><th>Actions</th></tr></thead>
+          <tbody>
+            <tr><td>Virology results export, Sep 2026</td><td>Sample & Testing</td><td>01/09/2026 to 30/09/2026</td><td>15/10/2026 10:01</td><td><Tag kind="green">Ready to download</Tag></td><td>1,214</td>
+              <td style={{ whiteSpace: 'nowrap' }}><Btn kind="primary">Download</Btn>{ctx.enabled && <Btn kind="ghost" onClick={() => setReview(true)}>{t('button.catalyst.explore', 'Explore in Catalyst')}</Btn>}</td></tr>
+            <tr><td>Referrals sent, Q3</td><td>Referrals</td><td>01/07/2026 to 30/09/2026</td><td>20/10/2026 10:38</td><td><Tag kind="cyan">Generating</Tag></td><td></td><td></td></tr>
+            <tr><td>Rejections, Aug</td><td>Non-Conformance</td><td>01/08/2026 to 31/08/2026</td><td>02/09/2026 08:12</td><td><Tag kind="gray">Expired</Tag></td><td>87</td><td><Btn kind="ghost">Re-run</Btn></td></tr>
+          </tbody>
+        </table>
+      </div>
+      {!ctx.enabled && <div className="small" style={{ marginTop: '.5rem' }}>Catalyst is off, so Explore in Catalyst is not shown.</div>}
+    </div>
+  );
+}
+
+function SettingsScreen({ ctx }) {
+  const [checked, setChecked] = useState(false);
+  const [runsOn, setRunsOn] = useState('local');
+  const [confirmCloud, setConfirmCloud] = useState(false);
+  return (
+    <div>
+      <Crumbs items={['Home', 'Admin Management', t('nav.admin.catalyst', 'Catalyst')]} />
+      <h1 className="page">Catalyst</h1>
+      <div className="source-line"><span>Ask questions of lab data. Off until you enable it; saved work is kept when you turn it off.</span></div>
+      <div className="card stack">
+        <Toggle on={ctx.enabled} onClick={ctx.toggleEnabled} label={t('label.admin.catalyst.enable', 'Enable Catalyst')} />
+        <div>
+          <h3 style={{ fontSize: 16, margin: '0 0 .5rem' }}>Connection</h3>
+          <div className="field-row">
+            <div className="field"><label>{t('label.admin.catalyst.gateway', 'Gateway address')}</label><input defaultValue="https://catalyst.cphl.local:8443" /></div>
+            <div className="field"><label>{t('label.admin.catalyst.credential', 'Credential')}</label><select><option>Catalyst Gateway (External Connections)</option></select></div>
+          </div>
+          <Btn kind="tertiary" onClick={() => setChecked(true)}>{t('button.admin.catalyst.check', 'Check connection')}</Btn>
+          {checked && <div style={{ display: 'flex', gap: '.5rem', flexWrap: 'wrap', marginTop: '.5rem', alignItems: 'center' }}>
+            <span className="small">Gateway</span>{ctx.gatewayDown ? <Tag kind="red">{t('status.catalyst.unreachable', 'Unreachable')}</Tag> : <Tag kind="green">{t('status.catalyst.connected', 'Connected')}</Tag>}
+            <span className="small">Model service</span>{ctx.gatewayDown ? <Tag kind="gray">{t('status.catalyst.notConfigured', 'Not checked')}</Tag> : <Tag kind="green">Connected</Tag>}
+            <span className="small">Data source</span>{ctx.gatewayDown ? <Tag kind="gray">Not checked</Tag> : <Tag kind="green">Connected</Tag>}
+            <span className="small">Checked 20 Oct 2026 10:52</span></div>}
+        </div>
+        <div>
+          <h3 style={{ fontSize: 16, margin: '0 0 .5rem' }}>Model</h3>
+          <div className="field-row">
+            <div className="field"><label>{t('label.admin.catalyst.profile', 'Model profile')}</label><select><option>catalyst-query-gemma-4-e4b (default)</option><option>catalyst-query-e4b-qwen14b (writer and reviewer)</option></select></div>
+            <div className="field"><label>{t('label.admin.catalyst.runsOn', 'Where the model runs')}</label>
+              <select value={runsOn} onChange={e => { setRunsOn(e.target.value); setConfirmCloud(e.target.value === 'cloud'); }}><option value="local">Local server</option><option value="central">Central server</option><option value="cloud">External cloud service</option></select></div>
+          </div>
+          {confirmCloud && <Notif kind="warning" title="Questions and the structure of your data will leave the laboratory.">Result rows and patient data are never sent. <button className="linkbtn" onClick={() => { setConfirmCloud(false); ctx.setExternal(true); }}>I understand, use the external service</button></Notif>}
+        </div>
+        <div>
+          <h3 style={{ fontSize: 16, margin: '0 0 .5rem' }}>{t('label.admin.catalyst.source', 'Data source')}</h3>
+          <div className="field-row">
+            <div className="field"><label>{t('label.admin.catalyst.source', 'Data source')}</label><select value={ctx.source} onChange={e => ctx.setSource(e.target.value)}><option value="live">OpenELIS live data (scoped reporting views)</option><option value="fhir">FHIR analytics (Data Pipes and Spark)</option></select></div>
+            <div className="field"><label>{t('label.admin.catalyst.superset', 'Superset publication')}</label>
+              <div style={{ paddingTop: '.4rem' }}><Toggle on={ctx.supersetOn} onClick={ctx.toggleSuperset} label={ctx.supersetOn ? 'On' : 'Off'} /></div></div>
+          </div>
+          <div className="small">Decision pending (OQ-1): the production source is not chosen yet. Both options are shown for review.</div>
+        </div>
+        <div>
+          <h3 style={{ fontSize: 16, margin: '0 0 .5rem' }}>{t('heading.admin.catalyst.limits', 'Limits')}</h3>
+          <div className="field-row">
+            {[['Query time limit (seconds)', 60], ['Rows shown on screen', 10000], ['Rows saved per Dataset', 100000], ['Rows per CSV download', 100000]].map(([l, v]) => <div key={l} className="field"><label>{l}</label><input type="number" defaultValue={v} /></div>)}
+          </div>
+          <div className="field-row">
+            {[['Automatic refresh interval (hours)', 24], ['Charts per dashboard', 12], ['Active runs per user', 2]].map(([l, v]) => <div key={l} className="field"><label>{l}</label><input type="number" defaultValue={v} /></div>)}
+          </div>
+        </div>
+        <div className="btnrow"><Btn>Save</Btn><Btn kind="ghost">{t('button.catalyst.cancel', 'Cancel')}</Btn></div>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- App shell ---------- */
+const ROUTES = {
+  home: '/Dashboard', order: '/SampleEdit?accessionNumber=DEV01260000000000068', queue: '/ReportPrintQueue?type=export',
+  ask: '/reports/catalyst', saved: '/reports/catalyst/saved', dataset: '/reports/catalyst/dataset?id=6f1c...', dashboard: '/reports/catalyst/dashboard?id=a93e...',
+  settings: '/MasterListsPage/catalyst',
+};
+
+function App() {
+  const [screen, setScreen] = useState('ask');
+  const [role, setRole] = useState('manager');
+  const [enabled, setEnabled] = useState(true);
+  const [gatewayDown, setGatewayDown] = useState(false);
+  const [panel, setPanel] = useState(false);
+  const [source, setSource] = useState('live');
+  const [supersetOn, setSupersetOn] = useState(false);
+  const [externalModel, setExternal] = useState(false);
+  const canUse = role !== 'none';
+  const catalystVisible = enabled && canUse;
+  const ctx = {
+    role, source, gatewayDown, enabled, supersetOn, externalModel,
+    advancedAllowed: role === 'manager', go: setScreen,
+    toggleEnabled: () => setEnabled(!enabled), setSource, toggleSuperset: () => setSupersetOn(!supersetOn), setExternal,
+  };
+  const Item = ({ id, label, cls = '' }) => <button className={`sn-item ${cls} ${screen === id ? 'active' : ''}`} onClick={() => setScreen(id)} aria-current={screen === id ? 'page' : undefined}>{label}</button>;
+  let body;
+  const catalystScreens = ['ask', 'saved', 'dataset', 'dashboard'];
+  if (catalystScreens.includes(screen) && !enabled) body = <div><h1 className="page">Catalyst</h1><Notif kind="info" title={t('message.catalyst.disabled', 'Catalyst is not enabled in this laboratory.')}><button className="linkbtn" onClick={() => setScreen('home')}>Go to Home</button></Notif></div>;
+  else if (catalystScreens.includes(screen) && !canUse) body = <div><h1 className="page">Catalyst</h1><Notif kind="warning" title={t('message.catalyst.noAccess', "You don't have access to Catalyst. Ask your administrator.")} /></div>;
+  else body = { ask: <AskScreen ctx={ctx} />, saved: <SavedScreen ctx={ctx} />, dataset: <DatasetScreen ctx={ctx} />, dashboard: <DashboardScreen ctx={ctx} />, home: <HomeScreen ctx={{ ...ctx, enabled: catalystVisible }} />, order: <OrderScreen />, queue: <QueueScreen ctx={{ ...ctx, enabled: catalystVisible }} />, settings: <SettingsScreen ctx={ctx} /> }[screen];
+
+  return (
+    <div>
+      <div className="preview-banner"><span>Visual Preview: Catalyst in OpenELIS (FRS v2.0)</span><span>Not a live application; fictional data</span><span>Route: {ROUTES[screen]}</span></div>
+      <div className="reviewer" aria-label="Reviewer controls (preview only)">
+        <b>Preview only:</b>
+        <label>User <select value={role} onChange={e => setRole(e.target.value)}>
+          <option value="manager">Lab manager (all lab units, identifying data, Advanced mode)</option>
+          <option value="analyst">Analyst (Virology only, no identifying data)</option>
+          <option value="none">Reception (no Catalyst access)</option></select></label>
+        <label><input type="checkbox" checked={enabled} onChange={() => setEnabled(!enabled)} /> Catalyst enabled</label>
+        <label><input type="checkbox" checked={gatewayDown} onChange={() => setGatewayDown(!gatewayDown)} /> Gateway unreachable</label>
+      </div>
+      <header className="oe-header">
+        <div className="brand">OpenELIS Global<span>{LAB}</span></div>
+        <div className="actions">
+          {catalystVisible && <button className={`hdr-btn ${panel ? 'active' : ''}`} aria-label={t('header.catalyst.open', 'Ask Catalyst')} title={t('header.catalyst.open', 'Ask Catalyst')} onClick={() => setPanel(!panel)}><ChatIcon /></button>}
+          <button className="hdr-btn" aria-label="Help" title="Help"><HelpIcon /></button>
+          <button className="hdr-btn" aria-label="User" title="User"><UserIcon /></button>
+        </div>
+      </header>
+      <div className="shell">
+        <nav className="sidenav" aria-label="Main menu">
+          <Item id="home" label="Home" />
+          <div className="sn-section">Orders & Patients</div>
+          <Item id="order" label="Order DEV...068 (example)" />
+          <div className="sn-section">Reports</div>
+          <button className="sn-item">Patient Status Report</button>
+          <button className="sn-item">Custom Data Export</button>
+          <Item id="queue" label="Report Print Queue" />
+          {catalystVisible && <><div className="sn-parent">Catalyst</div>
+            <Item id="ask" label={t('nav.reports.catalyst.ask', 'Ask a question')} cls="grandchild" />
+            <Item id="saved" label={t('nav.reports.catalyst.saved', 'Saved work')} cls="grandchild" /></>}
+          <div className="sn-section">Administration</div>
+          <Item id="settings" label="Admin › Automation › Catalyst" />
+        </nav>
+        <main>{body}</main>
+      </div>
+      {panel && catalystVisible && <ContextPanel ctx={ctx} screen={screen} onClose={() => setPanel(false)} />}
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

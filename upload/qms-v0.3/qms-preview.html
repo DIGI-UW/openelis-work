@@ -1,0 +1,1703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QMS Preview</title>
+  <link rel="stylesheet" href="https://unpkg.com/@carbon/styles@1/css/styles.min.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono&display=swap">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js" crossorigin></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+  <style>
+    body { background: #f4f4f4; margin: 0; font-family: 'IBM Plex Sans', sans-serif; color: #161616; }
+    .preview-banner { background: #0f62fe; color: #fff; padding: 6px 1rem; font-size: 12px; font-family: 'IBM Plex Mono', monospace; display: flex; gap: 1rem; flex-wrap: wrap; align-items: center; }
+    .preview-banner select { font-size: 12px; font-family: inherit; }
+    .shell { display: flex; min-height: calc(100vh - 30px); }
+    .sidenav { width: 256px; background: #fff; border-right: 1px solid #e0e0e0; padding: 1rem 0; flex-shrink: 0; }
+    .sidenav h6 { font-size: 12px; color: #6f6f6f; margin: 1rem 1rem 0.25rem; text-transform: uppercase; letter-spacing: 0.32px; font-weight: 400; }
+    .sidenav button { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 0.5rem 1rem 0.5rem 2rem; font: inherit; font-size: 14px; color: #525252; cursor: pointer; border-left: 3px solid transparent; }
+    .sidenav button.parent { padding-left: 1rem; color: #161616; font-weight: 600; cursor: default; }
+    .sidenav button.child { padding-left: 3rem; }
+    .sidenav button.active { background: #e0e0e0; color: #161616; border-left-color: #0f62fe; font-weight: 600; }
+    .main { flex: 1; padding: 1.5rem 2rem 4rem; min-width: 0; }
+    .route { font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #6f6f6f; margin: 0.25rem 0 1rem; }
+    .page-title { font-size: 28px; font-weight: 400; margin: 0.5rem 0 0.25rem; }
+    .subtitle { color: #525252; margin: 0 0 1.5rem; font-size: 14px; }
+    .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 1.5rem; }
+    .tile-btn { cursor: pointer; border: 1px solid transparent; text-align: left; }
+    .tile-btn:hover { border-color: #8d8d8d; }
+    .tile-btn.selected { border-color: #0f62fe; }
+    .tile-label { font-size: 12px; color: #525252; }
+    .tile-value { font-size: 32px; margin-top: 0.5rem; }
+    .tile-value.red { color: #da1e28; }
+    .toolbar { display: flex; gap: 0.75rem; align-items: flex-end; flex-wrap: wrap; background: #fff; padding: 0.75rem 1rem; border-bottom: 1px solid #e0e0e0; }
+    .toolbar .grow { flex: 1; min-width: 220px; }
+    .field-label { font-size: 12px; color: #525252; display: block; margin-bottom: 0.25rem; }
+    .chips { display: flex; gap: 0.25rem; flex-wrap: wrap; align-items: center; }
+    .muted { color: #6f6f6f; font-size: 12px; }
+    .mono { font-family: 'IBM Plex Mono', monospace; font-size: 13px; white-space: nowrap; }
+    pre.mono { white-space: pre; }
+    table.cds--data-table td, table.cds--data-table th { vertical-align: top; }
+    .expand-btn { background: none; border: 0; cursor: pointer; padding: 2px; }
+    .detail { background: #f4f4f4; padding: 1rem 1.25rem 1.5rem; border-left: 3px solid #0f62fe; }
+    .detail h4 { font-size: 14px; font-weight: 600; margin: 1.25rem 0 0.5rem; }
+    .grid2 { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 0.75rem 1.5rem; }
+    .kv .k { font-size: 12px; color: #525252; }
+    .kv .v { font-size: 14px; margin-top: 2px; }
+    .inline-row { background: #fff; border: 1px dashed #0f62fe; padding: 1rem; margin-top: 0.5rem; }
+    .actions { display: flex; gap: 0.5rem; margin-top: 1rem; flex-wrap: wrap; }
+    .combo { position: relative; max-width: 360px; }
+    .combo-list { position: absolute; z-index: 5; top: 100%; left: 0; right: 0; background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.3); max-height: 200px; overflow: auto; }
+    .combo-list div { padding: 0.5rem 1rem; font-size: 14px; cursor: pointer; }
+    .combo-list div:hover { background: #e8e8e8; }
+    .rz-section { background: #fff; border-top: 1px solid #e0e0e0; }
+    .rz-head { display: flex; gap: 0.75rem; align-items: center; padding: 0.625rem 1rem; cursor: pointer; }
+    .rz-head strong { font-size: 14px; min-width: 110px; }
+    .rz-head .summary { color: #525252; font-size: 13px; flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    .rz-body { padding: 0 1rem 1rem 2.5rem; }
+    .panel { background: #fff; border: 1px solid #e0e0e0; margin-top: 0; }
+    .context-strip { display: flex; gap: 1.5rem; padding: 0.5rem 1rem; background: #f4f4f4; font-size: 13px; border-bottom: 1px solid #e0e0e0; flex-wrap: wrap; }
+    .workzone { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; padding: 1rem; }
+    .result-value { font-size: 24px; }
+    .zone-label { font-size: 12px; color: #6f6f6f; text-transform: uppercase; letter-spacing: 0.32px; padding: 0.75rem 1rem 0.25rem; display: flex; gap: 0.75rem; align-items: center; }
+    .link { color: #0f62fe; text-decoration: none; cursor: pointer; background: none; border: 0; font: inherit; padding: 0; display: inline-flex; align-items: center; gap: 4px; }
+    .link:hover { text-decoration: underline; }
+    .editor-shell { display: flex; gap: 0; background: #fff; border: 1px solid #e0e0e0; }
+    .editor-nav { width: 200px; border-right: 1px solid #e0e0e0; padding: 0.5rem 0; }
+    .editor-nav div { padding: 0.5rem 1rem; font-size: 14px; color: #525252; border-left: 3px solid transparent; }
+    .editor-nav div.active { background: #e0e0e0; color: #161616; font-weight: 600; border-left-color: #0f62fe; }
+    .editor-nav div.pending { color: #a8a8a8; }
+    .editor-body { flex: 1; padding: 1.25rem 1.5rem; min-width: 0; }
+    .modal-back { position: fixed; inset: 0; background: rgba(22,22,22,.5); display: flex; align-items: center; justify-content: center; z-index: 50; }
+    .modal-box { background: #fff; width: 520px; max-width: 92vw; }
+    .modal-box header { padding: 1rem 1rem 0; }
+    .modal-box .body { padding: 1rem; }
+    .modal-box footer { display: flex; }
+    .modal-box footer button { flex: 1; height: 64px; max-width: none; }
+    .note { font-size: 13px; color: #525252; margin: 0.5rem 0 0; }
+    .pnote { font-size: 12px; color: #0043ce; background: #edf5ff; border-left: 3px solid #0f62fe; padding: 6px 10px; margin: 0.75rem 0 0; font-family: 'IBM Plex Mono', monospace; }
+    .lock { display: inline-flex; gap: 6px; align-items: center; font-size: 12px; color: #525252; }
+    .row-muted td { color: #8d8d8d; }
+    .toggle-inline { display: inline-flex; align-items: center; gap: 0.5rem; font-size: 14px; cursor: pointer; user-select: none; }
+    .sw { width: 32px; height: 16px; border-radius: 8px; background: #8d8d8d; position: relative; transition: background .1s; }
+    .sw::after { content: ''; position: absolute; width: 12px; height: 12px; border-radius: 6px; background: #fff; top: 2px; left: 2px; transition: left .1s; }
+    .sw.on { background: #24a148; }
+    .sw.on::after { left: 18px; }
+    .radio-row { display: flex; gap: 1.5rem; font-size: 14px; margin: 0.25rem 0 0.75rem; }
+    .dropzone { border: 1px dashed #8d8d8d; padding: 1rem; font-size: 14px; color: #525252; background: #fff; }
+    .file-chip { display: inline-flex; gap: 0.5rem; align-items: center; background: #e0e0e0; padding: 0.25rem 0.75rem; font-size: 13px; margin-top: 0.5rem; }
+    .kbd { font-family: 'IBM Plex Mono', monospace; background: #e0e0e0; padding: 0 4px; font-size: 12px; }
+  </style>
+</head>
+<body class="cds--white">
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useMemo } = React;
+const TODAY = '2026-09-26';
+
+/* ---------- icons (Carbon icon paths, 16px) ---------- */
+const Chevron = ({ open }) => (
+  <svg width="16" height="16" viewBox="0 0 32 32" style={{ transform: open ? 'rotate(90deg)' : 'none', transition: 'transform .1s' }}><path d="M22 16 12 26l-1.4-1.4 8.6-8.6-8.6-8.6L12 6z" fill="currentColor"/></svg>
+);
+const Launch = () => (
+  <svg width="14" height="14" viewBox="0 0 32 32"><path d="M26 28H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h10v2H6v20h20V16h2v10a2 2 0 0 1-2 2Z" fill="currentColor"/><path d="M20 2v2h6.59L18 12.59 19.41 14 28 5.41V12h2V2H20z" fill="currentColor"/></svg>
+);
+const LockIcon = () => (
+  <svg width="14" height="14" viewBox="0 0 32 32"><path d="M24 14h-2V8a6 6 0 0 0-12 0v6H8a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V16a2 2 0 0 0-2-2ZM12 8a4 4 0 0 1 8 0v6h-8Zm12 20H8V16h16Z" fill="currentColor"/></svg>
+);
+const Close = () => (<svg width="12" height="12" viewBox="0 0 32 32"><path d="M17.4 16 24 9.4 22.6 8 16 14.6 9.4 8 8 9.4l6.6 6.6L8 22.6 9.4 24l6.6-6.6 6.6 6.6 1.4-1.4-6.6-6.6z" fill="currentColor"/></svg>);
+
+/* ---------- mock data ---------- */
+const TYPE_LABEL = { SOP: 'SOP', WORK_INSTRUCTION: 'Work instruction', BENCH_CARD: 'Bench card', FORM: 'Form', PACKAGE_INSERT: 'Package insert' };
+const TYPE_KIND = { SOP: 'blue', WORK_INSTRUCTION: 'cyan', BENCH_CARD: 'teal', FORM: 'cool-gray', PACKAGE_INSERT: 'magenta' };
+const APPLIES = { PRE: 'Pre-examination', EXAM: 'Examination', POST: 'Post-examination' };
+
+const DOCS = [
+  { id: 'd1', code: 'HEM-SOP-004', title: 'Full blood count on the Sysmex XN-550', type: 'SOP', unit: 'Hematology', applies: ['EXAM'], interval: 24, lastReviewed: '2025-02-18', lastReviewedBy: 'M. Tau',
+    description: 'Sample checks, daily start-up, three-level QC, running patient samples, flag handling and smear review criteria.',
+    tests: ['Full Blood Count (FBC)', 'Reticulocyte count (RETIC)'], methods: [], children: ['HEM-BC-004A'],
+    versions: [
+      { v: '3.0', src: 'pdf', file: 'HEM-SOP-004_v3.0.pdf', size: '2.4 MB', released: true, eff: '2026-10-01', by: 'Dr. N. Kila', appr: '2026-09-20', sum: 'Smear review now triggered by the new WBC abnormal-scattergram flag; QC run twice per shift.' },
+      { v: '2.0', src: 'pdf', file: 'HEM-SOP-004_v2.0.pdf', size: '2.1 MB', released: true, eff: '2025-03-01', by: 'Dr. N. Kila', appr: '2025-02-18', sum: 'Rewritten for XN-550 replacing the XS-1000i.' },
+      { v: '1.1', src: 'pdf', file: 'HEM-SOP-004_v1.1.pdf', size: '1.6 MB', released: true, eff: '2023-06-12', by: 'Dr. J. Waim', appr: '2023-06-05', sum: 'Updated critical values table.' },
+      { v: '1.0', src: 'url', url: 'https://intranet.cphl.health.gov.pg/qms/HEM-SOP-004-v1.0.pdf', released: true, eff: '2021-09-01', by: 'Dr. J. Waim', appr: '2021-08-20', sum: '' },
+    ] },
+  { id: 'd2', code: 'HEM-BC-004A', title: 'FBC bench card: start-up, QC and flags', type: 'BENCH_CARD', unit: 'Hematology', applies: ['EXAM'], interval: 24, lastReviewed: '2025-03-10', lastReviewedBy: 'M. Tau', parent: 'HEM-SOP-004',
+    tests: ['Full Blood Count (FBC)'], methods: [],
+    versions: [ { v: '2.0', src: 'pdf', file: 'HEM-BC-004A_v2.0.pdf', size: '0.4 MB', released: true, eff: '2025-03-15', by: 'Dr. N. Kila', appr: '2025-03-10', sum: 'Aligned with HEM-SOP-004 v2.0.' } ] },
+  { id: 'd3', code: 'PI-XN-550', title: 'Sysmex XN-550 instructions for use', type: 'PACKAGE_INSERT', unit: 'Hematology', applies: ['EXAM'], interval: null,
+    tests: ['Full Blood Count (FBC)', 'Reticulocyte count (RETIC)'], methods: [],
+    versions: [ { v: 'Rev. 12', src: 'url', url: 'https://intranet.cphl.health.gov.pg/qms/inserts/XN-550_IFU_Rev12.pdf', released: true, eff: '2024-11-04', by: '', appr: '', sum: 'Manufacturer revision 12 adopted.' } ] },
+  { id: 'd4', code: 'CHEM-SOP-011', title: 'Serum electrolytes (Na, K, Cl) on the Cobas c 311 ISE module', type: 'SOP', unit: 'Biochemistry', applies: ['EXAM'], interval: 24, lastReviewed: '2024-05-10', lastReviewedBy: 'P. Kora',
+    tests: ['Sodium (NA)', 'Potassium (K)', 'Chloride (CL)'], methods: [],
+    versions: [ { v: '3.2', src: 'pdf', file: 'CHEM-SOP-011_v3.2.pdf', size: '1.2 MB', released: true, eff: '2023-11-01', by: 'Dr. N. Kila', appr: '2023-10-24', sum: 'ISE cleaning moved to weekly.' } ] },
+  { id: 'd5', code: 'CHEM-SOP-012', title: 'Serum creatinine on the Cobas c 311', type: 'SOP', unit: 'Biochemistry', applies: ['EXAM'], interval: 24, lastReviewed: '2026-08-25', lastReviewedBy: 'P. Kora',
+    tests: ['Creatinine (CREA)'], methods: ['Enzymatic creatinine'],
+    versions: [
+      { v: '4.0', src: 'pdf', file: 'CHEM-SOP-012_v4.0.pdf', size: '1.4 MB', released: true, eff: '2026-09-01', by: 'Dr. N. Kila', appr: '2026-08-25', sum: 'Switched from Jaffe to enzymatic method; eGFR now CKD-EPI 2021.' },
+      { v: '3.1', src: 'pdf', file: 'CHEM-SOP-012_v3.1.pdf', size: '1.3 MB', released: true, eff: '2024-04-02', by: 'Dr. N. Kila', appr: '2024-03-28', sum: 'Calibration frequency changed to daily.' },
+    ] },
+  { id: 'd6', code: 'MIC-SOP-021', title: 'Blood culture processing on the BacT/ALERT 3D', type: 'SOP', unit: 'Microbiology', applies: ['EXAM'], interval: 24, lastReviewed: '2026-06-20', lastReviewedBy: 'S. Lavu', children: ['MIC-BC-021A'],
+    tests: ['Blood culture (BC)'], methods: [],
+    versions: [ { v: '4.0', src: 'pdf', file: 'MIC-SOP-021_v4.0.pdf', size: '3.1 MB', released: true, eff: '2026-07-01', by: 'Dr. R. Pondros', appr: '2026-06-20', sum: 'Positive bottles now Gram-stained within 1 hour; critical call script added.' } ] },
+  { id: 'd7', code: 'MIC-BC-021A', title: 'Blood culture bench card: loading and positive bottles', type: 'BENCH_CARD', unit: 'Microbiology', applies: ['EXAM'], interval: 24, lastReviewed: '2025-01-28', lastReviewedBy: 'S. Lavu', parent: 'MIC-SOP-021', parentRevised: true,
+    tests: ['Blood culture (BC)'], methods: [],
+    versions: [ { v: '1.0', src: 'pdf', file: 'MIC-BC-021A_v1.0.pdf', size: '0.3 MB', released: true, eff: '2025-02-01', by: 'Dr. R. Pondros', appr: '2025-01-28', sum: '' } ] },
+  { id: 'd8', code: 'TB-SOP-003', title: 'Xpert MTB/RIF Ultra on the GeneXpert IV', type: 'SOP', unit: 'TB Laboratory', applies: ['EXAM'], interval: 12, lastReviewed: '2025-10-20', lastReviewedBy: 'K. Aisi',
+    tests: ['Xpert MTB/RIF Ultra (XPU)'], methods: [],
+    versions: [ { v: '2.1', src: 'url', url: 'https://intranet.cphl.health.gov.pg/qms/TB-SOP-003-v2.1.pdf', released: true, eff: '2025-06-20', by: 'Dr. R. Pondros', appr: '2025-06-12', sum: 'Added invalid/error retest rules.' } ] },
+  { id: 'd9', code: 'PI-XPERT-ULTRA', title: 'Xpert MTB/RIF Ultra package insert', type: 'PACKAGE_INSERT', unit: 'TB Laboratory', applies: ['EXAM'], interval: null,
+    tests: ['Xpert MTB/RIF Ultra (XPU)'], methods: [],
+    versions: [ { v: '302-3514 Rev. F', src: 'pdf', file: 'Xpert_Ultra_302-3514_RevF.pdf', size: '1.9 MB', released: true, eff: '2025-01-15', by: '', appr: '', sum: '' } ] },
+  { id: 'd10', code: 'SER-SOP-008', title: 'HIV rapid testing: national three-test algorithm', type: 'SOP', unit: 'Serology', applies: ['EXAM', 'POST'], interval: 24,
+    tests: ['HIV rapid test (HIVRT)'], methods: [],
+    versions: [ { v: '1.0', src: 'url', url: 'https://docs.google.com/document/d/1xQ4hiv/edit', released: false, sum: '' } ] },
+  { id: 'd11', code: 'PRE-SOP-001', title: 'Venous blood collection and tube order of draw', type: 'SOP', unit: 'Sample Reception', applies: ['PRE'], interval: 24, lastReviewed: '2024-08-01', lastReviewedBy: 'L. Gima',
+    tests: ['Full Blood Count (FBC)', 'Creatinine (CREA)', 'Sodium (NA)', 'Potassium (K)'], methods: [],
+    versions: [ { v: '1.3', src: 'pdf', file: 'PRE-SOP-001_v1.3.pdf', size: '0.9 MB', released: true, eff: '2024-08-01', by: 'Dr. N. Kila', appr: '2024-07-26', sum: '' } ] },
+  { id: 'd12', code: 'FRM-HEM-002', title: 'Hematology daily QC log', type: 'FORM', unit: 'Hematology', applies: ['EXAM'], interval: null,
+    tests: [], methods: [],
+    versions: [ { v: '5', src: 'pdf', file: 'FRM-HEM-002_v5.pdf', size: '0.1 MB', released: true, eff: '2025-01-10', by: 'M. Tau', appr: '2025-01-08', sum: '' } ] },
+  { id: 'd13', code: 'QA-SOP-002', title: 'Manual differential white cell count', type: 'SOP', unit: 'Hematology', applies: ['EXAM'], interval: 24, retired: '2025-03-01', retiredReason: 'Replaced by analyser differential in HEM-SOP-004 v2.0',
+    tests: [], methods: [],
+    versions: [ { v: '2.3', src: 'pdf', file: 'QA-SOP-002_v2.3.pdf', size: '0.7 MB', released: true, eff: '2022-02-01', by: 'Dr. J. Waim', appr: '2022-01-20', sum: '' } ] },
+];
+
+const ALL_TESTS = ['Full Blood Count (FBC)', 'Reticulocyte count (RETIC)', 'ESR (ESR)', 'Prothrombin time (PT)', 'INR (INR)', 'Creatinine (CREA)', 'Creatinine, urine (UCREA)', 'Urea (UREA)', 'Sodium (NA)', 'Potassium (K)', 'Chloride (CL)', 'Glucose, fasting (GLUF)', 'HbA1c (HBA1C)', 'ALT (ALT)', 'AST (AST)', 'Bilirubin, total (TBIL)', 'Blood culture (BC)', 'Urine culture (UC)', 'Gram stain (GRAM)', 'Xpert MTB/RIF Ultra (XPU)', 'AFB smear (AFB)', 'HIV rapid test (HIVRT)', 'HIV viral load (HIVVL)', 'Syphilis RPR (RPR)', 'Hepatitis B surface antigen (HBSAG)', 'Malaria RDT (MRDT)'];
+const ALL_METHODS = ['Enzymatic creatinine', 'Jaffe kinetic', 'Automated haematology analyser', 'Ion-selective electrode', 'Automated blood culture', 'Real-time PCR (cartridge)', 'Lateral flow immunoassay'];
+
+/* ---------- derived status ---------- */
+const released = (d) => d.versions.filter(v => v.released).sort((a, b) => b.eff.localeCompare(a.eff));
+function versionStatus(d, v, today = TODAY) {
+  if (!v.released) return 'Draft';
+  if (v.eff > today) return 'Scheduled';
+  const current = released(d).find(x => x.eff <= today);
+  return current && current.v === v.v ? 'Effective' : 'Superseded';
+}
+function currentVersion(d, date = TODAY) { return released(d).find(v => v.eff <= date) || null; }
+function discontinued(d, v) {
+  const list = released(d).slice().reverse();
+  const i = list.findIndex(x => x.v === v.v);
+  const next = list.slice(i + 1).find(x => x.eff <= TODAY);
+  return next ? next.eff : (d.retired || '');
+}
+function addMonths(date, m) { const [y, mo, da] = date.split('-').map(Number); const t = new Date(Date.UTC(y, mo - 1 + m, da)); return t.toISOString().slice(0, 10); }
+function nextReview(d) {
+  if (!d.interval || d.retired) return null;
+  const cur = currentVersion(d); if (!cur) return null;
+  const base = [d.lastReviewed || '', cur.eff].sort().pop();
+  return addMonths(base, d.interval);
+}
+function reviewTag(d) {
+  const n = nextReview(d); if (!n) return null;
+  if (n < TODAY) return 'overdue';
+  if (n <= addMonths(TODAY, 3)) return 'soon';
+  return null;
+}
+const STATUS_KIND = { Draft: 'blue', Scheduled: 'purple', Effective: 'green', Superseded: 'gray', Retired: 'gray', 'No effective version': 'gray' };
+function docStatus(d) { if (d.retired) return 'Retired'; return currentVersion(d) ? 'Effective' : 'No effective version'; }
+const fmt = (s) => { if (!s) return ''; const [y, m, d] = s.split('-'); const mon = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+m - 1]; return `${+d} ${mon} ${y}`; };
+
+/* ---------- small Carbon-style primitives ---------- */
+const Tag = ({ kind = 'gray', children, onClose, size }) => (
+  <span className={`cds--tag cds--tag--${kind} ${size === 'sm' ? 'cds--tag--sm' : ''} ${onClose ? 'cds--tag--filter' : ''}`} style={{ margin: '0 4px 4px 0' }}>
+    <span className="cds--tag__label">{children}</span>
+    {onClose && <button className="cds--tag__close-icon" onClick={onClose} aria-label="Remove" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}><Close/></button>}
+  </span>
+);
+const Btn = ({ kind = 'primary', size = 'sm', children, onClick, disabled }) => (
+  <button className={`cds--btn cds--btn--${kind} cds--btn--${size}`} onClick={onClick} disabled={disabled}>{children}</button>
+);
+const Toggle = ({ on, onChange, label }) => (
+  <span className="toggle-inline" onClick={() => onChange(!on)} role="switch" aria-checked={on}><span className={`sw ${on ? 'on' : ''}`}></span>{label}</span>
+);
+const TextInput = ({ label, value, onChange, placeholder, invalid, warn, width, helper }) => (
+  <div className="cds--text-input-wrapper" style={{ width: width || '100%' }}>
+    {label && <label className="cds--label">{label}</label>}
+    <input className={`cds--text-input ${invalid ? 'cds--text-input--invalid' : ''}`} value={value} placeholder={placeholder} onChange={e => onChange && onChange(e.target.value)} />
+    {invalid && <div className="cds--form-requirement" style={{ display: 'block', color: '#da1e28' }}>{invalid}</div>}
+    {helper && !invalid && <div className="cds--form__helper-text">{helper}</div>}
+  </div>
+);
+const SelectBox = ({ label, value, onChange, options, width }) => (
+  <div className="cds--select" style={{ width: width || 180 }}>
+    {label && <label className="cds--label">{label}</label>}
+    <div className="cds--select-input__wrapper"><select className="cds--select-input" value={value} onChange={e => onChange(e.target.value)}>{options.map(o => <option key={o[0]} value={o[0]}>{o[1]}</option>)}</select></div>
+  </div>
+);
+function Combo({ label, placeholder, items, exclude = [], onPick }) {
+  const [q, setQ] = useState('');
+  const matches = q.length >= 2 ? items.filter(i => !exclude.includes(i) && i.toLowerCase().includes(q.toLowerCase())).slice(0, 8) : [];
+  return (
+    <div className="combo">
+      <TextInput label={label} value={q} onChange={setQ} placeholder={placeholder} />
+      {matches.length > 0 && <div className="combo-list">{matches.map(m => <div key={m} onClick={() => { onPick(m); setQ(''); }}>{m}</div>)}</div>}
+      {q.length >= 2 && matches.length === 0 && <div className="combo-list"><div style={{ color: '#6f6f6f', cursor: 'default' }}>No matches</div></div>}
+    </div>
+  );
+}
+const Breadcrumb = ({ items }) => (
+  <nav className="cds--breadcrumb" aria-label="breadcrumb"><ol className="cds--breadcrumb" style={{ display: 'flex', flexWrap: 'wrap' }}>
+    {items.map((it, i) => (
+      <li key={i} className={`cds--breadcrumb-item ${i === items.length - 1 ? 'cds--breadcrumb-item--current' : ''}`}>
+        {i === items.length - 1 ? <span>{it}</span> : <a className="cds--link" href="#">{it}</a>}
+      </li>
+    ))}
+  </ol></nav>
+);
+const Notification = ({ kind, title, sub }) => (
+  <div className={`cds--inline-notification cds--inline-notification--${kind} cds--inline-notification--low-contrast`} style={{ maxWidth: '100%', marginTop: '0.5rem' }}>
+    <div className="cds--inline-notification__details"><div className="cds--inline-notification__text-wrapper" style={{ padding: '0.75rem 0' }}>
+      <div className="cds--inline-notification__title">{title}</div>{sub && <div className="cds--inline-notification__subtitle">{sub}</div>}
+    </div></div>
+  </div>
+);
+const OpenLink = ({ v, label = 'Open' }) => (
+  <a className="link" href="#" onClick={e => e.preventDefault()} title={v.src === 'pdf' ? v.file : v.url}>{label} <Launch/></a>
+);
+
+/* =====================================================================
+   VIEW 1: Document Library
+   ===================================================================== */
+function DocumentLibrary({ isAdmin, docs, setDocs, goCoverage }) {
+  const [search, setSearch] = useState('');
+  const [types, setTypes] = useState([]);
+  const [unit, setUnit] = useState('');
+  const [status, setStatus] = useState('');
+  const [applies, setApplies] = useState('');
+  const [showRetired, setShowRetired] = useState(false);
+  const [expanded, setExpanded] = useState('d1');
+  const [tile, setTile] = useState('');
+  const [adding, setAdding] = useState(false);
+  const [retireDoc, setRetireDoc] = useState(null);
+
+  const units = [...new Set(docs.map(d => d.unit))].sort();
+  const rows = useMemo(() => docs.filter(d => {
+    if (!showRetired && d.retired) return false;
+    if (search && !(d.code + ' ' + d.title).toLowerCase().includes(search.toLowerCase())) return false;
+    if (types.length && !types.includes(d.type)) return false;
+    if (unit && d.unit !== unit) return false;
+    if (applies && !d.applies.includes(applies)) return false;
+    const st = docStatus(d), rt = reviewTag(d);
+    if (status === 'effective' && st !== 'Effective') return false;
+    if (status === 'noEffective' && st !== 'No effective version') return false;
+    if (status === 'soon' && rt !== 'soon') return false;
+    if (status === 'overdue' && rt !== 'overdue') return false;
+    if (status === 'draftsScheduled' && !d.versions.some(v => !v.released || v.eff > TODAY)) return false;
+    return true;
+  }), [docs, search, types, unit, applies, status, showRetired]);
+
+  const active = docs.filter(d => !d.retired);
+  const counts = {
+    effective: active.filter(d => docStatus(d) === 'Effective').length,
+    overdue: active.filter(d => reviewTag(d) === 'overdue').length,
+    drafts: active.filter(d => d.versions.some(v => !v.released || v.eff > TODAY)).length,
+  };
+  const pickTile = (key) => { const next = tile === key ? '' : key; setTile(next); setStatus(next === 'overdue' ? 'overdue' : next === 'drafts' ? 'draftsScheduled' : next === 'effective' ? 'effective' : ''); };
+  const update = (id, fn) => setDocs(ds => ds.map(d => d.id === id ? fn(d) : d));
+
+  return (
+    <div>
+      <Breadcrumb items={['Home', 'Quality Assurance', 'QMS & Improvement', 'Document Library']} />
+      <h1 className="page-title">Document Library</h1>
+      <p className="subtitle">SOPs, bench cards, forms and package inserts, with their versions and the tests they apply to.</p>
+
+      <div className="tiles">
+        <div className={`cds--tile tile-btn ${tile === 'effective' ? 'selected' : ''}`} onClick={() => pickTile('effective')}><div className="tile-label">Effective documents</div><div className="tile-value">{counts.effective}</div></div>
+        <div className={`cds--tile tile-btn ${tile === 'overdue' ? 'selected' : ''}`} onClick={() => pickTile('overdue')}><div className="tile-label">Overdue for review</div><div className="tile-value red">{counts.overdue}</div></div>
+        <div className={`cds--tile tile-btn ${tile === 'drafts' ? 'selected' : ''}`} onClick={() => pickTile('drafts')}><div className="tile-label">Drafts and scheduled</div><div className="tile-value">{counts.drafts}</div></div>
+        <div className="cds--tile tile-btn" onClick={goCoverage}><div className="tile-label">Active tests without an SOP</div><div className="tile-value">37</div></div>
+      </div>
+
+      <div className="toolbar">
+        <div className="grow"><TextInput label="Search" value={search} onChange={setSearch} placeholder="Search by code or title" /></div>
+        <SelectBox label="Type" value="" width={170} onChange={v => v && !types.includes(v) && setTypes([...types, v])} options={[['', 'Add type filter'], ...Object.entries(TYPE_LABEL)]} />
+        <SelectBox label="Lab unit" value={unit} width={170} onChange={setUnit} options={[['', 'All lab units'], ...units.map(u => [u, u])]} />
+        <SelectBox label="Applies at" value={applies} width={170} onChange={setApplies} options={[['', 'All stages'], ...Object.entries(APPLIES)]} />
+        <SelectBox label="Status" value={status} width={200} onChange={v => { setStatus(v); setTile(''); }} options={[['', 'All statuses'], ['effective', 'Effective'], ['noEffective', 'No effective version'], ['draftsScheduled', 'Drafts and scheduled'], ['soon', 'Due for review in 90 days'], ['overdue', 'Overdue for review']]} />
+        <div style={{ paddingBottom: 8 }}><Toggle on={showRetired} onChange={setShowRetired} label="Show retired" /></div>
+        <div style={{ display: 'flex', gap: 8 }}>
+          {isAdmin && <Btn kind="primary" size="md" onClick={() => setAdding(true)}>Add document</Btn>}
+        </div>
+      </div>
+      {types.length > 0 && (
+        <div style={{ background: '#fff', padding: '0.5rem 1rem', borderBottom: '1px solid #e0e0e0' }} className="chips">
+          <span className="muted" style={{ marginRight: 8 }}>Type:</span>
+          {types.map(t => <Tag key={t} kind="high-contrast" onClose={() => setTypes(types.filter(x => x !== t))}>{TYPE_LABEL[t]}</Tag>)}
+        </div>
+      )}
+      <div className="route" style={{ background: '#fff', margin: 0, padding: '4px 1rem', borderBottom: '1px solid #e0e0e0' }}>
+        URL: /qa/qms/document-library{[types.length ? 'type=' + types.join(',') : '', status ? 'status=' + status : '', showRetired ? 'retired=true' : '', expanded ? 'id=' + expanded : ''].filter(Boolean).length ? '?' + [types.length ? 'type=' + types.join(',') : '', status ? 'status=' + status : '', showRetired ? 'retired=true' : '', expanded ? 'id=' + expanded : ''].filter(Boolean).join('&') : ''}
+      </div>
+
+      <div className="cds--data-table-container" style={{ paddingTop: 0 }}>
+        <table className="cds--data-table cds--data-table--md">
+          <thead><tr>
+            <th style={{ width: 40 }}></th><th>Code</th><th>Title</th><th>Type</th><th>Lab unit</th><th>Current version</th><th>Status</th><th>Next review</th><th>Links</th>
+          </tr></thead>
+          <tbody>
+            {adding && isAdmin && (
+              <tr><td colSpan={9} style={{ padding: 0 }}>
+                <div className="inline-row" style={{ margin: 0 }}>
+                  <div className="grid2">
+                    <TextInput label="Code" value="SER-SOP-009" />
+                    <div style={{ gridColumn: 'span 2' }}><TextInput label="Title" value="Syphilis RPR card test" /></div>
+                    <SelectBox label="Type" value="SOP" onChange={() => {}} options={Object.entries(TYPE_LABEL)} width="100%" />
+                    <SelectBox label="Lab unit" value="Serology" onChange={() => {}} options={units.map(u => [u, u])} width="100%" />
+                    <SelectBox label="Applies at" value="EXAM" onChange={() => {}} options={Object.entries(APPLIES)} width="100%" />
+                    <TextInput label="Review interval (months)" value="24" />
+                    <SelectBox label="Parent SOP" value="" onChange={() => {}} options={[['', 'Not applicable for SOPs']]} width="100%" />
+                  </div>
+                  <p className="note">The document is saved with no version. Add and release a version to make it effective.</p>
+                  <div className="actions"><Btn onClick={() => setAdding(false)}>Save</Btn><Btn kind="ghost" onClick={() => setAdding(false)}>Cancel</Btn></div>
+                </div>
+              </td></tr>
+            )}
+            {rows.length === 0 && (
+              <tr><td colSpan={9} style={{ textAlign: 'center', padding: '3rem' }}>
+                <div style={{ fontSize: 16, marginBottom: 8 }}>No documents match these filters</div>
+                <Btn kind="ghost" onClick={() => { setSearch(''); setTypes([]); setUnit(''); setApplies(''); setStatus(''); setTile(''); }}>Clear filters</Btn>
+              </td></tr>
+            )}
+            {rows.map(d => {
+              const cur = currentVersion(d); const st = docStatus(d); const rt = reviewTag(d); const nr = nextReview(d);
+              const sched = d.versions.find(v => v.released && v.eff > TODAY);
+              const draft = d.versions.find(v => !v.released);
+              const open = expanded === d.id;
+              return (
+                <React.Fragment key={d.id}>
+                  <tr className={d.retired ? 'row-muted' : ''} style={open ? { background: '#e8e8e8' } : {}}>
+                    <td><button className="expand-btn" onClick={() => setExpanded(open ? null : d.id)} aria-label="Expand"><Chevron open={open}/></button></td>
+                    <td className="mono">{d.code}</td>
+                    <td>{d.title}</td>
+                    <td><Tag kind={TYPE_KIND[d.type]} size="sm">{TYPE_LABEL[d.type]}</Tag>{d.type === 'PACKAGE_INSERT' && <Tag kind="outline" size="sm">External</Tag>}</td>
+                    <td>{d.unit}</td>
+                    <td>{cur ? <span>{cur.v} <span className="muted">· {fmt(cur.eff)}</span></span> : <span className="muted">None</span>}
+                      {sched && <div><Tag kind="purple" size="sm">{sched.v} scheduled {fmt(sched.eff)}</Tag></div>}
+                      {draft && <div><Tag kind="blue" size="sm">{draft.v} draft</Tag></div>}
+                    </td>
+                    <td><Tag kind={STATUS_KIND[st]} size="sm">{st}</Tag>{d.parentRevised && <Tag kind="warm-gray" size="sm">Parent revised</Tag>}</td>
+                    <td>{nr ? fmt(nr) : <span className="muted">{d.retired ? '' : cur ? 'Not applicable' : ''}</span>}
+                      {rt === 'overdue' && <div><Tag kind="red" size="sm">Overdue</Tag></div>}
+                      {rt === 'soon' && <div><Tag kind="warm-gray" size="sm">Due soon</Tag></div>}
+                    </td>
+                    <td className="muted" style={{ fontSize: 13 }}>{d.tests.length} {d.tests.length === 1 ? 'test' : 'tests'}{d.methods.length ? `, ${d.methods.length} method` : ''}</td>
+                  </tr>
+                  {open && (
+                    <tr><td colSpan={9} style={{ padding: 0 }}>
+                      <DocDetail d={d} isAdmin={isAdmin} update={fn => update(d.id, fn)} onRetire={() => setRetireDoc(d)} onJump={code => { const t = docs.find(x => x.code === code); if (t) setExpanded(t.id); }} />
+                    </td></tr>
+                  )}
+                </React.Fragment>
+              );
+            })}
+          </tbody>
+        </table>
+        <div className="cds--pagination" style={{ background: '#fff', borderTop: '1px solid #e0e0e0', display: 'flex', justifyContent: 'space-between', padding: '0 1rem', height: 40, alignItems: 'center', fontSize: 14 }}>
+          <span>Items per page: 25</span><span>1 to {rows.length} of {rows.length} documents</span><span>Page 1 of 1</span>
+        </div>
+      </div>
+      <p className="note" style={{ marginTop: '1rem' }}>Files linked from outside OpenELIS stay in your own document store. Keep retired versions there for as long as your retention policy requires.</p>
+
+      {retireDoc && <RetireModal d={retireDoc} onClose={() => setRetireDoc(null)} onConfirm={() => { update(retireDoc.id, d => ({ ...d, retired: TODAY, retiredReason: 'Merged into HEM-SOP-004' })); setRetireDoc(null); setExpanded(null); }} />}
+    </div>
+  );
+}
+
+function DocDetail({ d, isAdmin, update, onRetire, onJump }) {
+  const [addingVersion, setAddingVersion] = useState(false);
+  const [src, setSrc] = useState('pdf');
+  const [url, setUrl] = useState('https://docs.google.com/document/d/1xHem004v31/edit');
+  const [fileErr, setFileErr] = useState(false);
+  const [reviewed, setReviewed] = useState(false);
+  const cur = currentVersion(d);
+  const nr = nextReview(d);
+  const versions = d.versions.slice().sort((a, b) => (b.eff || '9999').localeCompare(a.eff || '9999'));
+  const urlInvalid = src === 'url' && url && !/^https?:\/\//.test(url) ? 'Enter a web address starting with http:// or https://' : null;
+  const urlEditable = src === 'url' && /docs\.google\.com.*\/edit|sharepoint|onedrive.*(\/edit|\?web=1)/i.test(url);
+  const latest = released(d)[0];
+
+  return (
+    <div className="detail">
+      <div className="grid2">
+        <div className="kv"><div className="k">Code</div><div className="v mono">{d.code}</div></div>
+        <div className="kv"><div className="k">Type</div><div className="v">{TYPE_LABEL[d.type]}{d.type === 'PACKAGE_INSERT' ? ' (external)' : ''}</div></div>
+        <div className="kv"><div className="k">Lab unit</div><div className="v">{d.unit}</div></div>
+        <div className="kv"><div className="k">Applies at</div><div className="v">{d.applies.map(a => APPLIES[a]).join(', ')}</div></div>
+        {d.description && <div className="kv" style={{ gridColumn: 'span 4' }}><div className="k">Description</div><div className="v">{d.description}</div></div>}
+        {d.parent && <div className="kv"><div className="k">Parent SOP</div><div className="v"><button className="link" onClick={() => onJump(d.parent)}>{d.parent}</button></div></div>}
+        {d.children && <div className="kv"><div className="k">Bench cards and work instructions</div><div className="v">{d.children.map(c => <button key={c} className="link" style={{ marginRight: 8 }} onClick={() => onJump(c)}>{c}</button>)}</div></div>}
+        {d.retired && <div className="kv" style={{ gridColumn: 'span 2' }}><div className="k">Retired</div><div className="v">{fmt(d.retired)} · {d.retiredReason}</div></div>}
+      </div>
+      {d.parentRevised && <Notification kind="warning" title="Parent revised" sub="MIC-SOP-021 version 4.0 took effect on 1 Jul 2026, after this bench card's current version. Release a new version of this card, or mark it reviewed if it still matches." />}
+
+      <h4>Versions</h4>
+      <div className="cds--data-table-container" style={{ padding: 0, minWidth: 0 }}>
+        <table className="cds--data-table cds--data-table--sm">
+          <thead><tr><th>Version</th><th>Source</th><th>Status</th><th>Effective date</th><th>Approved by</th><th>Approval date</th><th>Change summary</th><th>Discontinued</th></tr></thead>
+          <tbody>
+            {versions.map(v => {
+              const st = versionStatus(d, v);
+              return (
+                <tr key={v.v}>
+                  <td><strong>{v.v}</strong> {v.released && <span className="lock" title="Released versions cannot be changed. Add a new version instead."><LockIcon/></span>}</td>
+                  <td>{v.src === 'pdf' ? <span>PDF · <OpenLink v={v}/> <span className="muted">{v.size}</span> <a className="link" href="#" onClick={e => e.preventDefault()} style={{ marginLeft: 6 }}>Download</a></span> : <span>Link · <OpenLink v={v}/></span>}</td>
+                  <td><Tag kind={STATUS_KIND[st]} size="sm">{st}</Tag></td>
+                  <td>{v.eff ? fmt(v.eff) : ''}</td>
+                  <td>{v.by || (d.type === 'PACKAGE_INSERT' && v.released ? <span className="muted">Manufacturer</span> : '')}</td>
+                  <td>{fmt(v.appr)}</td>
+                  <td style={{ maxWidth: 280, fontSize: 13 }}>{v.sum}</td>
+                  <td>{v.released ? fmt(discontinued(d, v)) : (isAdmin ? <span><a className="link" href="#" onClick={e => e.preventDefault()}>Edit</a> · <a className="link" href="#" onClick={e => e.preventDefault()}>Release</a> · <a className="link" href="#" style={{ color: '#da1e28' }} onClick={e => e.preventDefault()}>Discard draft</a></span> : '')}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      <div className="lock" style={{ marginTop: 6 }}><LockIcon/> Released versions cannot be changed. Add a new version instead.</div>
+
+      {isAdmin && !d.retired && !addingVersion && <div className="actions"><Btn kind="tertiary" onClick={() => setAddingVersion(true)}>Add version</Btn></div>}
+      {addingVersion && isAdmin && (
+        <div className="inline-row">
+          <div className="grid2">
+            <TextInput label="Version" value="3.1" />
+            <div style={{ gridColumn: 'span 3' }}>
+              <label className="cds--label">Source</label>
+              <div className="radio-row">
+                <label><input type="radio" checked={src === 'pdf'} onChange={() => setSrc('pdf')} /> Upload PDF</label>
+                <label><input type="radio" checked={src === 'url'} onChange={() => setSrc('url')} /> External link</label>
+              </div>
+            </div>
+          </div>
+          {src === 'pdf' ? (
+            <div>
+              <div className="dropzone">Drag a PDF here or <a className="link" href="#" onClick={e => { e.preventDefault(); setFileErr(!fileErr); }}>browse</a>. PDF only, up to 10 MB.</div>
+              {!fileErr ? <div className="file-chip">HEM-SOP-004_v3.1.pdf · 2.5 MB <Close/></div>
+                : <Notification kind="error" title="Only PDF files can be added to the Document Library" sub="HEM-SOP-004_v3.1.docx was not added." />}
+            </div>
+          ) : (
+            <div style={{ display: 'flex', gap: 8, alignItems: 'flex-end' }}>
+              <div style={{ flex: 1 }}><TextInput label="Web address" value={url} onChange={setUrl} invalid={urlInvalid} /></div>
+              <Btn kind="ghost" size="md">Test link <Launch/></Btn>
+            </div>
+          )}
+          {urlEditable && !urlInvalid && <Notification kind="warning" title="This link may point to a document that can still be edited." sub="For a released version, link to a fixed copy such as a published PDF." />}
+          <div className="grid2" style={{ marginTop: '0.75rem' }}>
+            <div style={{ gridColumn: 'span 4' }}><TextInput label="Change summary" value="Corrected the reticulocyte gating reference in section 7." /></div>
+            <TextInput label="Effective date" value="15/11/2026" helper={`Must be after ${fmt(latest ? latest.eff : '')} (version ${latest ? latest.v : ''})`} />
+            <TextInput label={d.type === 'PACKAGE_INSERT' ? 'Approved by (optional)' : 'Approved by'} value="Dr. N. Kila" />
+            <TextInput label="Approval date" value="26/09/2026" />
+          </div>
+          <p className="note">Effective date, Approved by and Approval date are required to release. Save as draft to finish later.</p>
+          <div className="actions"><Btn onClick={() => setAddingVersion(false)}>Release</Btn><Btn kind="secondary" onClick={() => setAddingVersion(false)}>Save as draft</Btn><Btn kind="ghost" onClick={() => setAddingVersion(false)}>Cancel</Btn></div>
+        </div>
+      )}
+
+      <h4>Linked tests</h4>
+      <div className="chips">
+        {d.tests.length === 0 && <span className="muted">No tests linked.</span>}
+        {d.tests.map(t => <Tag key={t} kind="gray" onClose={isAdmin ? () => update(x => ({ ...x, tests: x.tests.filter(y => y !== t) })) : null}>{t}</Tag>)}
+      </div>
+      {isAdmin && !d.retired && <div style={{ marginTop: 8 }}><Combo label="Link a test" placeholder="Type 2+ letters of a test name or local code" items={ALL_TESTS} exclude={d.tests} onPick={t => update(x => ({ ...x, tests: [...x.tests, t] }))} /></div>}
+
+      <h4>Linked methods</h4>
+      <div className="chips">
+        {d.methods.length === 0 && <span className="muted">No methods linked.</span>}
+        {d.methods.map(m => <Tag key={m} kind="gray" onClose={isAdmin ? () => update(x => ({ ...x, methods: x.methods.filter(y => y !== m) })) : null}>{m}</Tag>)}
+      </div>
+      {isAdmin && !d.retired && <div style={{ marginTop: 8 }}><Combo label="Link a method" placeholder="Type 2+ letters of a method name" items={ALL_METHODS} exclude={d.methods} onPick={m => update(x => ({ ...x, methods: [...x.methods, m] }))} /></div>}
+
+      <h4>Review</h4>
+      {d.interval ? (
+        <div className="grid2">
+          <div className="kv"><div className="k">Review interval</div><div className="v">{d.interval} months</div></div>
+          <div className="kv"><div className="k">Last reviewed</div><div className="v">{reviewed ? `${fmt(TODAY)} · you` : d.lastReviewed ? `${fmt(d.lastReviewed)} · ${d.lastReviewedBy}` : 'Never'}</div></div>
+          <div className="kv"><div className="k">Next review due</div><div className="v">{reviewed ? fmt(addMonths(TODAY, d.interval)) : nr ? fmt(nr) : 'When a version takes effect'} {!reviewed && reviewTag(d) === 'overdue' && <Tag kind="red" size="sm">Overdue</Tag>}{!reviewed && reviewTag(d) === 'soon' && <Tag kind="warm-gray" size="sm">Due soon</Tag>}</div></div>
+          <div>{isAdmin && cur && !d.retired && <Btn kind="tertiary" onClick={() => setReviewed(true)} disabled={reviewed}>Mark reviewed, no change</Btn>}</div>
+        </div>
+      ) : <div className="muted">Not applicable. {d.type === 'PACKAGE_INSERT' ? 'Package inserts are superseded when the manufacturer issues a new revision.' : 'Forms are not reviewed on a schedule.'}</div>}
+
+      <div className="actions" style={{ borderTop: '1px solid #e0e0e0', paddingTop: '1rem', marginTop: '1.25rem' }}>
+        <a className="link" href="#" onClick={e => e.preventDefault()}>View history</a>
+        <span style={{ flex: 1 }}></span>
+        {isAdmin && !d.retired && <Btn kind="ghost" onClick={() => {}}>Edit document</Btn>}
+        {isAdmin && !d.retired && <Btn kind="danger--tertiary" onClick={onRetire}>Retire</Btn>}
+        {isAdmin && d.retired && <Btn kind="tertiary" onClick={() => update(x => ({ ...x, retired: null }))}>Reactivate</Btn>}
+      </div>
+    </div>
+  );
+}
+
+function RetireModal({ d, onClose, onConfirm }) {
+  const [reason, setReason] = useState('');
+  return (
+    <div className="modal-back"><div className="modal-box">
+      <header><div className="muted">Document Library</div><h3 style={{ fontSize: 20, fontWeight: 400, margin: '4px 0 0' }}>Retire {d.code}?</h3></header>
+      <div className="body">
+        <p style={{ fontSize: 14, marginTop: 0 }}>Retired documents stay in the library and remain linked to results produced while they were in effect. Staff will no longer see them on new results.</p>
+        <TextInput label="Reason for retiring" value={reason} onChange={setReason} placeholder="For example: merged into another SOP" />
+      </div>
+      <footer><button className="cds--btn cds--btn--secondary" onClick={onClose}>Cancel</button><button className="cds--btn cds--btn--danger" disabled={!reason} onClick={onConfirm}>Retire</button></footer>
+    </div></div>
+  );
+}
+
+/* =====================================================================
+   VIEW 2: Test Coverage
+   ===================================================================== */
+const COVERAGE = [
+  ['ESR (ESR)', 'ESR', 'Hematology', 'Whole blood (EDTA)', 'Westergren', false],
+  ['Prothrombin time (PT)', 'PT', 'Hematology', 'Plasma (citrate)', 'Clotting, optical', true],
+  ['INR (INR)', 'INR', 'Hematology', 'Plasma (citrate)', 'Clotting, optical', true],
+  ['Urea (UREA)', 'UREA', 'Biochemistry', 'Serum', 'Urease GLDH', true],
+  ['Glucose, fasting (GLUF)', 'GLUF', 'Biochemistry', 'Plasma (fluoride)', 'Hexokinase', false],
+  ['HbA1c (HBA1C)', 'HBA1C', 'Biochemistry', 'Whole blood (EDTA)', 'Turbidimetric immunoassay', true],
+  ['ALT (ALT)', 'ALT', 'Biochemistry', 'Serum', 'IFCC without P5P', true],
+  ['Urine culture (UC)', 'UC', 'Microbiology', 'Urine', 'Culture, CLED', false],
+  ['AFB smear (AFB)', 'AFB', 'TB Laboratory', 'Sputum', 'Ziehl-Neelsen', false],
+  ['Syphilis RPR (RPR)', 'RPR', 'Serology', 'Serum', 'Card agglutination', true],
+];
+function Coverage({ isAdmin, goEditor, goLibrary }) {
+  const [inserts, setInserts] = useState(false);
+  const [q, setQ] = useState('');
+  const [unit, setUnit] = useState('');
+  const rows = COVERAGE.filter(r => (!q || (r[0] + r[1]).toLowerCase().includes(q.toLowerCase())) && (!unit || r[2] === unit));
+  return (
+    <div>
+      <Breadcrumb items={['Home', 'Quality Assurance', 'QMS & Improvement', 'Document Library', 'Test Coverage']} />
+      <h1 className="page-title">Test Coverage</h1>
+      <p className="subtitle">Active tests with no SOP linked directly or through their method. <button className="link" onClick={goLibrary}>Back to Document Library</button></p>
+      <div className="toolbar">
+        <div className="grow"><TextInput label="Search" value={q} onChange={setQ} placeholder="Search by test name or local code" /></div>
+        <SelectBox label="Lab unit" value={unit} onChange={setUnit} options={[['', 'All lab units'], ['Hematology', 'Hematology'], ['Biochemistry', 'Biochemistry'], ['Microbiology', 'Microbiology'], ['TB Laboratory', 'TB Laboratory'], ['Serology', 'Serology']]} />
+        <div style={{ paddingBottom: 8 }}><Toggle on={inserts} onChange={setInserts} label="Include tests without a package insert" /></div>
+      </div>
+      <div className="cds--data-table-container" style={{ paddingTop: 0 }}>
+        <table className="cds--data-table cds--data-table--md">
+          <thead><tr><th>Test</th><th>Local code</th><th>Lab unit</th><th>Sample types</th><th>Method</th><th>Missing</th><th></th></tr></thead>
+          <tbody>
+            {rows.map(r => (
+              <tr key={r[0]}>
+                <td>{r[0].replace(/ \(.*\)/, '')}</td><td className="mono">{r[1]}</td><td>{r[2]}</td><td>{r[3]}</td><td>{r[4]}</td>
+                <td><Tag kind="red" size="sm">SOP</Tag>{inserts && r[5] && <Tag kind="warm-gray" size="sm">Package insert</Tag>}</td>
+                <td>{isAdmin && <button className="link" onClick={goEditor}>Link SOP</button>}</td>
+              </tr>
+            ))}
+            {rows.length === 0 && <tr><td colSpan={7} style={{ textAlign: 'center', padding: '2rem' }}>No tests match these filters</td></tr>}
+          </tbody>
+        </table>
+        <div style={{ background: '#fff', borderTop: '1px solid #e0e0e0', display: 'flex', justifyContent: 'space-between', padding: '0 1rem', height: 40, alignItems: 'center', fontSize: 14 }}>
+          <span>Items per page: 25</span><span>1 to {rows.length} of 37 tests</span><span>Page 1 of 2</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* =====================================================================
+   VIEW 3: Test Catalog editor, Documents section
+   ===================================================================== */
+function TestEditorDocs({ isAdmin, docs }) {
+  const initial = ['HEM-SOP-004', 'HEM-BC-004A', 'PI-XN-550', 'PRE-SOP-001'];
+  const [linked, setLinked] = useState(initial);
+  const sections = ['Basic Info', 'Sample & Results', 'Methods', 'Documents', 'Ranges', 'QC Targets', 'Storage', 'Panels', 'Labels', 'Terminology', 'Reagents', 'Analyzers', 'Alerts', 'Accreditation', 'Reflex & Calculated', 'Localization', 'Display Order'];
+  const viaMethod = [{ code: 'HEM-SOP-010', title: 'Automated haematology analyser: maintenance and calibration', type: 'SOP', v: '1.2', eff: '2025-05-05', method: 'Automated haematology analyser' }];
+  const direct = linked.map(c => docs.find(d => d.code === c)).filter(Boolean);
+  const available = docs.filter(d => !d.retired && !linked.includes(d.code)).map(d => `${d.code} · ${d.title}`);
+  return (
+    <div>
+      <Breadcrumb items={['Home', 'Admin Management', 'Test Catalog', 'Full Blood Count', 'Documents']} />
+      <h1 className="page-title">Full Blood Count</h1>
+      <p className="subtitle">Local code FBC · Hematology · Whole blood (EDTA) · Method: Automated haematology analyser</p>
+      <div className="editor-shell">
+        <div className="editor-nav">{sections.map(s => <div key={s} className={s === 'Documents' ? 'active' : ''}>{s}</div>)}</div>
+        <div className="editor-body">
+          <h2 style={{ fontSize: 20, fontWeight: 400, margin: '0 0 0.25rem' }}>Documents</h2>
+          <p className="note" style={{ marginTop: 0, marginBottom: '1rem' }}>Documents staff can open from Results Entry and Validation for this test. Forms are listed here but not shown on results.</p>
+          <div className="cds--data-table-container" style={{ padding: 0 }}>
+            <table className="cds--data-table cds--data-table--md">
+              <thead><tr><th>Code</th><th>Title</th><th>Type</th><th>Current version</th><th>Status</th><th>Linked via</th><th></th></tr></thead>
+              <tbody>
+                {direct.map(d => { const cur = currentVersion(d); return (
+                  <tr key={d.code}>
+                    <td className="mono">{d.code}</td><td>{d.title}</td>
+                    <td><Tag kind={TYPE_KIND[d.type]} size="sm">{TYPE_LABEL[d.type]}</Tag></td>
+                    <td style={{ whiteSpace: 'nowrap' }}>{cur ? `${cur.v} · ${fmt(cur.eff)}` : 'None'}</td>
+                    <td><Tag kind={STATUS_KIND[docStatus(d)]} size="sm">{docStatus(d)}</Tag></td>
+                    <td>This test</td>
+                    <td style={{ whiteSpace: 'nowrap' }}>{cur && <OpenLink v={cur}/>}{isAdmin && <button className="link" style={{ marginLeft: 12 }} onClick={() => setLinked(linked.filter(x => x !== d.code))}>Unlink</button>}</td>
+                  </tr>); })}
+                {viaMethod.map(m => (
+                  <tr key={m.code}>
+                    <td className="mono">{m.code}</td><td>{m.title}</td><td><Tag kind="blue" size="sm">SOP</Tag></td>
+                    <td style={{ whiteSpace: 'nowrap' }}>{m.v} · {fmt(m.eff)}</td><td><Tag kind="green" size="sm">Effective</Tag></td>
+                    <td>Method: {m.method}<div className="muted">Linked through the method. Change it in the Document Library.</div></td>
+                    <td><OpenLink v={{ src: 'pdf', file: 'HEM-SOP-010_v1.2.pdf' }}/></td>
+                  </tr>
+                ))}
+                {direct.length === 0 && viaMethod.length === 0 && <tr><td colSpan={7} style={{ padding: '2rem', textAlign: 'center' }}>No documents are linked to this test.</td></tr>}
+              </tbody>
+            </table>
+          </div>
+          {isAdmin && <div style={{ marginTop: '1rem' }}><Combo label="Link a document" placeholder="Type 2+ letters of a code or title" items={available} onPick={v => setLinked([...linked, v.split(' · ')[0]])} /></div>}
+          <div className="route">Route: /MasterListsPage/TestCatalogEditor/&lt;testId&gt;/documents</div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* =====================================================================
+   VIEWS 4 and 5: Results Entry and Validation expanded panel
+   ===================================================================== */
+function RZSection({ title, summary, open, onToggle, children, highlight }) {
+  return (
+    <div className="rz-section" style={highlight ? { outline: '2px solid #0f62fe', outlineOffset: -2 } : {}}>
+      <div className="rz-head" onClick={onToggle}><Chevron open={open}/><strong>{title}</strong><span className="summary">{summary}</span></div>
+      {open && <div className="rz-body">{children}</div>}
+    </div>
+  );
+}
+function ProceduresTable({ rows }) {
+  return (
+    <table className="cds--data-table cds--data-table--sm" style={{ background: '#fff' }}>
+      <thead><tr><th>Code</th><th>Title</th><th>Type</th><th>Version</th><th></th></tr></thead>
+      <tbody>
+        {rows.map(r => (
+          <tr key={r.code}>
+            <td className="mono">{r.code}</td>
+            <td>{r.title}{r.note && <div>{r.note}</div>}</td>
+            <td><Tag kind={TYPE_KIND[r.type]} size="sm">{TYPE_LABEL[r.type]}</Tag></td>
+            <td>{r.v} <span className="muted">· Effective {fmt(r.eff)}</span></td>
+            <td style={{ whiteSpace: 'nowrap' }}><OpenLink v={{ src: 'pdf', file: r.code }}/>{r.current && <span style={{ marginLeft: 12 }}><OpenLink v={{ src: 'pdf', file: r.code }} label="Open current"/></span>}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+function ResultsEntry({ docs }) {
+  const [method, setMethod] = useState('Enzymatic creatinine');
+  const [openS, setOpenS] = useState({ procedures: true });
+  const tog = k => setOpenS(s => ({ ...s, [k]: !s[k] }));
+  const crea = docs.find(d => d.code === 'CHEM-SOP-012');
+  const pre = docs.find(d => d.code === 'PRE-SOP-001');
+  const base = [
+    { code: 'CHEM-SOP-012', title: crea.title, type: 'SOP', v: currentVersion(crea).v, eff: currentVersion(crea).eff, via: 'test' },
+    { code: 'PI-CREA-ENZ', title: 'Creatinine plus ver.2 (CREP2) package insert', type: 'PACKAGE_INSERT', v: 'V 13.0', eff: '2026-08-20', via: 'test' },
+    { code: 'PRE-SOP-001', title: pre.title, type: 'SOP', v: '1.3', eff: '2024-08-01', via: 'test' },
+  ];
+  const jaffe = [{ code: 'CHEM-SOP-015', title: 'Jaffe kinetic creatinine: interference checks', type: 'WORK_INSTRUCTION', v: '2.0', eff: '2024-02-12', via: 'method' }];
+  const rows = method === 'Jaffe kinetic' ? [...base, ...jaffe] : base;
+  const summary = `${rows.length} procedures: ${rows.slice(0, 3).map(r => `${r.code} ${/^[0-9]/.test(r.v) ? 'v' + r.v : r.v}`).join(', ')}`;
+  return (
+    <div>
+      <Breadcrumb items={['Home', 'Results', 'By Unit', 'Biochemistry']} />
+      <h1 className="page-title">Results Entry · Biochemistry</h1>
+      <p className="subtitle">Worklist for 26 Sep 2026. One row expanded to show the new Procedures section in the reference zone.</p>
+      <div className="cds--data-table-container" style={{ padding: 0 }}>
+        <table className="cds--data-table cds--data-table--md">
+          <thead><tr><th style={{ width: 40 }}></th><th>Lab number</th><th>Patient</th><th>Test</th><th>Result</th><th>Range</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td></td><td className="mono">CPHL-26-018342</td><td>Kaupa, Joseph</td><td>Sodium</td><td>138 mmol/L</td><td>135 to 145</td><td><Tag kind="purple" size="sm">Awaiting entry</Tag></td></tr>
+            <tr style={{ background: '#e8e8e8' }}><td><Chevron open/></td><td className="mono">CPHL-26-018342</td><td>Kaupa, Joseph</td><td>Creatinine</td><td>142 µmol/L</td><td>62 to 115</td><td><Tag kind="blue" size="sm">In progress</Tag></td></tr>
+            <tr><td colSpan={7} style={{ padding: 0 }}>
+              <div className="panel">
+                <div className="context-strip"><strong>Kaupa, Joseph</strong><span>M · 54 y</span><span>Creatinine</span><span>Sample kind: Patient</span></div>
+                <div className="workzone">
+                  <div><div className="cds--label">Result</div><div className="result-value">142 <span style={{ fontSize: 14 }}>µmol/L</span> <Tag kind="red" size="sm">High</Tag></div><div className="muted">Reference range: 62 to 115 µmol/L</div></div>
+                  <div>
+                    <SelectBox label="Method" value={method} width={280} onChange={setMethod} options={[['Enzymatic creatinine', 'Enzymatic creatinine'], ['Jaffe kinetic', 'Jaffe kinetic']]} />
+                    <div style={{ marginTop: 8 }}><SelectBox label="Analyzer" value="c311" width={280} onChange={() => {}} options={[['c311', 'Cobas c 311 (BIO-01)']]} /></div>
+                    <div className="pnote">Preview note: change the method to Jaffe kinetic to see the Procedures list update.</div>
+                  </div>
+                </div>
+                <div className="rz-section"><div className="rz-head"><Chevron/><strong>Reagents & QC</strong><span className="summary">Lot CREP2 58321601 · QC passed 07:42</span></div></div>
+                <div className="zone-label">Reference <Tag kind="blue" size="sm">Layout remembered</Tag><button className="link" style={{ fontSize: 12 }}>Reset layout</button></div>
+                <RZSection title="Procedures" summary={summary} open={openS.procedures} onToggle={() => tog('procedures')} highlight>
+                  <ProceduresTable rows={rows} />
+                  <p className="pnote">Preview note: unsaved result, so the versions in effect today are shown. Pre-examination SOPs are listed after examination documents.</p>
+                </RZSection>
+                <RZSection title="Order info" summary="Dr. P. Mond · Routine · Port Moresby General Hospital, Ward 5A" open={openS.o} onToggle={() => tog('o')}><div className="pnote">Existing section, unchanged.</div></RZSection>
+                <RZSection title="Storage" summary="Rack B-12, position 34" open={openS.s} onToggle={() => tog('s')}><div className="pnote">Existing section, unchanged.</div></RZSection>
+                <RZSection title="Attachments" summary="1 attachment" open={openS.a} onToggle={() => tog('a')}><div className="pnote">Existing section, unchanged.</div></RZSection>
+                <RZSection title="History" summary="Entered 26 Sep 2026 09:14 by L. Gima" open={openS.h} onToggle={() => tog('h')}><div className="pnote">Existing section, unchanged.</div></RZSection>
+              </div>
+            </td></tr>
+            <tr><td></td><td className="mono">CPHL-26-018355</td><td>Wari, Grace</td><td>Creatinine</td><td></td><td>44 to 80</td><td><Tag kind="purple" size="sm">Awaiting entry</Tag></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+function Validation({ docs }) {
+  const [openS, setOpenS] = useState({ procedures: true });
+  const tog = k => setOpenS(s => ({ ...s, [k]: !s[k] }));
+  const crea = docs.find(d => d.code === 'CHEM-SOP-012');
+  const resultDate = '2026-08-12';
+  const then = currentVersion(crea, resultDate); const now = currentVersion(crea);
+  const rows = [
+    { code: 'CHEM-SOP-012', title: crea.title, type: 'SOP', v: then.v, eff: then.eff, current: true, note: <Tag kind="warm-gray" size="sm">Newer version in effect: {now.v}</Tag> },
+    { code: 'PI-CREA-JAF', title: 'Creatinine Jaffé Gen.2 (CREJ2) package insert', type: 'PACKAGE_INSERT', v: 'V 11.0', eff: '2023-01-09' },
+    { code: 'CHEM-SOP-019', title: 'Delta checks and critical calls for renal tests', type: 'SOP', v: '1.0', eff: '2026-09-10', note: <Tag kind="gray" size="sm">Not in effect on {fmt(resultDate)}</Tag> },
+    { code: 'PRE-SOP-001', title: 'Venous blood collection and tube order of draw', type: 'SOP', v: '1.3', eff: '2024-08-01' },
+  ];
+  return (
+    <div>
+      <Breadcrumb items={['Home', 'Validation', 'Routine']} />
+      <h1 className="page-title">Validation · Biochemistry</h1>
+      <p className="subtitle">A result completed on 12 Aug 2026 reviewed today (26 Sep 2026). Versions shown are the ones in effect on the result date.</p>
+      <div className="cds--data-table-container" style={{ padding: 0 }}>
+        <table className="cds--data-table cds--data-table--md">
+          <thead><tr><th style={{ width: 40 }}></th><th>Lab number</th><th>Patient</th><th>Test</th><th>Result</th><th>Completed</th><th>Entered by</th></tr></thead>
+          <tbody>
+            <tr style={{ background: '#e8e8e8' }}><td><Chevron open/></td><td className="mono">CPHL-26-014077</td><td>Morea, Helen</td><td>Creatinine</td><td>96 µmol/L</td><td>12 Aug 2026</td><td>P. Kora</td></tr>
+            <tr><td colSpan={7} style={{ padding: 0 }}>
+              <div className="panel">
+                <div className="context-strip"><strong>Morea, Helen</strong><span>F · 61 y</span><span>Creatinine</span><span>Method: Jaffe kinetic</span></div>
+                <div className="workzone">
+                  <div><div className="cds--label">Result</div><div className="result-value">96 <span style={{ fontSize: 14 }}>µmol/L</span> <Tag kind="red" size="sm">High</Tag></div><div className="muted">Reference range: 44 to 80 µmol/L</div></div>
+                  <div className="muted" style={{ alignSelf: 'center' }}>Validation actions are unchanged and omitted here.</div>
+                </div>
+                <div className="zone-label">Reference</div>
+                <RZSection title="Procedures" summary="4 procedures: CHEM-SOP-012 v3.1, PI-CREA-JAF V 11.0, CHEM-SOP-019 v1.0 (1 newer version in effect)" open={openS.procedures} onToggle={() => tog('procedures')} highlight>
+                  <ProceduresTable rows={rows} />
+                  <p className="pnote">Preview note: this result was produced under CHEM-SOP-012 version 3.1 (Jaffe method). Version 4.0 took effect on 1 Sep 2026 and changed the method to enzymatic. CHEM-SOP-019 did not exist on the result date, so its first released version is shown.</p>
+                </RZSection>
+                <RZSection title="Order info" summary="Dr. A. Siaguru · Routine · Gerehu Clinic" open={openS.o} onToggle={() => tog('o')}><div className="pnote">Existing section, unchanged.</div></RZSection>
+                <RZSection title="History" summary="Entered 12 Aug 2026 10:02 by P. Kora" open={openS.h} onToggle={() => tog('h')}><div className="pnote">Existing section, unchanged.</div></RZSection>
+              </div>
+            </td></tr>
+            <tr><td></td><td className="mono">CPHL-26-014091</td><td>Tamarua, Peter</td><td>Urea</td><td>7.9 mmol/L</td><td>12 Aug 2026</td><td>P. Kora</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+/* =====================================================================
+   VIEW 6: Import Catalog (CSV) preview with the new domains
+   ===================================================================== */
+function ImportPreview() {
+  const [showSkips, setShowSkips] = useState(true);
+  return (
+    <div>
+      <Breadcrumb items={['Home', 'Admin Management', 'Test Catalog', 'Import Catalog (CSV)']} />
+      <h1 className="page-title">Import Catalog (CSV)</h1>
+      <p className="subtitle">Preview of a national document set and a national accreditation profile. Preview runs every row against the live database and rolls back, so the plan below is what Apply will do.</p>
+      <div className="cds--data-table-container" style={{ padding: 0 }}>
+        <table className="cds--data-table cds--data-table--md">
+          <thead><tr><th>File</th><th>Domain</th><th>Rows</th><th>Created</th><th>Updated</th><th>Skipped</th><th>Queued for decision</th></tr></thead>
+          <tbody>
+            <tr><td className="mono">documents-png-national.csv</td><td>documents</td><td>148</td><td>146</td><td>2</td><td>0</td><td>1</td></tr>
+            <tr><td className="mono">document-versions-png-national.csv</td><td>document-versions</td><td>402</td><td>397</td><td>2</td><td><Tag kind="red" size="sm">3</Tag></td><td>0</td></tr>
+            <tr><td className="mono">accreditation-profiles-png-nab.csv</td><td>accreditation-profiles</td><td>1</td><td>1</td><td>0</td><td>0</td><td>0</td></tr>
+            <tr><td className="mono">accreditation-profile-items-png-nab.csv</td><td>accreditation-profile-items</td><td>146</td><td>145</td><td>0</td><td><Tag kind="red" size="sm">1</Tag></td><td>0</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h4 style={{ margin: '1.5rem 0 0.5rem', fontSize: 14 }}><button className="link" onClick={() => setShowSkips(!showSkips)}><Chevron open={showSkips}/> Skipped rows (4)</button></h4>
+      {showSkips && (
+        <div className="cds--data-table-container" style={{ padding: 0 }}>
+          <table className="cds--data-table cds--data-table--sm">
+            <thead><tr><th>File</th><th>Line</th><th>Row</th><th>Reason</th></tr></thead>
+            <tbody>
+              <tr><td className="mono">document-versions-png-national.csv</td><td>57</td><td className="mono">HEM-SOP-004, 2.0</td><td>Released version is locked; add a new version (file differs from the stored file)</td></tr>
+              <tr><td className="mono">document-versions-png-national.csv</td><td>212</td><td className="mono">MIC-SOP-030, 1.0</td><td>File not found: MIC-SOP-030_v1.0.pdf is not in document-files/png-national/</td></tr>
+              <tr><td className="mono">document-versions-png-national.csv</td><td>331</td><td className="mono">SER-SOP-008, 1.0</td><td>Effective date 2026-02-30 is not a valid date (yyyy-MM-dd)</td></tr>
+              <tr><td className="mono">accreditation-profile-items-png-nab.csv</td><td>9</td><td className="mono">SLIPTA, V3, 8.21</td><td>Profile version in use; publish a new version (SLIPTA 2027 uses WHO AFRO SLIPTA V3)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      )}
+      <h4 style={{ margin: '1.5rem 0 0.5rem', fontSize: 14 }}>Decision queue</h4>
+      <div className="cds--data-table-container" style={{ padding: 0 }}>
+        <table className="cds--data-table cds--data-table--sm">
+          <thead><tr><th>File</th><th>Line</th><th>Document</th><th>Unmatched value</th><th>Candidates</th></tr></thead>
+          <tbody><tr><td className="mono">documents-png-national.csv</td><td>88</td><td className="mono">TB-SOP-007</td><td>test "LF-LAM"</td><td>TB LAM, urine (TBLAM) · Lateral flow LAM (LFLAM)</td></tr></tbody>
+        </table>
+      </div>
+      <Notification kind="info" title="PDFs are not uploaded on this page." sub="Files referenced in the file column must already be in configs/configuration/document-files/<instance>/ from the distro." />
+      <div className="actions"><Btn size="md">Apply</Btn><Btn kind="secondary" size="md">Cancel</Btn></div>
+      <h4 style={{ margin: '2rem 0 0.5rem', fontSize: 14 }}>Example rows</h4>
+      <pre className="mono" style={{ background: '#fff', padding: '1rem', overflow: 'auto', fontSize: 12, border: '1px solid #e0e0e0' }}>{`documents-png-national.csv
+documentCode,title,documentType,labUnit,appliesAt,parentDocumentCode,reviewIntervalMonths,tests,methods,localization:fr
+HEM-SOP-004,Full blood count on the Sysmex XN-550,SOP,Hematology,EXAM,,24,FBC|RETIC,,Numération formule sanguine sur Sysmex XN-550
+HEM-BC-004A,FBC bench card: start-up QC and flags,BENCH_CARD,Hematology,EXAM,HEM-SOP-004,24,FBC,,
+PI-XN-550,Sysmex XN-550 instructions for use,PACKAGE_INSERT,Hematology,EXAM,,,FBC|RETIC,,
+
+document-versions-png-national.csv
+documentCode,versionLabel,url,file,status,effectiveDate,approvedBy,approvalDate,changeSummary
+HEM-SOP-004,2.0,,HEM-SOP-004_v2.0.pdf,RELEASED,2025-03-01,Dr. N. Kila,2025-02-18,Rewritten for XN-550
+HEM-SOP-004,3.0,,HEM-SOP-004_v3.0.pdf,RELEASED,2026-10-01,Dr. N. Kila,2026-09-20,Smear review on new WBC flag
+PI-XN-550,Rev. 12,https://intranet.cphl.health.gov.pg/qms/inserts/XN-550_IFU_Rev12.pdf,,RELEASED,2024-11-04,,,`}</pre>
+    </div>
+  );
+}
+
+/* =====================================================================
+   PART B: ACCREDITATION READINESS
+   ===================================================================== */
+const daysBetween = (a, b) => Math.round((new Date(b + 'T00:00:00') - new Date(a + 'T00:00:00')) / 86400000);
+
+/* SLIPTA V3 score sheet: 12 sections, 373 points. Item labels are short illustrative
+   paraphrases; the shipped profile carries the published question text. */
+const SLIPTA_SECTIONS = [
+  [1, 'Documents and Records', 22, ['Legal entity documented', 'Quality manual', 'Document control procedure', 'Master list of controlled documents', 'Document review and approval', 'Obsolete documents withdrawn', 'Records retention and storage', 'Records protected from alteration'], [3,3,3,3,3,3,2,2]],
+  [2, 'Organisation and Leadership', 26, ['Organisational chart', 'Laboratory director responsibilities', 'Quality policy and objectives', 'Quality manager appointed', 'Management review held', 'Risks and opportunities assessed', 'Communication with staff', 'Impartiality and ethical conduct', 'Confidentiality agreements'], [3,3,3,3,3,3,3,3,2]],
+  [3, 'Personnel Management', 34, ['Job descriptions', 'Personnel files complete', 'Qualifications verified', 'Orientation of new staff', 'Training plan', 'Training records', 'Competency assessment', 'Continuing education', 'Performance appraisal', 'Staff health and vaccination', 'Authorisation to perform tests', 'Staff meetings recorded'], [3,3,3,3,3,3,3,3,3,3,2,2]],
+  [4, 'Customer Focus', 24, ['Laboratory handbook for users', 'Service agreements', 'Customer satisfaction survey', 'Complaints handled', 'Advisory services', 'Communication of delays', 'Turnaround times communicated', 'Patient information leaflets'], [3,3,3,3,3,3,3,3]],
+  [5, 'Equipment Management', 44, ['Equipment inventory', 'Equipment acceptance testing', 'Equipment records', 'Preventive maintenance plan', 'Maintenance records', 'Calibration programme', 'Calibration certificates current', 'Response to equipment malfunction', 'Service contracts', 'Equipment labelled with status', 'Metrological traceability', 'Temperature monitoring', 'Pipette calibration', 'Centrifuge checks', 'Backup equipment arrangements'], [3,3,3,3,3,3,3,3,3,3,3,3,3,3,2]],
+  [6, 'Assessment', 24, ['Internal audit programme', 'Internal audits performed', 'Audit findings followed up', 'External assessments recorded', 'Quality indicators defined', 'Quality indicators monitored', 'Risk assessment reviewed', 'Management review inputs complete'], [3,3,3,3,3,3,3,3]],
+  [7, 'Supplier and Inventory Management', 27, ['Approved supplier list', 'Supplier evaluation', 'Purchasing procedure', 'Inventory system', 'Stock-outs recorded', 'Reagent receipt and inspection', 'Lot-to-lot verification', 'Expiry dates monitored', 'Storage conditions'], [3,3,3,3,3,3,3,3,3]],
+  [8, 'Process Management', 71, ['Request form content', 'Patient identification', 'Sample collection instructions', 'Sample transport', 'Sample acceptance and rejection criteria', 'Sample receipt logged', 'Sample storage and retention', 'Method verification', 'Method validation', 'Measurement uncertainty', 'Biological reference intervals', 'Examination procedures available at the bench', 'Reagent preparation recorded', 'Internal quality control performed', 'QC rules defined', 'QC reviewed before release', 'Corrective action on QC failure', 'Inter-laboratory comparison', 'Comparability between methods', 'EQA procedure', 'Participation in external quality assessment', 'EQA results reviewed', 'Result review and release', 'Report content and amended reports'], [3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,2]],
+  [9, 'Information Management', 24, ['Information system validated', 'Access rights controlled', 'Data backup', 'Downtime procedure', 'Result transcription checks', 'Interface verification', 'Data confidentiality', 'Report archive'], [3,3,3,3,3,3,3,3]],
+  [10, 'Nonconforming Events', 13, ['Nonconforming event procedure', 'Events recorded', 'Root cause analysis', 'Corrective action', 'Effectiveness verified'], [3,3,3,2,2]],
+  [11, 'Continual Improvement', 7, ['Improvement projects', 'Preventive actions', 'Staff suggestions considered'], [3,2,2]],
+  [12, 'Facilities and Safety', 57, ['Floor plan and workflow', 'Adequate space', 'Separation of incompatible activities', 'Environmental conditions monitored', 'Clean and dirty areas', 'Biosafety manual', 'Biosafety cabinet certified', 'Personal protective equipment', 'Waste management', 'Spill kits', 'Fire safety', 'Chemical safety data sheets', 'Safety training', 'Incident reporting', 'Eye wash and shower', 'Sharps disposal', 'Restricted access', 'Emergency exits', 'Safety officer appointed'], [3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3]],
+];
+const LEVELS = [['1 star', 55], ['2 stars', 65], ['3 stars', 75], ['4 stars', 85], ['5 stars', 95]];
+const SLIPTA_TOTAL = 373; const SLIPTA_POINTS = [206, 241, 278, 315, 353]; /* V3 score sheet points table */
+const SCORERS = ['M. Tau', 'R. Gene', 'Dr. N. Kila', 'S. Pokana', 'J. Kaupa'];
+const EVIDENCE_POOL = {
+  1: [{ kind: 'DOCUMENT', title: 'QA-SOP-002 Document control', code: 'QA-SOP-002' }],
+  3: [{ kind: 'FILE', title: 'Training matrix 2026.pdf' }],
+  5: [{ kind: 'RECORD', title: 'CAPA-2026-014 Pipette calibration overdue', rtype: 'CAPA' }, { kind: 'FILE', title: 'Calibration certificates 2026.pdf' }],
+  6: [{ kind: 'FILE', title: 'Internal audit report, May 2026.pdf' }],
+  8: [{ kind: 'DOCUMENT', title: 'PRE-SOP-001 Specimen collection and transport', code: 'PRE-SOP-001' }, { kind: 'DOCUMENT', title: 'HEM-SOP-004 Full blood count on the Sysmex XN-550', code: 'HEM-SOP-004' }, { kind: 'DOCUMENT', title: 'CHEM-SOP-015 Electrolytes on the Architect c4000', code: 'CHEM-SOP-015' }, { kind: 'DOCUMENT', title: 'MIC-SOP-021 Blood culture processing', code: 'MIC-SOP-021' }, { kind: 'FILE', title: 'QC summary, August 2026.pdf' }, { kind: 'DOCUMENT', title: 'SER-SOP-008 HIV rapid testing algorithm', code: 'SER-SOP-008' }, { kind: 'FILE', title: 'Method verification summary 2026.pdf' }],
+  2: [{ kind: 'FILE', title: 'Organisational chart, Jan 2026.pdf' }, { kind: 'FILE', title: 'Management review minutes, Mar 2026.pdf' }],
+  4: [{ kind: 'FILE', title: 'Customer survey results 2026.pdf' }, { kind: 'LINK', title: 'Laboratory user handbook (intranet)' }],
+  7: [{ kind: 'FILE', title: 'Approved supplier list, rev 4.pdf' }, { kind: 'FILE', title: 'Stock card audit, Q2 2026.pdf' }],
+  9: [{ kind: 'FILE', title: 'LIS validation report 2025.pdf' }, { kind: 'FILE', title: 'Backup restore test log.pdf' }],
+  11: [{ kind: 'FILE', title: 'Quality improvement project: TAT.pdf' }],
+  10: [{ kind: 'RECORD', title: 'NCE register, Q3 2026', rtype: 'NCE' }],
+  12: [{ kind: 'LINK', title: 'Biosafety cabinet certificate (vendor portal)' }],
+};
+function hash(s) { let n = 0; for (let i = 0; i < s.length; i++) n = n * 31 + s.charCodeAt(i); const x = Math.sin(n % 100000 + 1) * 43758.5453; return x - Math.floor(x); }
+function buildSliptaItems() {
+  const items = [];
+  SLIPTA_SECTIONS.forEach(([n, , , names, pts]) => {
+    names.forEach((name, i) => {
+      const ref = `${n}.${i + 1}`;
+      const r = hash('slipta' + ref);
+      let score = r < 0.74 ? 'YES' : r < 0.85 ? 'PARTIAL' : r < 0.90 ? 'NO' : r < 0.925 ? 'NA' : 'NONE';
+      if (ref === '1.1') score = 'YES';
+      if (ref === '8.21') score = 'YES';
+      if (ref === '8.12') score = 'YES';
+      if (ref === '1.3') score = 'YES';
+      const reviewed = score === 'NONE' ? null : (hash('rv' + ref) < 0.08 ? '2025-07-' + String(10 + (i % 18)).padStart(2, '0') : '2026-0' + (3 + (i % 6)) + '-' + String(5 + (i % 20)).padStart(2, '0'));
+      const pool = EVIDENCE_POOL[n] || [{ kind: 'FILE', title: `${SLIPTA_SECTIONS[n - 1][1]} evidence.pdf` }];
+      const ev = score === 'YES' || (score === 'PARTIAL' && r > 0.78) ? [pool[i % pool.length], ...(i % 3 === 0 && pool.length > 1 ? [pool[(i + 1) % pool.length]] : [])] : [];
+      const it = { ref, sec: n, text: name, kind: 'CHECKLIST', pts: pts[i], score, comment: score === 'PARTIAL' ? 'In place but not yet consistently recorded on all benches.' : score === 'NO' ? 'Not yet in place; CAPA raised.' : score === 'NA' ? 'Not applicable: this activity is not performed at this laboratory.' : '', reviewed, by: SCORERS[i % SCORERS.length], interval: 12, evidence: ev.map((e, k) => ({ ...e, id: ref + '-' + k, added: reviewed || TODAY, addedBy: SCORERS[i % SCORERS.length] })), capas: score === 'NO' ? ['CAPA-2026-' + String(20 + n).padStart(3, '0')] : [] };
+      items.push(it);
+    });
+  });
+  const p = items.find(x => x.ref === '1.2');
+  p.sub = [
+    { ref: '1.2a', text: 'Quality policy stated', score: 'YES' },
+    { ref: '1.2b', text: 'Scope of services described', score: 'YES' },
+    { ref: '1.2c', text: 'Structure of the documentation described', score: 'PARTIAL' },
+  ];
+  p.score = 'SUB';
+  const e = items.find(x => x.ref === '8.21');
+  e.guidance = 'Participation must cover every test the laboratory performs, through a proficiency-testing scheme or an approved alternative.';
+  e.suggested = 'EQA enrolment and the last cycle results';
+  e.suggestedLink = 'EQA › Lab performance';
+  e.evidence = [{ id: 'e821', kind: 'RECORD', rtype: 'EQA', title: 'EQA enrolment: WHO malaria microscopy, NHLS haematology, CDC HIV', added: '2026-06-02', addedBy: 'R. Gene' }];
+  e.reviewed = '2026-06-02';
+  const d = items.find(x => x.ref === '1.3');
+  d.evidence = [{ id: 'e13', kind: 'DOCUMENT', code: 'CHEM-SOP-011', title: 'CHEM-SOP-011 Creatinine (enzymatic)', added: '2025-11-02', addedBy: 'M. Tau', docOverdue: true }];
+  d.reviewed = '2025-11-02';
+  const b = items.find(x => x.ref === '8.12');
+  b.evidence = [{ id: 'e812a', kind: 'DOCUMENT', code: 'HEM-SOP-004', title: 'HEM-SOP-004 Full blood count on the Sysmex XN-550', added: '2026-04-11', addedBy: 'M. Tau' }, { id: 'e812b', kind: 'DOCUMENT', code: 'MIC-SOP-021', title: 'MIC-SOP-021 Blood culture processing', added: '2026-04-11', addedBy: 'M. Tau' }, { id: 'e812c', kind: 'DOCUMENT', code: 'TB-SOP-003', title: 'TB-SOP-003 GeneXpert MTB/RIF Ultra', added: '2026-04-11', addedBy: 'M. Tau' }];
+  b.reviewed = '2026-04-11';
+  return items;
+}
+const LAB_INDICATORS = [
+  { ref: 'L.1', sec: 13, lab: true, kind: 'INDICATOR', text: 'QC in control: instruments in control', metric: 'QC_IN_CONTROL', unit: '%', dir: 'HIGHER', value: 94, target: 95, action: 90, period: 'Last 30 days', src: 'QA › QC › Dashboard', pts: 0 },
+  { ref: 'L.2', sec: 13, lab: true, kind: 'INDICATOR', text: 'EQA acceptance rate: results graded acceptable', metric: 'EQA_PERFORMANCE', unit: '%', dir: 'HIGHER', value: 92, target: 90, action: 80, period: 'Last 90 days (46 of 50 graded)', src: 'EQA › Lab performance', pts: 0 },
+  { ref: 'L.10', sec: 13, lab: true, kind: 'INDICATOR', text: 'Troponin turnaround time, median (order to validation)', metric: 'TAT_TEST', testName: 'Troponin', unit: ' min', dir: 'LOWER', value: 47, target: 50, action: 62, period: 'Last 90 days', src: 'Reports › Turnaround time', pts: 0, mapped: null },
+  { ref: 'L.3', sec: 13, lab: true, kind: 'INDICATOR', text: 'Mean turnaround time', metric: 'TAT', unit: 'h', dir: 'LOWER', value: 5.1, target: 4, action: 6, period: 'Last 90 days', src: 'QA › Quality Indicators › TAT', pts: 0, qi: 6 },
+  { ref: 'L.4', sec: 13, lab: true, kind: 'INDICATOR', text: 'Specimen rejection rate', metric: 'REJECTION', unit: '%', dir: 'LOWER', value: 1.6, target: 2, action: 3, period: 'Last 90 days', src: 'QA › Quality Indicators › Rejection', pts: 0, qi: 2 },
+  { ref: 'L.5', sec: 13, lab: true, kind: 'INDICATOR', text: 'Critical result callback compliance', metric: 'CALLBACK', unit: '%', dir: 'HIGHER', value: 97, target: 98, action: 95, period: 'Last 90 days', src: 'QA › Quality Indicators › Callback', pts: 0, qi: 100 },
+  { ref: 'L.6', sec: 13, lab: true, kind: 'INDICATOR', text: 'Critical NCEs pending acknowledgement', metric: 'NCE_CRITICAL_PENDING', unit: '', dir: 'LOWER', value: 0, target: 0, action: 2, period: 'Now', src: 'QA › QMS › NCE Register', pts: 0 },
+  { ref: 'L.7', sec: 13, lab: true, kind: 'INDICATOR', text: 'Documents overdue for review', metric: 'DOCS_OVERDUE', unit: '', dir: 'LOWER', value: 2, target: 0, action: 3, period: 'Now', src: 'QA › QMS › Document Library', pts: 0 },
+  { ref: 'L.8', sec: 13, lab: true, kind: 'INDICATOR', text: 'Instruments out of service or with an overdue check', metric: 'INSTRUMENTS_OUT', unit: '', dir: 'LOWER', value: null, target: 0, action: 1, period: 'Now', src: 'Instruments (not built yet)', pts: 0, unavailable: true },
+  { ref: 'L.9', sec: 13, lab: true, kind: 'MEASURED', text: 'Blood culture contamination rate', unit: '%', dir: 'LOWER', value: 2.4, target: 3, action: 5, period: '1 Jun to 31 Aug 2026', src: 'Entered by R. Gene, 3 Sep 2026', pts: 0, reviewed: '2026-09-03', interval: 6 },
+];
+function tone(it) {
+  if (it.unavailable) return 'unavailable';
+  if (it.metric === 'TAT_TEST' && !it.mapped) return 'unmapped';
+  if (it.value == null) return 'noData';
+  if (it.dir === 'HIGHER') return it.value >= it.target ? 'on' : it.value <= it.action ? 'off' : 'near';
+  return it.value <= it.target ? 'on' : it.value >= it.action ? 'off' : 'near';
+}
+const TONE_TAG = { unmapped: ['gray', 'No data: map a test'], on: ['green', 'On target'], near: ['warm-gray', 'Near target'], off: ['red', 'Off target'], noData: ['gray', 'No data'], unavailable: ['gray', 'Not available in this version'] };
+const ANSWER_TAG = { YES: ['green', 'Yes'], PARTIAL: ['warm-gray', 'Partial'], NO: ['red', 'No'], NA: ['gray', 'Not applicable'], NONE: ['outline', 'Not scored'] };
+const PHASE_TAG = { PREPARING: ['blue', 'Preparing'], REQUESTED: ['purple', 'Assessment requested'], ACCREDITED: ['teal', 'Accredited'], CLOSED: ['gray', 'Closed'] };
+
+function subScore(sub) {
+  if (sub.some(s => s.score === 'NONE')) return 'NONE';
+  if (sub.every(s => s.score === 'YES' || s.score === 'NA')) return sub.every(s => s.score === 'NA') ? 'NA' : 'YES';
+  if (sub.some(s => s.score === 'YES' || s.score === 'PARTIAL')) return 'PARTIAL';
+  return 'NO';
+}
+const effScore = (it) => it.sub ? subScore(it.sub) : it.score;
+const earned = (it) => { const s = effScore(it); return s === 'YES' ? it.pts : s === 'PARTIAL' ? 1 : 0; };
+function isOverdue(it) {
+  const s = effScore(it);
+  if (it.kind === 'INDICATOR') return false;
+  if (s === 'NONE') return false;
+  if (it.evidence && it.evidence.some(e => e.docOverdue) && (s === 'YES' || s === 'PARTIAL')) return true;
+  if (!it.reviewed) return false;
+  return addMonths(it.reviewed, it.interval || 12) < TODAY;
+}
+function isSoon(it) { if (!it.reviewed || isOverdue(it)) return false; const due = addMonths(it.reviewed, it.interval || 12); return daysBetween(TODAY, due) <= 90; }
+function computeReadiness(items, targetPct) {
+  const active = items.filter(i => !i.removed);
+  const scored = active.filter(i => i.kind === 'CHECKLIST');
+  const applicable = scored.filter(i => effScore(i) !== 'NA').reduce((a, i) => a + i.pts, 0);
+  const got = scored.filter(i => effScore(i) !== 'NA').reduce((a, i) => a + earned(i), 0);
+  const pct = applicable ? Math.round(got / applicable * 100) : 0;
+  const full = applicable === SLIPTA_TOTAL;
+  let li = -1;
+  LEVELS.forEach(([, t], i) => { if (full ? got >= SLIPTA_POINTS[i] : pct >= t) li = i; });
+  const lvl = li >= 0 ? LEVELS[li] : null;
+  const ti = LEVELS.findIndex(([, t]) => t === targetPct);
+  const reached = li >= ti;
+  const need = full ? SLIPTA_POINTS[ti] : Math.ceil((targetPct - 0.5) / 100 * applicable);
+  const notScored = scored.filter(i => effScore(i) === 'NONE');
+  const overdue = active.filter(isOverdue);
+  const inds = active.filter(i => i.kind !== 'CHECKLIST');
+  const offInd = inds.filter(i => { const t = tone(i); return t !== 'on' && t !== 'unavailable' && t !== 'unmapped'; });
+  const blockers = [];
+  if (notScored.length) blockers.push(['NOT_SCORED', `${notScored.length} items not scored`]);
+  if (!reached) blockers.push(['NO_PARTIAL', `Score ${need - got} points below the target`]);
+  if (overdue.length) blockers.push(['OVERDUE', `${overdue.length} items with review overdue`]);
+  if (offInd.length) blockers.push(['INDICATORS', `${offInd.length} indicators off target or without data`]);
+  const count = notScored.length + overdue.length + offInd.length + (reached ? 0 : 1);
+  return { applicable, got, pct, full, level: lvl ? lvl[0] : 'No stars', need, toGo: Math.max(0, need - got), blockers, count, ready: blockers.length === 0, indMet: inds.filter(i => tone(i) === 'on').length, indTotal: inds.filter(i => !['unavailable', 'unmapped'].includes(tone(i))).length };
+}
+function needsAttention(i) { const s = effScore(i); return s === 'NONE' || s === 'NO' || s === 'PARTIAL' || isOverdue(i) || (i.kind !== 'CHECKLIST' && !['on', 'unavailable', 'unmapped'].includes(tone(i))); }
+
+const INITIAL_PATHWAYS = () => [
+  { id: 'p1', name: 'SLIPTA 2027', profile: 'WHO AFRO SLIPTA', version: 'V3 (2023)', gate: 'LEVEL', target: '4 stars', targetPct: 85, body: 'ASLM-SLIPTA', planned: '2027-05-10', next: '2027-05-10', phase: 'PREPARING', lastScored: '2026-09-22',
+    items: [...buildSliptaItems(), ...LAB_INDICATORS],
+    assessments: [{ id: 'a1', date: '2024-03-14', kind: 'Outcome', outcome: 'Accredited', level: '2 stars', until: '2026-03-13', by: 'Dr. N. Kila', note: 'SLIPTA V2 audit. Findings: document control, equipment records, safety training.', from: 'SLIPTA 2024 (V2)' }],
+    reports: [{ id: 'r1', date: '2026-06-30', by: 'Dr. N. Kila', state: 'Not ready', score: '71%, 2 stars' }] },
+  { id: 'p2', name: 'ISO 15189:2022 (Chemistry and Haematology)', profile: 'ISO 15189', version: '2022', gate: 'ALL_MET', target: 'All applicable items met', body: null, planned: null, next: null, phase: 'PREPARING', lastScored: '2026-08-30', summary: { met: 142, applicable: 168, blockers: 31 } },
+  { id: 'p3', name: 'SLIPTA 2024 (V2)', profile: 'WHO AFRO SLIPTA', version: 'V2 (2015)', gate: 'LEVEL', target: '3 stars', body: 'ASLM-SLIPTA', planned: null, next: null, phase: 'CLOSED', lastScored: '2024-03-01', closed: '2024-04-02', summary: { pct: 66, level: '2 stars', blockers: 0 }, supersededBy: 'SLIPTA 2027' },
+];
+const SECTION_NAMES = Object.fromEntries(SLIPTA_SECTIONS.map(([n, name]) => [n, name]));
+SECTION_NAMES[13] = 'Lab indicators';
+
+function ProgressBar({ pct, targetPct, levels }) {
+  return (
+    <div style={{ position: 'relative', height: 40, marginTop: 8 }}>
+      <div style={{ position: 'absolute', top: 12, left: 0, right: 0, height: 12, background: '#e0e0e0' }} />
+      <div style={{ position: 'absolute', top: 12, left: 0, width: pct + '%', height: 12, background: '#0f62fe' }} />
+      {levels.map(([n, t]) => (
+        <div key={n} style={{ position: 'absolute', left: t + '%', top: 4, bottom: 0 }}>
+          <div style={{ width: 2, height: 28, background: t === targetPct ? '#161616' : '#8d8d8d' }} />
+          <div style={{ fontSize: 11, color: t === targetPct ? '#161616' : '#6f6f6f', whiteSpace: 'nowrap', transform: 'translateX(-40%)', fontWeight: t === targetPct ? 600 : 400 }}>{n}</div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function ReadinessList({ role, pathways, setPathways, openPathway, simulateV4 }) {
+  const canManage = role === 'admin' || role === 'qa';
+  const [phase, setPhase] = useState('');
+  const [showClosed, setShowClosed] = useState(false);
+  const [q, setQ] = useState('');
+  const [tile, setTile] = useState('');
+  const [adding, setAdding] = useState(false);
+  const [form, setForm] = useState({ profile: '', name: '', target: '4 stars', body: '' });
+  const [err, setErr] = useState('');
+  const rows = pathways.map(p => {
+    if (p.items) { const r = computeReadiness(p.items, p.targetPct); return { ...p, scoreText: `${r.pct}%, ${r.level}`, ready: r.ready, blockers: r.count }; }
+    if (p.gate === 'ALL_MET') return { ...p, scoreText: `${p.summary.met} of ${p.summary.applicable} items met`, ready: p.summary.blockers === 0, blockers: p.summary.blockers };
+    return { ...p, scoreText: `${p.summary.pct}%, ${p.summary.level}`, ready: false, blockers: p.summary.blockers };
+  });
+  const open = rows.filter(r => r.phase !== 'CLOSED');
+  const tiles = [
+    ['inProgress', 'Pathways in progress', open.filter(r => r.phase === 'PREPARING' || r.phase === 'REQUESTED').length],
+    ['ready', 'Ready to request assessment', open.filter(r => r.ready).length],
+    ['attention', 'Items needing attention', open.reduce((a, r) => a + r.blockers, 0)],
+    ['requested', 'Assessments requested', open.filter(r => r.phase === 'REQUESTED').length],
+  ];
+  const shown = rows.filter(r => (showClosed || r.phase !== 'CLOSED') && (!phase || r.phase === phase) && (!q || (r.name + r.profile).toLowerCase().includes(q.toLowerCase()))
+    && (!tile || (tile === 'inProgress' && (r.phase === 'PREPARING' || r.phase === 'REQUESTED')) || (tile === 'ready' && r.ready) || (tile === 'attention' && r.blockers > 0 && r.phase !== 'CLOSED') || (tile === 'requested' && r.phase === 'REQUESTED')));
+  const profiles = ['WHO AFRO SLIPTA, V3 (2023)', 'ISO 15189, 2022', 'ISO/IEC 17025, 2017', 'US CLIA (42 CFR 493), 2024', 'US quality indicator benchmarks, 2026', 'Lab-defined (blank)'];
+  const save = () => {
+    if (!form.profile || !form.name) { setErr('Profile and name are required.'); return; }
+    if (form.profile.startsWith('WHO AFRO SLIPTA') && pathways.some(p => p.profile === 'WHO AFRO SLIPTA' && p.version === 'V3 (2023)' && p.phase !== 'CLOSED')) { setErr('SLIPTA 2027 already uses WHO AFRO SLIPTA V3 (2023). Open it, or close it first.'); return; }
+    if (form.profile.startsWith('ISO 15189') && pathways.some(p => p.profile === 'ISO 15189' && p.phase !== 'CLOSED')) { setErr('ISO 15189:2022 (Chemistry and Haematology) already uses ISO 15189 2022. Open it, or close it first.'); return; }
+    const [prof, ver] = form.profile.split(', ');
+    setPathways([...pathways, { id: 'p' + Date.now(), name: form.name, profile: prof, version: ver || '', gate: form.profile.startsWith('WHO') ? 'LEVEL' : 'ALL_MET', target: form.profile.startsWith('WHO') ? form.target : 'All applicable items met', body: form.body || null, phase: 'PREPARING', lastScored: null, summary: { met: 0, applicable: form.profile.startsWith('Lab') ? 0 : 96, blockers: form.profile.startsWith('Lab') ? 0 : 96, pct: 0, level: 'No stars' } }]);
+    setAdding(false); setErr(''); setForm({ profile: '', name: '', target: '4 stars', body: '' });
+  };
+  return (
+    <div>
+      <Breadcrumb items={['Home', 'Quality Assurance', 'QMS & Improvement', 'Accreditation', 'Readiness']} />
+      <h1 className="page-title">Accreditation readiness</h1>
+      <p className="subtitle">Work toward an accreditation: score each requirement with evidence, track indicators against targets, and see when you are ready to request the assessment.</p>
+      <div className="tiles">
+        {tiles.map(([k, l, v]) => (
+          <div key={k} className={`cds--tile tile-btn ${tile === k ? 'selected' : ''}`} onClick={() => setTile(tile === k ? '' : k)}>
+            <div className="tile-label">{l}</div><div className={`tile-value ${k === 'attention' && v ? 'red' : ''}`}>{v}</div>
+          </div>
+        ))}
+      </div>
+      <div className="toolbar">
+        <div className="grow"><TextInput label="Search" value={q} onChange={setQ} placeholder="Search by pathway or profile" /></div>
+        <SelectBox label="Phase" value={phase} onChange={setPhase} options={[['', 'All phases'], ['PREPARING', 'Preparing'], ['REQUESTED', 'Assessment requested'], ['ACCREDITED', 'Accredited'], ['CLOSED', 'Closed']]} width={220} />
+        <Toggle on={showClosed} onChange={setShowClosed} label="Show closed" />
+        {canManage && <Btn onClick={() => setAdding(true)}>Start pathway</Btn>}
+      </div>
+      {adding && (
+        <div className="inline-row" style={{ marginTop: 0, background: '#fff' }}>
+          <div className="grid2">
+            <div style={{ gridColumn: 'span 2' }}><Combo label="Profile" placeholder="Type to search installed profiles" items={profiles} onPick={(p) => setForm({ ...form, profile: p, name: p.startsWith('WHO') ? 'SLIPTA 2028' : p.split(',')[0] + ' 2027' })} />
+              {form.profile && <div style={{ marginTop: 6 }}><Tag kind="blue">{form.profile}</Tag></div>}</div>
+            <TextInput label="Name" value={form.name} onChange={(v) => setForm({ ...form, name: v })} />
+            {form.profile.startsWith('WHO') ? <SelectBox label="Target" value={form.target} onChange={(v) => setForm({ ...form, target: v })} options={LEVELS.map(([n, t]) => [n, `${n} (${t}%)`])} />
+              : <div className="kv"><div className="k">Target</div><div className="v">All applicable items met</div></div>}
+            <Combo label="Accrediting body (optional)" placeholder="Search Accreditations held" items={['ASLM-SLIPTA: ASLM SLIPTA', 'PNG-NAB: PNG National Accreditation Body']} onPick={(b) => setForm({ ...form, body: b.split(':')[0] })} />
+            <TextInput label="Planned assessment date (optional)" value={form.planned || ''} onChange={(v) => setForm({ ...form, planned: v })} placeholder="dd/mm/yyyy" />
+          </div>
+          {err && <Notification kind="error" title={err} />}
+          <p className="note">Every checklist item starts Not scored. Indicators are computed as soon as the pathway is saved.</p>
+          <div className="actions"><Btn onClick={save}>Save</Btn><Btn kind="ghost" onClick={() => { setAdding(false); setErr(''); }}>Cancel</Btn></div>
+        </div>
+      )}
+      <div className="cds--data-table-container">
+        <table className="cds--data-table cds--data-table--md">
+          <thead><tr><th>Pathway</th><th>Profile</th><th>Target</th><th>Score</th><th>Readiness</th><th>Phase</th><th>Next assessment</th><th>Last scored</th></tr></thead>
+          <tbody>
+            {shown.length === 0 && <tr><td colSpan="8" style={{ padding: '2rem', textAlign: 'center' }}>No pathways match these filters. <button className="link" onClick={() => { setPhase(''); setQ(''); setTile(''); }}>Clear filters</button></td></tr>}
+            {shown.map(r => (
+              <tr key={r.id} className={r.phase === 'CLOSED' ? 'row-muted' : ''}>
+                <td><button className="link" onClick={() => r.items ? openPathway(r.id) : null}>{r.name}</button>
+                  {r.supersededBy && <div><Tag kind="gray">Superseded by {r.supersededBy}</Tag></div>}
+                  {simulateV4 && r.id === 'p1' && <div><Tag kind="blue">New version available</Tag></div>}</td>
+                <td>{r.profile}<div className="muted">{r.version}</div></td>
+                <td>{r.target}</td>
+                <td>{r.scoreText}</td>
+                <td>{r.phase === 'CLOSED' ? <span className="muted">n/a</span> : r.ready ? <Tag kind="green">Ready to request assessment</Tag> : <Tag kind="warm-gray">Not ready: {r.blockers} blockers</Tag>}</td>
+                <td><Tag kind={PHASE_TAG[r.phase][0]}>{PHASE_TAG[r.phase][1]}</Tag></td>
+                <td>{fmt(r.next) || <span className="muted">Not set</span>}</td>
+                <td>{fmt(r.lastScored) || <span className="muted">Never</span>}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="pnote">Preview: only SLIPTA 2027 opens a full pathway page. The ISO 15189 and closed SLIPTA V2 rows show list behaviour only.</p>
+    </div>
+  );
+}
+
+function EvidenceList({ it, canScore, onRemove }) {
+  if (!it.evidence || it.evidence.length === 0) return <p className="muted">No evidence yet.</p>;
+  return (
+    <table className="cds--data-table cds--data-table--sm" style={{ background: '#fff' }}>
+      <thead><tr><th>Title</th><th>Kind</th><th>Added</th><th></th></tr></thead>
+      <tbody>{it.evidence.map(e => (
+        <tr key={e.id}>
+          <td><button className="link">{e.title}</button>
+            {e.kind === 'DOCUMENT' && <div className="muted">{e.docOverdue ? <Tag kind="red" size="sm">{e.code} is overdue for review</Tag> : `Current version in effect; next review ${e.code === 'HEM-SOP-004' ? '1 Oct 2028' : '2027'}`}</div>}</td>
+          <td><Tag kind="cool-gray">{{ DOCUMENT: 'Document', RECORD: 'OpenELIS record' + (e.rtype ? ': ' + e.rtype : ''), FILE: 'File', LINK: 'Link' }[e.kind]}</Tag></td>
+          <td className="mono">{fmt(e.added)}<div className="muted">{e.addedBy}</div></td>
+          <td>{canScore && <Btn kind="ghost" onClick={() => onRemove(e.id)}>Remove from item</Btn>}</td>
+        </tr>))}</tbody>
+    </table>
+  );
+}
+
+function AddEvidence({ onAdd, onCancel }) {
+  const [kind, setKind] = useState('DOCUMENT');
+  const [title, setTitle] = useState('');
+  const [rtype, setRtype] = useState('CAPA');
+  return (
+    <div className="inline-row">
+      <div className="radio-row">{[['DOCUMENT', 'Document'], ['RECORD', 'OpenELIS record'], ['FILE', 'File'], ['LINK', 'Link']].map(([k, l]) => (
+        <label key={k}><input type="radio" checked={kind === k} onChange={() => setKind(k)} /> {l}</label>))}</div>
+      {kind === 'DOCUMENT' && <Combo label="Document Library" placeholder="Type 2 or more letters of a code or title" items={DOCS.filter(d => d.active !== false).map(d => `${d.code} ${d.title}`)} onPick={(v) => onAdd({ kind, title: v, code: v.split(' ')[0] })} />}
+      {kind === 'RECORD' && <div style={{ display: 'flex', gap: '1rem', alignItems: 'flex-end' }}>
+        <SelectBox label="Record type" value={rtype} onChange={setRtype} options={[['CAPA', 'CAPA'], ['NCE', 'NCE'], ['EQA', 'EQA enrolment'], ['INSTRUMENT', 'Instrument (when Instruments ships)']]} width={240} />
+        <Combo label="Record" placeholder="Search by number or name" items={rtype === 'CAPA' ? ['CAPA-2026-014 Pipette calibration overdue', 'CAPA-2026-021 Safety training gaps', 'CAPA-2026-031 Temperature log gaps'] : rtype === 'NCE' ? ['NCE-2026-0412 Haemolysed potassium released', 'NCE-2026-0388 Sample unlabelled'] : rtype === 'EQA' ? ['NHLS haematology, cycle 2026-2', 'WHO malaria microscopy, round 31', 'CDC HIV serology, panel 2026A'] : ['Sysmex XN-550 (SN 11823)', 'GeneXpert IV (SN 80217)']} onPick={(v) => onAdd({ kind, rtype, title: v })} /></div>}
+      {(kind === 'FILE' || kind === 'LINK') && <div style={{ display: 'flex', gap: '1rem', alignItems: 'flex-end', flexWrap: 'wrap' }}>
+        <TextInput label="Title" value={title} onChange={setTitle} width={300} />
+        {kind === 'FILE' ? <div className="dropzone" style={{ width: 320 }}>Drag a PDF, PNG or JPEG here or browse. Up to 10 MB.</div> : <TextInput label="Web address" value="" onChange={() => {}} placeholder="https://" width={320} />}
+        <Btn onClick={() => title && onAdd({ kind, title })}>Add</Btn></div>}
+      <div className="actions"><Btn kind="ghost" onClick={onCancel}>Cancel</Btn></div>
+    </div>
+  );
+}
+
+function ItemDetail({ it, role, update, sectionName }) {
+  const canScore = ['admin', 'qa', 'head'].includes(role);
+  const canManage = ['admin', 'qa'].includes(role);
+  const [score, setScore] = useState(it.score === 'SUB' ? 'SUB' : it.score);
+  const [comment, setComment] = useState(it.comment || '');
+  const [err, setErr] = useState('');
+  const [addEv, setAddEv] = useState(false);
+  const [sub, setSub] = useState(it.sub ? it.sub.map(s => ({ ...s })) : null);
+  const saveScore = () => {
+    if (sub) { update({ ...it, sub, reviewed: TODAY, by: 'You' }); setErr(''); return; }
+    if (score === 'YES' && (!it.evidence || it.evidence.length === 0)) { setErr('Add at least one piece of evidence to score Yes.'); return; }
+    if (['PARTIAL', 'NO', 'NA'].includes(score) && !comment.trim()) { setErr('A comment is required for Partial, No and Not applicable.'); return; }
+    update({ ...it, score, comment, reviewed: TODAY, by: 'You' }); setErr('');
+  };
+  if (it.kind !== 'CHECKLIST') {
+    const t = tone(it);
+    return (
+      <div className="detail">
+        <div className="grid2">
+          <div className="kv"><div className="k">Value</div><div className="v">{t === 'unmapped' ? 'No data' : it.value == null ? 'No value' : `${it.value}${it.unit === '%' ? '%' : it.unit === 'h' ? ' h' : it.unit || ''}`}</div></div>
+          <div className="kv"><div className="k">Period</div><div className="v">{it.period}</div></div>
+          <div className="kv"><div className="k">Target</div><div className="v">{canManage ? <input className="cds--text-input" style={{ width: 80 }} defaultValue={it.target} /> : it.target}</div></div>
+          <div className="kv"><div className="k">Action threshold</div><div className="v">{canManage ? <input className="cds--text-input" style={{ width: 80 }} defaultValue={it.action} /> : it.action}</div></div>
+        </div>
+        <p className="note">Source: <button className="link">{it.src}</button>. Tone uses the QI rule: on target at or better than target, off target at or worse than the action threshold, near target between. {it.dir === 'LOWER' ? 'Lower is better.' : 'Higher is better.'}</p>
+        {it.pts === 0 && <p className="note">This lab item gates readiness only; it does not change the SLIPTA score.</p>}
+        {it.metric === 'TAT_TEST' && (
+          <div className="inline-row" style={{ borderStyle: 'solid', borderColor: '#e0e0e0' }}>
+            <div className="muted" style={{ marginBottom: 6 }}>From US quality indicator benchmarks, QT-4</div>
+            <strong>Test this indicator measures</strong> <span className="muted">(profile name: {it.testName})</span>
+            {it.mapped ? <div style={{ marginTop: 6 }}><Tag kind="blue">{it.mapped}</Tag> <span className="muted">Priority STAT · Time segment: order created to validated</span></div>
+              : canManage ? <div style={{ display: 'flex', gap: '1rem', alignItems: 'flex-end', marginTop: 6, flexWrap: 'wrap' }}><Combo label="Map a test" placeholder="Type 2 or more letters of a test name or local code" items={['Troponin I, high sensitivity (HSTNI)', 'Troponin T (TNT)', 'Creatine kinase MB (CKMB)']} onPick={(v) => update({ ...it, mapped: v })} /><SelectBox label="Priority" value="STAT" onChange={() => {}} options={[['STAT', 'STAT'], ['', 'All']]} width={140} /><SelectBox label="Time segment" value="OVERALL" onChange={() => {}} options={[['OVERALL', 'Order created to validated'], ['RECEIPT_TO_VALIDATION', 'Receipt to validation']]} width={260} /></div>
+              : <p className="note">Not mapped yet. A manager maps it.</p>}
+            <p className="note">Benchmark: CAP Q-Tracks 2011-2012, 71 laboratories: 10th percentile 39 min, median 50 min, 90th percentile 62 min. Target set at the median, action threshold at the 90th percentile. Close measure: point-of-care testing excluded. <Tag kind="warm-gray" size="sm">Benchmark over 10 years old</Tag></p>
+          </div>)}
+        {it.kind === 'MEASURED' && canScore && <div className="actions"><Btn kind="tertiary">Enter value</Btn><span className="muted">Last entered {fmt(it.reviewed)}; review interval {it.interval} months</span></div>}
+        {t === 'unmapped' && <Notification kind="info" title="No data: map a test" sub="This indicator is excluded from readiness until it is mapped to a local test." />}
+        {t === 'unavailable' && <Notification kind="info" title="Not available in this version" sub="The Instruments module is not built yet. This item is excluded from readiness until it is." />}
+      </div>
+    );
+  }
+  const overdue = isOverdue(it);
+  return (
+    <div className="detail">
+      <div className="muted">Section {it.sec}, {sectionName}</div>
+      <div style={{ fontSize: 16, margin: '4px 0 8px' }}><span className="mono">{it.ref}</span> {it.text}</div>
+      {it.guidance && <><h4>Guidance</h4><p className="note" style={{ marginTop: 0 }}>{it.guidance}</p></>}
+      {it.suggested && <><h4>Suggested evidence</h4><p className="note" style={{ marginTop: 0 }}>{it.suggested}: <button className="link">{it.suggestedLink}</button></p></>}
+      <h4>Score</h4>
+      {sub ? (
+        <div>
+          <table className="cds--data-table cds--data-table--sm" style={{ background: '#fff', maxWidth: 640 }}>
+            <thead><tr><th>Sub-question</th><th>Score</th></tr></thead>
+            <tbody>{sub.map((s, k) => (<tr key={s.ref}><td><span className="mono">{s.ref}</span> {s.text}</td><td>{canScore ? <select className="cds--select-input" value={s.score} onChange={e => { const n = sub.map(x => ({ ...x })); n[k].score = e.target.value; setSub(n); }} style={{ width: 160 }}>{['YES', 'PARTIAL', 'NO', 'NA', 'NONE'].map(o => <option key={o} value={o}>{ANSWER_TAG[o][1]}</option>)}</select> : <Tag kind={ANSWER_TAG[s.score][0]}>{ANSWER_TAG[s.score][1]}</Tag>}</td></tr>))}</tbody>
+          </table>
+          <p className="note">This question earns its {it.pts} points only when every sub-question is Yes or Not applicable. It is now <strong>{ANSWER_TAG[subScore(sub)][1]}</strong> ({subScore(sub) === 'YES' ? it.pts : subScore(sub) === 'PARTIAL' ? 1 : 0} points).</p>
+        </div>
+      ) : canScore ? (
+        <div>
+          <div className="radio-row">{['YES', 'PARTIAL', 'NO', 'NA'].map(o => <label key={o}><input type="radio" checked={score === o} onChange={() => setScore(o)} /> {ANSWER_TAG[o][1]}</label>)}</div>
+          <div style={{ maxWidth: 640 }}><span className="field-label">{score === 'NA' ? 'Justification' : 'Comment'}{['PARTIAL', 'NO', 'NA'].includes(score) ? ' (required)' : ' (optional)'}</span>
+            <textarea className="cds--text-area" rows="2" style={{ width: '100%' }} value={comment} onChange={e => setComment(e.target.value)} /></div>
+        </div>
+      ) : (
+        <div><Tag kind={ANSWER_TAG[effScore(it)][0]}>{ANSWER_TAG[effScore(it)][1]}</Tag>{it.comment && <p className="note">{it.comment}</p>}</div>
+      )}
+      {err && <Notification kind="error" title={err} />}
+      {canScore && <div className="actions"><Btn onClick={saveScore}>Save</Btn></div>}
+      <h4>Evidence</h4>
+      <EvidenceList it={it} canScore={canScore} onRemove={(id) => update({ ...it, evidence: it.evidence.filter(e => e.id !== id) })} />
+      {canScore && !addEv && <div className="actions"><Btn kind="tertiary" onClick={() => setAddEv(true)}>Add evidence</Btn></div>}
+      {addEv && <AddEvidence onCancel={() => setAddEv(false)} onAdd={(e) => { update({ ...it, evidence: [...(it.evidence || []), { ...e, id: 'n' + Date.now(), added: TODAY, addedBy: 'You' }] }); setAddEv(false); }} />}
+      <h4>Review</h4>
+      <div className="grid2">
+        <div className="kv"><div className="k">Last reviewed</div><div className="v">{it.reviewed ? `${fmt(it.reviewed)}, ${it.by}` : 'Not scored'}</div></div>
+        <div className="kv"><div className="k">Review interval (months)</div><div className="v">{canManage ? <input className="cds--text-input" style={{ width: 80 }} defaultValue={it.interval} /> : it.interval}</div></div>
+        <div className="kv"><div className="k">Review due</div><div className="v">{it.reviewed ? fmt(addMonths(it.reviewed, it.interval)) : 'n/a'} {overdue && <Tag kind="red">Review overdue</Tag>}</div></div>
+      </div>
+      {overdue && it.evidence && it.evidence.some(e => e.docOverdue) && <Notification kind="warning" title="CHEM-SOP-011 is overdue for review in the Document Library" sub="This answer counts in the score but blocks readiness until the document is reviewed or a new version takes effect. It clears without re-scoring." />}
+      <h4>Linked CAPAs</h4>
+      {it.capas && it.capas.length ? <div className="chips">{it.capas.map(c => <Tag key={c} kind="blue">{c}</Tag>)}</div> : <p className="muted">None. <button className="link">Open CAPA Register</button></p>}
+      <div style={{ marginTop: '1rem' }}><button className="link">View history</button></div>
+    </div>
+  );
+}
+
+function ItemTable({ items, role, update, title, selectable, selected, setSelected }) {
+  const [open, setOpen] = useState(null);
+  const canScore = ['admin', 'qa', 'head'].includes(role);
+  return (
+    <div className="cds--data-table-container" style={{ background: '#fff' }}>
+      {title && <div style={{ padding: '0.5rem 1rem', fontWeight: 600, fontSize: 14 }}>{title}</div>}
+      <table className="cds--data-table cds--data-table--sm">
+        <thead><tr>{selectable && canScore && <th style={{ width: 32 }}></th>}<th style={{ width: 32 }}></th><th>Ref</th><th>Item</th><th>Kind</th><th>Points</th><th>Score</th><th>Evidence</th><th>Last reviewed</th><th>Status</th></tr></thead>
+        <tbody>
+          {items.length === 0 && <tr><td colSpan="10" style={{ padding: '1.5rem', textAlign: 'center' }}>No items match this filter.</td></tr>}
+          {items.map(it => {
+            const s = effScore(it); const t = it.kind !== 'CHECKLIST' ? tone(it) : null; const ov = isOverdue(it); const soon = isSoon(it);
+            return (
+              <React.Fragment key={it.ref}>
+                <tr className={it.removed ? 'row-muted' : ''}>
+                  {selectable && canScore && <td><input type="checkbox" checked={selected.includes(it.ref)} onChange={e => setSelected(e.target.checked ? [...selected, it.ref] : selected.filter(x => x !== it.ref))} /></td>}
+                  <td><button className="expand-btn" onClick={() => setOpen(open === it.ref ? null : it.ref)}><Chevron open={open === it.ref} /></button></td>
+                  <td className="mono">{it.ref}</td>
+                  <td style={{ maxWidth: 320 }}>{it.text}{it.lab && <> <Tag kind="purple" size="sm">Lab item</Tag></>}</td>
+                  <td>{{ CHECKLIST: 'Checklist', INDICATOR: 'Indicator', MEASURED: 'Measured' }[it.kind]}</td>
+                  <td>{it.kind === 'CHECKLIST' ? it.pts : it.pts === 0 ? <span className="muted">Gates only</span> : it.pts}</td>
+                  <td>{it.kind === 'CHECKLIST' ? <Tag kind={ANSWER_TAG[s][0]}>{ANSWER_TAG[s][1]}</Tag> : <span className="mono">{t === 'unmapped' ? 'No data' : it.value == null ? 'No value' : `${it.value}${it.unit === '%' ? '%' : it.unit === 'h' ? ' h' : it.unit || ''}`}</span>}</td>
+                  <td style={{ maxWidth: 260 }}>{it.kind === 'CHECKLIST' ? (it.evidence && it.evidence.length ? <>{it.evidence.slice(0, 2).map(e => <div key={e.id} style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: 240 }}><button className="link" style={{ fontSize: 13 }} title={e.title}>{e.code || e.title}</button></div>)}{it.evidence.length > 2 && <span className="muted">and {it.evidence.length - 2} more</span>}</> : <span className="muted">None</span>) : <span className="muted">Target {it.target}{it.unit === 'h' ? ' h' : it.unit}</span>}</td>
+                  <td className="mono">{it.reviewed ? fmt(it.reviewed) : ''}{ov && <div><Tag kind="red" size="sm">Review overdue</Tag></div>}{soon && <div><Tag kind="warm-gray" size="sm">Review due soon</Tag></div>}</td>
+                  <td>{it.kind !== 'CHECKLIST' ? <Tag kind={TONE_TAG[t][0]}>{TONE_TAG[t][1]}</Tag> : s === 'NONE' ? <Tag kind="outline">Not scored</Tag> : s === 'NA' ? <span className="muted">Not applicable</span> : s === 'YES' && !ov ? <Tag kind="green">Met</Tag> : <Tag kind="warm-gray">Not met</Tag>}</td>
+                </tr>
+                {open === it.ref && <tr><td colSpan="10" style={{ padding: 0 }}><ItemDetail it={it} role={role} update={update} sectionName={SECTION_NAMES[it.sec]} /></td></tr>}
+              </React.Fragment>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function ReportPreview({ p, r, onClose }) {
+  const secs = SLIPTA_SECTIONS.map(([n, name, total]) => {
+    const its = p.items.filter(i => i.sec === n && i.kind === 'CHECKLIST');
+    const app = its.filter(i => effScore(i) !== 'NA').reduce((a, i) => a + i.pts, 0);
+    const got = its.filter(i => effScore(i) !== 'NA').reduce((a, i) => a + earned(i), 0);
+    return [n, name, got, app, total];
+  });
+  const gaps = p.items.filter(i => i.kind === 'CHECKLIST' && ['NO', 'PARTIAL', 'NONE'].includes(effScore(i))).slice(0, 8);
+  return (
+    <div className="modal-back" onClick={onClose}>
+      <div style={{ background: '#fff', width: 640, maxHeight: '90vh', overflow: 'auto', padding: '2rem', boxShadow: '0 4px 16px rgba(0,0,0,.4)', fontSize: 12 }} onClick={e => e.stopPropagation()}>
+        <div style={{ display: 'flex', justifyContent: 'space-between' }}><div><strong style={{ fontSize: 16 }}>Accreditation readiness report</strong><div>Central Public Health Laboratory, Port Moresby</div></div><div style={{ textAlign: 'right' }}>Generated {fmt(TODAY)} by Dr. N. Kila<div>Page 1 of 4</div></div></div>
+        <hr />
+        <div><strong>{p.name}</strong>: {p.profile} {p.version}. Target {p.target}. Readiness: <strong>{r.ready ? 'Ready to request assessment' : 'Not ready'}</strong>, computed {fmt(TODAY)} 07:00.</div>
+        <div style={{ marginTop: 6 }}>Score: {r.got} of {r.applicable} applicable points, {r.pct}%. Current level: {r.level}.</div>
+        <table className="cds--data-table cds--data-table--xs" style={{ marginTop: 12, fontSize: 11 }}>
+          <thead><tr><th>Section</th><th>Obtained</th><th>Applicable</th><th>Possible</th><th>%</th></tr></thead>
+          <tbody>{secs.map(([n, name, g, a, t]) => <tr key={n}><td>{n}. {name}</td><td>{g}</td><td>{a}</td><td>{t}</td><td>{a ? Math.floor(g / a * 100) : 0}%</td></tr>)}
+            <tr style={{ fontWeight: 600 }}><td>Total</td><td>{r.got}</td><td>{r.applicable}</td><td>373</td><td>{r.pct}%</td></tr></tbody>
+        </table>
+        <div style={{ marginTop: 12, fontWeight: 600 }}>Blockers (first 8 of {r.count})</div>
+        <ul style={{ margin: '4px 0 0 1rem', listStyle: 'disc' }}>{gaps.map(g => <li key={g.ref}>{g.ref} {g.text}: {ANSWER_TAG[effScore(g)][1]}{g.comment ? `. ${g.comment}` : ''}{g.capas && g.capas.length ? ` (${g.capas.join(', ')})` : ''}</li>)}</ul>
+        <div style={{ marginTop: 12, fontWeight: 600 }}>Evidence index (extract)</div>
+        <div>8.12 Examination procedures available at the bench: HEM-SOP-004 v3.0, MIC-SOP-021 v2.1, TB-SOP-003 v1.4</div>
+        <div>8.21 Participation in external quality assessment: EQA enrolment (NHLS haematology, WHO malaria microscopy, CDC HIV)</div>
+        <p className="pnote">Preview of page 1. Pages 2 to 4 hold indicators, every blocker, Not applicable justifications and the full evidence index, then "End of report".</p>
+        <div className="actions"><Btn kind="secondary" onClick={onClose}>Close</Btn></div>
+      </div>
+    </div>
+  );
+}
+
+function PathwayPage({ role, p, setP, back, simulateV4 }) {
+  const canManage = ['admin', 'qa'].includes(role);
+  const canScore = ['admin', 'qa', 'head'].includes(role);
+  const canQi = ['admin', 'qa'].includes(role);
+  const r = computeReadiness(p.items, p.targetPct);
+  const [openSec, setOpenSec] = useState(null);
+  const [show, setShow] = useState('');
+  const [q, setQ] = useState('');
+  const [selected, setSelected] = useState([]);
+  const [form, setForm] = useState('');
+  const [report, setReport] = useState(null);
+  const [outcome, setOutcome] = useState({ result: 'ACCREDITED', level: '3 stars', until: '2029-09-30', date: '2027-05-12' });
+  const [awardConfirm, setAwardConfirm] = useState(false);
+  const [notice, setNotice] = useState('');
+  const [copyOpen, setCopyOpen] = useState(false);
+  const [versionOpen, setVersionOpen] = useState(false);
+  const update = (it) => setP({ ...p, items: p.items.map(x => x.ref === it.ref ? it : x), lastScored: TODAY });
+  const filters = { ATTENTION: needsAttention, NOT_SCORED: i => effScore(i) === 'NONE', NO_PARTIAL: i => ['NO', 'PARTIAL'].includes(effScore(i)), OVERDUE: isOverdue, NA: i => effScore(i) === 'NA', LAB: i => i.lab, INDICATORS: i => i.kind !== 'CHECKLIST' && !['on', 'unavailable'].includes(tone(i)) };
+  const flat = show || q ? p.items.filter(i => (!show || filters[show](i)) && (!q || (i.ref + ' ' + i.text).toLowerCase().includes(q.toLowerCase()))) : null;
+  const sections = [...SLIPTA_SECTIONS.map(([n, name, total]) => [n, name, total]), [13, 'Lab indicators', 0]];
+  const markReviewed = () => {
+    const skip = selected.filter(ref => { const i = p.items.find(x => x.ref === ref); return effScore(i) === 'NONE' || (i.evidence || []).some(e => e.docOverdue) || i.kind === 'INDICATOR'; });
+    setP({ ...p, items: p.items.map(i => selected.includes(i.ref) && !skip.includes(i.ref) ? { ...i, reviewed: TODAY, by: 'You' } : i) });
+    setNotice(`Recorded a review today for ${selected.length - skip.length} items.${skip.length ? ` Skipped: ${skip.join(', ')} (not scored, indicator, or a linked document is overdue).` : ''}`);
+    setSelected([]);
+  };
+  const qiRows = p.items.filter(i => i.qi != null && i.target !== i.qi);
+  return (
+    <div>
+      <Breadcrumb items={['Home', 'Quality Assurance', 'QMS & Improvement', 'Accreditation', 'Readiness', p.name]} />
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '1rem', flexWrap: 'wrap' }}>
+        <div>
+          <h1 className="page-title">{p.name}</h1>
+          <div className="chips" style={{ marginBottom: 8 }}><Tag kind={PHASE_TAG[p.phase][0]}>{PHASE_TAG[p.phase][1]}</Tag><span className="muted"><button className="link" style={{ fontSize: 13 }}>{p.profile} {p.version}</button> · Target {p.target} · Accrediting body <button className="link">{p.body}</button> · Planned assessment {fmt(p.planned)}</span></div>
+        </div>
+        <div className="actions" style={{ marginTop: 8 }}>
+          <Btn kind="tertiary" onClick={() => { setReport(true); setP({ ...p, reports: [{ id: 'r' + Date.now(), date: TODAY, by: 'You', state: r.ready ? 'Ready' : 'Not ready', score: `${r.pct}%, ${r.level}` }, ...p.reports] }); }}>Generate readiness report</Btn>
+          {canManage && p.phase !== 'CLOSED' && <><Btn kind="secondary" onClick={() => setForm('request')}>Record assessment request</Btn>
+            {(p.phase === 'REQUESTED' || p.phase === 'ACCREDITED') && <Btn kind="secondary" onClick={() => setForm('outcome')}>Record outcome</Btn>}
+            <Btn kind="ghost">Edit pathway</Btn><Btn kind="ghost">Close pathway</Btn></>}
+        </div>
+      </div>
+      <div className="muted" style={{ marginBottom: 8 }}>Source: WHO Regional Office for Africa with ASLM, SLIPTA Checklist Version 3:2023, published 22 Dec 2023. Licence: none stated in the document.</div>
+      {simulateV4 && <Notification kind="info" title="A newer version is available: WHO AFRO SLIPTA V4 (2026). Start it when you are ready." sub={canManage ? '' : 'A manager can start it.'} />}
+      {simulateV4 && canManage && !versionOpen && <div className="actions" style={{ marginTop: 0 }}><Btn kind="tertiary" onClick={() => setVersionOpen(true)}>Start new version</Btn></div>}
+      {versionOpen && (
+        <div className="inline-row">
+          <strong>Start SLIPTA V4 from this pathway</strong>
+          <div className="grid2" style={{ marginTop: 8 }}>
+            <div className="kv"><div className="k">Carried over (unchanged)</div><div className="v">104 items keep score, comment, evidence and review date</div></div>
+            <div className="kv"><div className="k">Changed</div><div className="v">13 items start Not scored, previous answer shown</div></div>
+            <div className="kv"><div className="k">New</div><div className="v">9 items start Not scored</div></div>
+            <div className="kv"><div className="k">No longer in the profile</div><div className="v">2 items (kept on this pathway)</div></div>
+            <div className="kv"><div className="k">Lab items copied</div><div className="v">9, with their targets</div></div>
+            <TextInput label="New pathway name" value="SLIPTA 2027, V4 (2026)" onChange={() => {}} />
+          </div>
+          <p className="note">This pathway stays open until you close it and will show "Superseded by SLIPTA 2027, V4 (2026)".</p>
+          <div className="actions"><Btn onClick={() => { setVersionOpen(false); setNotice('Created SLIPTA 2027, V4 (2026) in phase Preparing. This pathway is now marked Superseded.'); }}>Start new version</Btn><Btn kind="ghost" onClick={() => setVersionOpen(false)}>Cancel</Btn></div>
+        </div>
+      )}
+      {notice && <Notification kind="success" title={notice} />}
+      {form === 'request' && (
+        <div className="inline-row">
+          <strong>Record assessment request</strong>
+          <div className="grid2" style={{ marginTop: 8 }}>
+            <TextInput label="Date requested" value={fmt(TODAY)} onChange={() => {}} />
+            <TextInput label="Requested from" value="ASLM SLIPTA secretariat" onChange={() => {}} />
+            <TextInput label="Planned assessment date (optional)" value="10 May 2027" onChange={() => {}} />
+            <TextInput label="Reference number (optional)" value="ASLM/SLIPTA/PNG/2027-03" onChange={() => {}} />
+          </div>
+          {!r.ready && <Notification kind="warning" title={`This pathway is not ready: ${r.count} blockers. You can still record the request.`} />}
+          <div className="actions"><Btn onClick={() => { setP({ ...p, phase: 'REQUESTED', assessments: [{ id: 'a' + Date.now(), date: TODAY, kind: 'Request', outcome: '', by: 'You', note: 'Requested from ASLM SLIPTA secretariat; planned 10 May 2027; ref ASLM/SLIPTA/PNG/2027-03.' }, ...p.assessments] }); setForm(''); }}>Save</Btn><Btn kind="ghost" onClick={() => setForm('')}>Cancel</Btn></div>
+        </div>
+      )}
+      {form === 'outcome' && (
+        <div className="inline-row">
+          <strong>Record outcome</strong>
+          <div className="grid2" style={{ marginTop: 8 }}>
+            <TextInput label="Assessment date" value={fmt(outcome.date)} onChange={() => {}} />
+            <SelectBox label="Outcome" value={outcome.result} onChange={(v) => setOutcome({ ...outcome, result: v })} options={[['ACCREDITED', 'Accredited'], ['NOT_ACCREDITED', 'Not accredited'], ['POSTPONED', 'Postponed']]} />
+            {outcome.result === 'ACCREDITED' && <SelectBox label="Level awarded" value={outcome.level} onChange={(v) => setOutcome({ ...outcome, level: v })} options={LEVELS.map(([n]) => [n, n])} />}
+            {outcome.result === 'ACCREDITED' && <TextInput label="Certificate valid until" value={fmt(outcome.until)} onChange={() => {}} />}
+          </div>
+          <div style={{ maxWidth: 640, marginTop: 8 }}><span className="field-label">Findings summary (optional)</span><textarea className="cds--text-area" rows="2" style={{ width: '100%' }} defaultValue="Strong document control. Findings: equipment maintenance records incomplete on 2 instruments; safety training overdue for 3 staff." /></div>
+          {outcome.result === 'ACCREDITED' && awardConfirm && <Notification kind="info" title="This will update ASLM-SLIPTA on Accreditations held:" sub="Valid until 13 Mar 2026 → 30 Sep 2029; Level 2 stars → 3 stars; reactivate (currently Expired)." />}
+          <div className="actions">
+            {outcome.result === 'ACCREDITED' && !awardConfirm ? <Btn onClick={() => setAwardConfirm(true)}>Save</Btn>
+              : <Btn onClick={() => { const acc = outcome.result === 'ACCREDITED'; setP({ ...p, phase: acc ? 'ACCREDITED' : 'PREPARING', next: acc ? outcome.until : p.next, assessments: [{ id: 'a' + Date.now(), date: outcome.date, kind: 'Outcome', outcome: acc ? 'Accredited' : outcome.result === 'POSTPONED' ? 'Postponed' : 'Not accredited', level: acc ? outcome.level : '', until: acc ? outcome.until : '', by: 'You', note: 'Findings: equipment maintenance records incomplete on 2 instruments; safety training overdue for 3 staff.' }, ...p.assessments] }); setForm(''); setAwardConfirm(false); setNotice(acc ? 'ASLM-SLIPTA updated on Accreditations held: valid until 30 Sep 2029, level 3 stars.' : 'Outcome recorded. The pathway is back in Preparing.'); }}>{awardConfirm ? 'Confirm' : 'Save'}</Btn>}
+            <Btn kind="ghost" onClick={() => { setForm(''); setAwardConfirm(false); }}>Cancel</Btn>
+          </div>
+        </div>
+      )}
+      {notice.startsWith('ASLM') && <div className="actions" style={{ marginTop: 0 }}><Btn kind="tertiary">Enroll tests in scope</Btn></div>}
+
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', margin: '1rem 0' }}>
+        <div className="cds--tile">
+          <div className="tile-label">Readiness</div>
+          {r.ready ? <Notification kind="success" title="Ready to request assessment" sub={`Computed ${fmt(TODAY)} 07:00`} /> : (
+            <div>
+              <div style={{ fontSize: 20, margin: '0.25rem 0' }}>Not ready <span className="muted">· computed {fmt(TODAY)} 07:00</span></div>
+              <ul style={{ margin: '0.5rem 0 0', padding: 0, listStyle: 'none' }}>{r.blockers.map(([k, l]) => <li key={k} style={{ padding: '4px 0' }}><button className="link" onClick={() => { setShow(k === 'INDICATORS' ? 'INDICATORS' : k === 'NO_PARTIAL' ? 'NO_PARTIAL' : k); setQ(''); }}>{l}</button></li>)}</ul>
+            </div>)}
+        </div>
+        <div className="cds--tile">
+          <div className="tile-label">Score</div>
+          <div style={{ fontSize: 20, margin: '0.25rem 0' }}>{r.got} of {r.applicable} applicable points, {r.pct}%</div>
+          <div className="muted">Current level: <strong style={{ color: '#161616' }}>{r.level}</strong> · Target: {p.target} at {p.targetPct}%{r.toGo ? `, ${r.toGo} points to go` : ', reached'}</div>
+          <ProgressBar pct={r.pct} targetPct={p.targetPct} levels={LEVELS} />
+          <div className="muted" style={{ marginTop: 8 }}>{r.indMet} of {r.indTotal} indicators on target. {373 - r.applicable} points not applicable, so the level comes from the percentage (nearest whole percent); with nothing not applicable, SLIPTA's points table applies (4 stars from 315 of 373).</div>
+        </div>
+      </div>
+
+      <div className="toolbar">
+        <SelectBox label="Show" value={show} onChange={setShow} options={[['', 'By section'], ['ATTENTION', 'Needs attention'], ['NOT_SCORED', 'Not scored'], ['NO_PARTIAL', 'No or Partial'], ['OVERDUE', 'Review overdue'], ['INDICATORS', 'Indicators off target'], ['NA', 'Not applicable'], ['LAB', 'Lab items']]} width={220} />
+        <div className="grow"><TextInput label="Search items" value={q} onChange={setQ} placeholder="Search by reference or text" /></div>
+        {canManage && <Btn kind="ghost">Add section</Btn>}
+      </div>
+      {selected.length > 0 && <div style={{ background: '#0f62fe', color: '#fff', padding: '0.5rem 1rem', display: 'flex', gap: '1rem', alignItems: 'center' }}><span>{selected.length} items selected: {selected.join(', ')}</span><button className="cds--btn cds--btn--primary cds--btn--sm" onClick={markReviewed}>Mark reviewed, no change</button><button className="cds--btn cds--btn--primary cds--btn--sm" onClick={() => setSelected([])}>Cancel</button></div>}
+
+      {flat ? <ItemTable items={flat} role={role} update={update} title={`${flat.length} items`} selectable selected={selected} setSelected={setSelected} /> : (
+        <div className="cds--data-table-container">
+          <table className="cds--data-table cds--data-table--md">
+            <thead><tr><th style={{ width: 32 }}></th><th>Section</th><th>Points</th><th>Percentage</th><th>Needs attention</th><th>Last scored</th></tr></thead>
+            <tbody>{sections.map(([n, name, total]) => {
+              const its = p.items.filter(i => i.sec === n);
+              const ck = its.filter(i => i.kind === 'CHECKLIST' && effScore(i) !== 'NA');
+              const app = ck.reduce((a, i) => a + i.pts, 0); const got = ck.reduce((a, i) => a + earned(i), 0);
+              const att = its.filter(needsAttention).length;
+              const last = its.map(i => i.reviewed).filter(Boolean).sort().slice(-1)[0];
+              return (<React.Fragment key={n}>
+                <tr><td><button className="expand-btn" onClick={() => setOpenSec(openSec === n ? null : n)}><Chevron open={openSec === n} /></button></td>
+                  <td>{n === 13 ? <>Lab indicators <Tag kind="purple" size="sm">Lab section</Tag></> : `${n}. ${name}`}</td>
+                  <td>{n === 13 ? <span className="muted">Gates only</span> : `${got} of ${app}`}{n !== 13 && app !== total && <div className="muted">{total - app} not applicable</div>}</td>
+                  <td>{n === 13 ? `${its.filter(i => tone(i) === 'on').length} of ${its.filter(i => tone(i) !== 'unavailable').length} on target` : `${app ? Math.floor(got / app * 100) : 0}%`}</td>
+                  <td>{att ? <Tag kind="warm-gray">{att}</Tag> : <span className="muted">0</span>}</td>
+                  <td className="mono">{fmt(last)}</td></tr>
+                {openSec === n && <tr><td colSpan="6" style={{ padding: '0 0 1rem 2rem', background: '#f4f4f4' }}>
+                  <ItemTable items={its} role={role} update={update} selectable selected={selected} setSelected={setSelected} />
+                  {canManage && <div className="actions" style={{ marginTop: 8 }}><Btn kind="ghost">Add item</Btn><Btn kind="ghost">Add item from another profile</Btn></div>}</td></tr>}
+              </React.Fragment>);
+            })}</tbody>
+          </table>
+        </div>
+      )}
+
+      <h3 style={{ fontSize: 16, margin: '1.5rem 0 0.5rem' }}>Indicators</h3>
+      <div className="cds--data-table-container"><table className="cds--data-table cds--data-table--sm">
+        <thead><tr><th>Indicator</th><th>Value</th><th>Period</th><th>Target</th><th>Action threshold</th><th>Status</th><th>Source</th></tr></thead>
+        <tbody>{p.items.filter(i => i.kind !== 'CHECKLIST').map(i => { const t = tone(i); return (
+          <tr key={i.ref}><td>{i.text}{i.kind === 'MEASURED' && <> <Tag kind="cool-gray" size="sm">Measured</Tag></>}{i.mapped && <div className="muted">{i.mapped}</div>}</td><td className="mono">{t === 'unmapped' ? 'No data' : i.value == null ? 'No value' : `${i.value}${i.unit === '%' ? '%' : i.unit === 'h' ? ' h' : i.unit || ''}`}</td><td>{i.period}</td><td>{i.dir === 'HIGHER' ? '≥ ' : '≤ '}{i.target}{i.unit === 'h' ? ' h' : i.unit}</td><td>{i.dir === 'HIGHER' ? '≤ ' : '≥ '}{i.action}{i.unit === 'h' ? ' h' : i.unit}</td><td><Tag kind={TONE_TAG[t][0]}>{TONE_TAG[t][1]}</Tag></td><td><button className="link" style={{ fontSize: 13 }}>{i.src}</button></td></tr>); })}</tbody>
+      </table></div>
+      {canQi && qiRows.length > 0 && !copyOpen && <div className="actions"><Btn kind="tertiary" onClick={() => setCopyOpen(true)}>Copy targets to QI Configuration</Btn></div>}
+      {copyOpen && <div className="inline-row"><strong>Replace these QI Configuration targets with this pathway's targets?</strong>
+        <table className="cds--data-table cds--data-table--sm" style={{ marginTop: 8, maxWidth: 560 }}><thead><tr><th></th><th>Indicator</th><th>QI Configuration</th><th>This pathway</th></tr></thead>
+          <tbody>{qiRows.map(i => <tr key={i.ref}><td><input type="checkbox" defaultChecked /></td><td>{i.text}</td><td>{i.qi}{i.unit === 'h' ? ' h' : i.unit}</td><td>{i.target}{i.unit === 'h' ? ' h' : i.unit}</td></tr>)}</tbody></table>
+        <div className="actions"><Btn onClick={() => { setCopyOpen(false); setNotice('QI Configuration targets updated. The QI Dashboard now uses them.'); }}>Copy selected</Btn><Btn kind="ghost" onClick={() => setCopyOpen(false)}>Cancel</Btn></div></div>}
+
+      <div style={{ display: 'grid', gridTemplateColumns: '3fr 2fr', gap: '1rem', marginTop: '1.5rem' }}>
+        <div><h3 style={{ fontSize: 16, margin: '0 0 0.5rem' }}>Assessments</h3>
+          <div className="cds--data-table-container"><table className="cds--data-table cds--data-table--sm">
+            <thead><tr><th>Date</th><th>Kind</th><th>Outcome</th><th>Level</th><th>Valid until</th><th>Recorded by</th></tr></thead>
+            <tbody>{p.assessments.map(a => <tr key={a.id}><td className="mono">{fmt(a.date)}</td><td>{a.kind}{a.from && <div className="muted">{a.from}</div>}</td><td>{a.outcome || <span className="muted">n/a</span>}<div className="muted" style={{ maxWidth: 260 }}>{a.note}</div></td><td>{a.level}</td><td className="mono">{fmt(a.until)}</td><td>{a.by}</td></tr>)}</tbody>
+          </table></div></div>
+        <div><h3 style={{ fontSize: 16, margin: '0 0 0.5rem' }}>Reports</h3>
+          <div className="cds--data-table-container"><table className="cds--data-table cds--data-table--sm">
+            <thead><tr><th>Generated</th><th>By</th><th>Readiness, score</th><th></th></tr></thead>
+            <tbody>{p.reports.map(x => <tr key={x.id}><td className="mono">{fmt(x.date)}</td><td>{x.by}</td><td>{x.state}, {x.score}</td><td><button className="link" onClick={() => setReport(true)}>Open</button></td></tr>)}</tbody>
+          </table></div></div>
+      </div>
+      <div style={{ marginTop: '1rem' }}><button className="link">View history</button> <span className="muted">· Not ready since {fmt('2026-08-14')}, when CHEM-SOP-011 became overdue for review</span></div>
+      {report && <ReportPreview p={p} r={r} onClose={() => setReport(null)} />}
+      <p className="pnote">Preview: Export as profile appears on lab-defined pathways, which this preview does not open. The report opens here as an overlay; in the app Open shows the stored PDF in a new tab. Not shown: Requirement text for licensed profiles (ISO, CAP, The Joint Commission), Remove from pathway and Show removed items for lab items, and the empty Readiness list. SLIPTA item labels are short illustrative paraphrases; the shipped SLIPTA V3 profile carries the published question text, guidance and suggested evidence. Section point totals match the V3 score sheet (373). Scores are seeded so the pathway sits near 3 stars.</p>
+    </div>
+  );
+}
+
+function AccreditationsHeld({ role, pathways }) {
+  const canManage = ['admin', 'qa'].includes(role);
+  const [showInactive, setShowInactive] = useState(false);
+  const [showEnded, setShowEnded] = useState(false);
+  const p1 = pathways.find(p => p.id === 'p1');
+  const accredited = p1 && p1.phase === 'ACCREDITED';
+  const bodies = [
+    { code: 'ASLM-SLIPTA', name: 'ASLM SLIPTA', level: accredited ? '3 stars' : '2 stars', until: accredited ? '2029-09-30' : '2026-03-13', status: accredited ? ['green', 'Active'] : ['red', 'Expired'], pathway: 'SLIPTA 2027', active: true },
+    { code: 'PNG-NAB', name: 'PNG National Accreditation Body', level: '', until: '2026-12-15', status: ['warm-gray', 'Expiring soon'], pathway: '', active: true },
+    { code: 'WHO-TB-SRL', name: 'WHO TB Supranational Reference Laboratory network', level: '', until: '2023-12-31', status: ['gray', 'Inactive'], pathway: '', active: false },
+  ];
+  const enroll = [
+    ['Full Blood Count (FBC)', 'ASLM-SLIPTA', '2024-03-14', ''], ['Creatinine (CREA)', 'ASLM-SLIPTA', '2024-03-14', ''], ['GeneXpert MTB/RIF Ultra', 'PNG-NAB', '2025-02-01', ''], ['HIV-1 viral load', 'PNG-NAB', '2025-02-01', ''], ['Malaria microscopy', 'ASLM-SLIPTA', '2024-03-14', '2026-06-30'],
+  ];
+  return (
+    <div>
+      <Breadcrumb items={['Home', 'Quality Assurance', 'QMS & Improvement', 'Accreditation', 'Accreditations held']} />
+      <h1 className="page-title">Accreditations held</h1>
+      <p className="subtitle">Accrediting bodies and per-test enrollment. Drives the accreditation logos on patient reports and the inspector-readiness answer.</p>
+      <p className="pnote">Shipped page (OGC-686). Changes in this FRS: title, Level and Pathway columns, Deactivate instead of Delete, End enrollment instead of Remove. Everything else is unchanged.</p>
+      <div className="toolbar"><strong style={{ flex: 1 }}>Accrediting Bodies</strong><Toggle on={showInactive} onChange={setShowInactive} label="Show inactive" />{canManage && <Btn>Add body</Btn>}</div>
+      <div className="cds--data-table-container"><table className="cds--data-table cds--data-table--md">
+        <thead><tr><th>Code</th><th>Name</th><th>Level</th><th>Expires</th><th>Status</th><th>Pathway</th><th></th></tr></thead>
+        <tbody>{bodies.filter(b => showInactive || b.active).map(b => <tr key={b.code} className={b.active ? '' : 'row-muted'}><td className="mono">{b.code}</td><td>{b.name}</td><td>{b.level || <span className="muted">Not set</span>}</td><td className="mono">{fmt(b.until)}</td><td><Tag kind={b.status[0]}>{b.status[1]}</Tag></td><td>{b.pathway ? <button className="link">{b.pathway}</button> : <span className="muted">None</span>}</td><td>{canManage && <><Btn kind="ghost">Edit</Btn><Btn kind="ghost">{b.active ? 'Deactivate' : 'Reactivate'}</Btn></>}</td></tr>)}</tbody>
+      </table></div>
+      <div className="toolbar" style={{ marginTop: '1.5rem' }}><strong style={{ flex: 1 }}>Enrolled Tests</strong><Toggle on={showEnded} onChange={setShowEnded} label="Show ended" />{canManage && <Btn>Enroll tests</Btn>}</div>
+      <div className="cds--data-table-container"><table className="cds--data-table cds--data-table--md">
+        <thead><tr><th>Test</th><th>Accrediting Body</th><th>Effective From</th><th>Effective until</th><th></th></tr></thead>
+        <tbody>{enroll.filter(e => showEnded || !e[3]).map(e => <tr key={e[0]} className={e[3] ? 'row-muted' : ''}><td>{e[0]}</td><td className="mono">{e[1]}</td><td className="mono">{fmt(e[2])}</td><td className="mono">{fmt(e[3]) || <span className="muted">Open</span>}</td><td>{canManage && !e[3] && <Btn kind="ghost">End enrollment</Btn>}</td></tr>)}</tbody>
+      </table></div>
+      <div className="toolbar" style={{ marginTop: '1.5rem' }}><strong>EQA Coverage of Accredited Scope</strong></div>
+      <p className="note">Shipped, unchanged: ISO 15189 §7.7 asks whether every test you claim as accredited takes part in external quality assessment. Here: 3 of 4 tests in scope have an active EQA enrollment; Creatinine (CREA) has none.</p>
+    </div>
+  );
+}
+
+function QAOverview({ pathways, go }) {
+  const p1 = pathways.find(p => p.id === 'p1');
+  const r = computeReadiness(p1.items, p1.targetPct);
+  const rows = [
+    ['Are runs in control?', 'green', '14 of 15 instruments in control'],
+    ['How did EQA perform last cycle?', 'gray', 'Coming soon (OGC-721)'],
+    ['Are QIs on target?', 'amber', 'Mean TAT 5.1 h'],
+    ['Open critical NCEs?', 'green', '0 critical NCEs pending acknowledgement'],
+    ['Accreditation status?', r.ready ? 'green' : 'amber', `${p1.name}: ${r.ready ? 'ready' : 'not ready'}, ${r.pct}% (target ${p1.target}), ${r.count} blockers`],
+  ];
+  const col = { green: '#24a148', amber: '#f1c21b', red: '#da1e28', gray: '#a8a8a8' };
+  return (
+    <div>
+      <Breadcrumb items={['Home', 'Quality Assurance', 'Overview']} />
+      <h1 className="page-title">QA Overview</h1>
+      <p className="pnote">Shipped page. Only question 5 changes (FR-R52): it answers from the least-ready open pathway.</p>
+      <div className="cds--tile" style={{ maxWidth: 720, marginTop: '1rem' }}>
+        <strong>Inspector readiness</strong>
+        {rows.map(([qq, c, a], i) => (
+          <button key={i} onClick={() => i === 4 && go()} style={{ display: 'flex', gap: '0.75rem', alignItems: 'center', width: '100%', border: 0, borderTop: '1px solid #e0e0e0', background: i === 4 ? '#edf5ff' : 'none', padding: '0.75rem 0.5rem', textAlign: 'left', cursor: i === 4 ? 'pointer' : 'default', font: 'inherit' }}>
+            <span style={{ width: 12, height: 12, borderRadius: 6, background: col[c], flexShrink: 0 }} />
+            <span style={{ flex: 1 }}><div style={{ fontSize: 14 }}>{qq}</div><div className="muted">{a}</div></span><span>→</span>
+          </button>))}
+      </div>
+    </div>
+  );
+}
+
+const PROFILES = [
+  { id: 'pf1', name: 'WHO AFRO SLIPTA', version: 'Version 3:2023', publisher: 'WHO AFRO with ASLM', source: 'Shipped with OpenELIS', text: 'Full text', licence: 'None stated in the document', items: '145 questions, 373 points', usedBy: ['SLIPTA 2027'], current: true,
+    meta: [['Source document', 'Stepwise Laboratory Quality Improvement Process Towards Accreditation (SLIPTA) Checklist, Version 3:2023, for Clinical and Public Health Laboratories'], ['Source address', 'aslm.org/wp-content/uploads/2019/12/SLIPTA-Checklist-V3-22-Dec-2023.pdf'], ['Source date', '22 Dec 2023 (in use from Jan 2024)'], ['Retrieved on', '5 Nov 2026'], ['Gate', 'Level: points table at 373 (1 star 206, 2 stars 241, 3 stars 278, 4 stars 315, 5 stars 353); percentage bands 55, 65, 75, 85, 95% when items are not applicable, nearest whole percent'], ['Scoring', 'Yes full points; Partial 1 point; No 0; comment for P, N, NA; sub-question rule']],
+    rows: SLIPTA_SECTIONS.map(([n, name, total, names]) => [String(n), name, `${names.length} questions`, `${total} points`]) },
+  { id: 'pf2', name: 'US CLIA', version: '42 CFR Part 493 (eCFR as of 5 Nov 2026)', publisher: 'CMS (US federal regulation)', source: 'Shipped with OpenELIS', text: 'Full text', licence: 'US federal work, public domain', items: 'Subparts H, J, K, M', usedBy: [], current: true,
+    meta: [['Source document', '42 CFR Part 493, Laboratory Requirements; CMS State Operations Manual Appendix C, Survey Procedures and Interpretive Guidelines for Laboratories'], ['Source version', 'Appendix C as revised by QSO-25-10-CLIA REVISED, 23 Jun 2025'], ['Source address', 'ecfr.gov/current/title-42/chapter-IV/subchapter-G/part-493'], ['Retrieved on', '5 Nov 2026'], ['Gate', 'All applicable items met'], ['References', 'Regulation section with its Appendix C D-tag']],
+    rows: [['§493.1251', 'Procedure manual', 'Subpart K, analytic', 'Checklist'], ['§493.1252', 'Test systems, equipment, instruments, reagents, materials, and supplies', 'Subpart K, analytic', 'Checklist'], ['§493.1253', 'Establishment and verification of performance specifications', 'Subpart K, analytic', 'Checklist'], ['§493.1254', 'Maintenance and function checks', 'Subpart K, analytic', 'Checklist'], ['§493.1255', 'Calibration and calibration verification procedures', 'Subpart K, analytic', 'Checklist'], ['§493.1256', 'Control procedures', 'Subpart K, analytic', 'Checklist'], ['§493.1291', 'Test report', 'Subpart K, postanalytic', 'Checklist']] },
+  { id: 'pf3', name: 'US quality indicator benchmarks', version: 'CAP Q-Tracks 2011-2012', publisher: 'College of American Pathologists', source: 'Shipped with OpenELIS', text: 'Indicator names and published percentiles', licence: 'Published percentiles cited with attribution; no reuse notice in the document', items: '9 indicators', usedBy: [], current: true, bench: true,
+    meta: [['Source document', 'Quality Management: Quality Indicator Monitoring Guidance, Figure 2 (Q-TRACKS statistics 2011-2012)'], ['Source address', 'documents-cloud.cap.org/capprd-ccs-acc-resources/quality-indicator-monitoring.pdf'], ['Retrieved on', '5 Nov 2026'], ['Defaults', 'Target at the median; action threshold at the poorer-performing decile'], ['Age', 'Data years end in 2012: every item carries the Benchmark over 10 years old tag']],
+    rows: [['QT-1', 'Specimen rejection rate (%)', 'Indicator: rejection rate', '119', '0.06', '0.52', '1.21', 'Close'], ['QT-2', 'Critical values reporting rate (%)', 'Indicator: callback compliance', '111', '94.92', '99.65', '100.00', 'Close'], ['QT-3', 'Test result correction rate (per 10,000)', 'Indicator: amended report rate', '99', '0.8', '2.8', '9.1', 'Close'], ['QT-4', 'Median troponin order-to-report time (min)', 'Indicator: TAT for one test', '71', '39', '50', '62', 'Close'], ['QT-5', 'Stat TAT outlier rate (%)', 'Measured', '82', '0.75', '7.52', '38.95', 'Different'], ['QT-6', 'Wristband error rate (%)', 'Measured', '91', '0.00', '0.16', '1.52', 'Different'], ['QT-7', 'Outpatient order entry error rate (%)', 'Measured', '86', '0.99', '5.26', '22.64', 'Different'], ['QT-8', 'Blood culture contamination rate (%)', 'Measured', '121', '1.22', '2.17', '3.66', 'Different'], ['QT-9', 'Blood product wastage rate (%)', 'Measured', '88', '0.62', '1.48', '3.36', 'Different']] },
+  { id: 'pf4', name: 'ISO 15189', version: '2022', publisher: 'ISO (imported from the laboratory licensed copy)', source: 'Imported by M. Tau on 12 Aug 2026', text: 'Full text (licensed)', licence: 'ISO standard purchased by CPHL, single-site licence', items: '168 items', usedBy: ['ISO 15189:2022 (Chemistry and Haematology)'], current: true, licensed: true,
+    meta: [['Source document', 'ISO 15189:2022 Medical laboratories, Requirements for quality and competence'], ['Source date', 'Dec 2022'], ['Retrieved on', '12 Aug 2026'], ['Authored by', 'M. Tau'], ['Reviewed by', 'Dr. N. Kila'], ['Gate', 'All applicable items met']],
+    rows: [['5', 'Structural and governance requirements', '14 items', ''], ['6', 'Resource requirements', '52 items', ''], ['7', 'Process requirements', '71 items', ''], ['8', 'Management system requirements', '31 items', '']] },
+  { id: 'pf5', name: 'Lab-defined (blank)', version: '1', publisher: 'This laboratory', source: 'Shipped with OpenELIS', text: 'n/a', licence: 'n/a', items: '1 empty section', usedBy: [], current: true, meta: [['Gate', 'All applicable items met']], rows: [] },
+  { id: 'pf6', name: 'WHO AFRO SLIPTA', version: 'Version 2:2015', publisher: 'WHO AFRO with ASLM', source: 'Configuration', text: 'Full text', licence: 'None stated in the document', items: '12 sections, 275 points', usedBy: ['SLIPTA 2024 (V2)'], current: false, meta: [['Gate', 'Level by percentage']], rows: [] },
+];
+
+function Profiles({ role }) {
+  const canManage = ['admin', 'qa'].includes(role);
+  const [open, setOpen] = useState(null);
+  const [q, setQ] = useState('');
+  const [showOld, setShowOld] = useState(false);
+  const [importing, setImporting] = useState(0);
+  const [exportWarn, setExportWarn] = useState(false);
+  const rows = PROFILES.filter(p => (showOld || p.current) && (!q || (p.name + p.publisher).toLowerCase().includes(q.toLowerCase())));
+  return (
+    <div>
+      <Breadcrumb items={['Home', 'Quality Assurance', 'QMS & Improvement', 'Accreditation', 'Profiles']} />
+      <h1 className="page-title">Accreditation profiles</h1>
+      <p className="subtitle">Checklists, scoring rules and benchmarks that pathways are built from, with their sources.</p>
+      <div className="toolbar">
+        <div className="grow"><TextInput label="Search" value={q} onChange={setQ} placeholder="Search by profile or publisher" /></div>
+        <Toggle on={showOld} onChange={setShowOld} label="Show not current" />
+        <Btn kind="tertiary">Download template</Btn>
+        {canManage && <Btn onClick={() => setImporting(1)}>Import profile</Btn>}
+      </div>
+      {importing > 0 && (
+        <div className="inline-row" style={{ marginTop: 0 }}>
+          <strong>Import profile</strong>
+          {importing === 1 ? (<>
+            <div style={{ display: 'flex', gap: '1rem', marginTop: 8, flexWrap: 'wrap' }}>
+              <div className="dropzone" style={{ width: 320 }}>Profile file: <span className="mono">accreditation-profiles-*.csv</span><div className="file-chip">accreditation-profiles-cap-gen.csv</div></div>
+              <div className="dropzone" style={{ width: 320 }}>Items file: <span className="mono">accreditation-profile-items-*.csv</span><div className="file-chip">accreditation-profile-items-cap-gen.csv</div></div>
+            </div>
+            <p className="note">Files go through the shared Import Review: nothing is installed until you apply the preview.</p>
+            <div className="actions"><Btn onClick={() => setImporting(2)}>Preview</Btn><Btn kind="ghost" onClick={() => setImporting(0)}>Cancel</Btn></div></>) : (<>
+            <table className="cds--data-table cds--data-table--sm" style={{ marginTop: 8, maxWidth: 760, background: '#fff' }}>
+              <thead><tr><th>File</th><th>Rows</th><th>Created</th><th>Skipped</th></tr></thead>
+              <tbody><tr><td className="mono">accreditation-profiles-cap-gen.csv</td><td>1</td><td>1</td><td>0</td></tr><tr><td className="mono">accreditation-profile-items-cap-gen.csv</td><td>212</td><td>211</td><td><Tag kind="red" size="sm">1</Tag></td></tr></tbody>
+            </table>
+            <p className="note">Line 148, GEN.20316: unknown metric code "TAT_STAT". Source metadata present: CAP Laboratory General Checklist, 2025 edition, licensed copy, retrieved 3 Nov 2026.</p>
+            <div className="actions"><Btn onClick={() => setImporting(0)}>Apply</Btn><Btn kind="ghost" onClick={() => setImporting(0)}>Cancel</Btn></div></>)}
+        </div>
+      )}
+      <div className="cds--data-table-container">
+        <table className="cds--data-table cds--data-table--md">
+          <thead><tr><th style={{ width: 32 }}></th><th>Profile</th><th>Version</th><th>Publisher</th><th>Source</th><th>Text</th><th>Licence</th><th>Items</th><th>Used by</th><th></th></tr></thead>
+          <tbody>{rows.map(p => (
+            <React.Fragment key={p.id}>
+              <tr className={p.current ? '' : 'row-muted'}>
+                <td><button className="expand-btn" onClick={() => setOpen(open === p.id ? null : p.id)}><Chevron open={open === p.id} /></button></td>
+                <td>{p.name} {p.current ? <Tag kind="green" size="sm">Current</Tag> : <Tag kind="gray" size="sm">Not current</Tag>}</td>
+                <td>{p.version}</td><td>{p.publisher}</td><td>{p.source}</td><td>{p.text}</td><td style={{ maxWidth: 200 }}>{p.licence}</td><td>{p.items}</td>
+                <td>{p.usedBy.length ? p.usedBy.map(u => <div key={u}><button className="link" style={{ fontSize: 13 }}>{u}</button></div>) : <span className="muted">None</span>}</td>
+                <td style={{ whiteSpace: 'nowrap' }}><Btn kind="ghost" onClick={() => setExportWarn(!!p.licensed)}>Export</Btn>{canManage && <Btn kind="ghost">{p.current ? 'Mark not current' : 'Make current'}</Btn>}</td>
+              </tr>
+              {open === p.id && <tr><td colSpan="10" style={{ padding: 0 }}><div className="detail">
+                <div className="grid2">{p.meta.map(([k, v]) => <div key={k} className="kv" style={{ gridColumn: v.length > 60 ? 'span 2' : undefined }}><div className="k">{k}</div><div className="v">{v}</div></div>)}</div>
+                {p.rows.length > 0 && <table className="cds--data-table cds--data-table--sm" style={{ marginTop: '1rem', background: '#fff' }}>
+                  <thead><tr>{p.bench ? <><th>Ref</th><th>Item</th><th>Kind and metric</th><th>Labs</th><th>10th</th><th>Median</th><th>90th</th><th>Measure</th></> : <><th>Ref</th><th>Name</th><th>Group</th><th>Size or kind</th></>}</tr></thead>
+                  <tbody>{p.rows.map(r => <tr key={r[0]}>{r.map((c, i) => <td key={i} className={i === 0 ? 'mono' : ''}>{i === 7 ? <Tag kind={c === 'Close' ? 'warm-gray' : 'gray'} size="sm">{c} measure</Tag> : c}</td>)}</tr>)}</tbody>
+                </table>}
+                {p.bench && <p className="note">Defaults: target at the median, action threshold at the poorer-performing decile. <Tag kind="warm-gray" size="sm">Benchmark over 10 years old</Tag></p>}
+              </div></td></tr>}
+            </React.Fragment>))}</tbody>
+        </table>
+      </div>
+      {exportWarn && <Notification kind="warning" title="This profile contains requirement text under your laboratory's licence. Share it only where the licence allows." />}
+      <p className="pnote">Preview: ISO 15189 appears as a profile this lab imported from its own licensed copy; OpenELIS does not ship it. The CLIA rows are a short extract.</p>
+    </div>
+  );
+}
+
+/* =====================================================================
+   App shell
+   ===================================================================== */
+const VIEWS = [
+  { key: 'overview', group: 'Quality Assurance', label: 'QA Overview', route: '/qa/overview', part: 'B' },
+  { key: 'readiness', group: 'Quality Assurance', parent: 'QMS & Improvement', sub: 'Accreditation', label: 'Readiness', route: '/qa/qms/accreditation/readiness', part: 'B' },
+  { key: 'pathway', hidden: true, label: 'Pathway', route: '/qa/qms/accreditation/readiness?id=3f9c2a1e-...', part: 'B' },
+  { key: 'held', group: 'Quality Assurance', parent: 'QMS & Improvement', sub: 'Accreditation', label: 'Accreditations held', route: '/qa/qms/accreditation', part: 'B' },
+  { key: 'profiles', group: 'Quality Assurance', parent: 'QMS & Improvement', sub: 'Accreditation', label: 'Profiles', route: '/qa/qms/accreditation/profiles', part: 'B' },
+  { key: 'library', group: 'Quality Assurance', parent: 'QMS & Improvement', label: 'Document Library', route: '/qa/qms/document-library', part: 'A' },
+  { key: 'coverage', group: 'Quality Assurance', parent: 'QMS & Improvement', label: 'Test Coverage', route: '/qa/qms/document-library/coverage', child: true, part: 'A' },
+  { key: 'editor', group: 'Admin', label: 'Test Catalog: Documents', route: '/MasterListsPage/TestCatalogEditor/<testId>/documents', part: 'A' },
+  { key: 'import', group: 'Admin', label: 'Import Catalog (CSV)', route: '/MasterListsPage/CatalogImport', part: 'A' },
+  { key: 'results', group: 'Results and validation', label: 'Results Entry', route: 'existing Results routes (expanded panel)', part: 'A' },
+  { key: 'validation', group: 'Results and validation', label: 'Validation', route: 'existing Validation routes (review panel)', part: 'A' },
+];
+const ROLES = [
+  ['qa', 'QA Officer (manage documents, score, manage accreditation, manage QI)'],
+  ['head', 'Section head (score readiness items only)'],
+  ['validation', 'Validation role (view QMS only)'],
+  ['tech', 'Bench technician (Results role, no QMS view)'],
+  ['admin', 'Global Administrator'],
+];
+function App() {
+  const [view, setView] = useState('readiness');
+  const [role, setRole] = useState('qa');
+  const [docs, setDocs] = useState(DOCS);
+  const [pathways, setPathways] = useState(INITIAL_PATHWAYS);
+  const [simulateV4, setSimulateV4] = useState(false);
+  const isAdmin = role === 'admin' || role === 'qa';
+  const v = VIEWS.find(x => x.key === view);
+  const blockedAdmin = role !== 'admin' && (view === 'editor' || view === 'import');
+  const blockedQms = role === 'tech' && ['readiness', 'pathway', 'held', 'profiles', 'overview'].includes(view);
+  const p1 = pathways.find(p => p.id === 'p1');
+  const setP1 = (np) => setPathways(pathways.map(p => p.id === 'p1' ? np : p));
+  let lastGroup = null, lastParent = null, lastSub = null;
+  return (
+    <div>
+      <div className="preview-banner">
+        <span>Visual Preview · QMS: Document Library and Accreditation Readiness · OpenELIS Design Mockup · Not a live application</span>
+        <span>Route: {v.route}</span>
+        <span>Viewing as: <select value={role} onChange={e => setRole(e.target.value)}>{ROLES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></span>
+        <label style={{ cursor: 'pointer' }}><input type="checkbox" checked={simulateV4} onChange={e => setSimulateV4(e.target.checked)} /> Simulate SLIPTA V4 installed</label>
+        <span>Today: 26 Sep 2026</span>
+      </div>
+      <div className="shell">
+        <div className="sidenav">
+          {VIEWS.filter(x => !x.hidden).map(x => {
+            const out = [];
+            if (x.group !== lastGroup) { out.push(<h6 key={x.group}>{x.group}</h6>); lastGroup = x.group; lastParent = null; lastSub = null; }
+            if (x.parent && x.parent !== lastParent) { out.push(<button key={x.parent} className="parent">{x.parent}</button>); lastParent = x.parent; lastSub = null; }
+            if (x.sub && x.sub !== lastSub) { out.push(<button key={x.sub} className="parent" style={{ paddingLeft: '2rem', fontWeight: 600, fontSize: 14 }}>{x.sub}</button>); lastSub = x.sub; }
+            if (!x.sub) lastSub = null;
+            const active = view === x.key || (x.key === 'readiness' && view === 'pathway');
+            out.push(<button key={x.key} className={`${x.child || x.sub ? 'child' : ''} ${active ? 'active' : ''}`} onClick={() => setView(x.key)}>{x.label}</button>);
+            return out;
+          })}
+          <div style={{ padding: '1.5rem 1rem 0', fontSize: 12, color: '#6f6f6f', lineHeight: 1.5 }}>Preview navigation. In the app: QA → QMS & Improvement → Accreditation (Readiness, Accreditations held, Profiles), then Document Library. Test Coverage is reached from its tile; a pathway from the Readiness list.</div>
+        </div>
+        <div className="main">
+          {blockedAdmin ? (
+            <div style={{ padding: '3rem 0' }}><h1 className="page-title">Not available</h1><p className="subtitle">The Admin area requires the Global Administrator role. This user does not see this menu.</p></div>
+          ) : blockedQms ? (
+            <div style={{ padding: '3rem 0' }}><h1 className="page-title">Not available</h1><p className="subtitle">This page needs View QMS (qa.view.qms). A bench technician does not see the Accreditation menu; the Document Library stays open to every signed-in user.</p></div>
+          ) : view === 'overview' ? <QAOverview pathways={pathways} go={() => setView('readiness')} />
+            : view === 'readiness' ? <ReadinessList role={role} pathways={pathways} setPathways={setPathways} openPathway={() => setView('pathway')} simulateV4={simulateV4} />
+            : view === 'pathway' ? <PathwayPage key={role} role={role} p={p1} setP={setP1} back={() => setView('readiness')} simulateV4={simulateV4} />
+            : view === 'held' ? <AccreditationsHeld role={role} pathways={pathways} />
+            : view === 'profiles' ? <Profiles role={role} />
+            : view === 'library' ? <DocumentLibrary isAdmin={isAdmin} docs={docs} setDocs={setDocs} goCoverage={() => setView('coverage')} />
+            : view === 'coverage' ? <Coverage isAdmin={isAdmin} goEditor={() => setView('editor')} goLibrary={() => setView('library')} />
+            : view === 'editor' ? <TestEditorDocs isAdmin={isAdmin} docs={docs} />
+            : view === 'results' ? <ResultsEntry docs={docs} />
+            : view === 'validation' ? <Validation docs={docs} />
+            : <ImportPreview />}
+        </div>
+      </div>
+    </div>
+  );
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

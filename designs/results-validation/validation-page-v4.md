@@ -48,6 +48,16 @@ The Validation page is the supervisory review-and-release surface paired with Re
 - **FR-A4. Auto-validated rows** (released by a `NO_RESULTS`/`ABNORMAL_ONLY`-normal rule) are hidden by default behind an "Include auto-validated" toggle and never show release actions.
 
 ### B. Lanes & guarded bulk release (D20)
+> **SUPERSEDED IN PART (2026-09-20, D-056).** FR-B1 below requires an affirmative **QC-pass**
+> as a clearance input. That term is removed: `Result.qcEvaluation` is written only for sample
+> items carrying a `SampleItemQcProfile` (blank / duplicate / control), so it is null on every
+> patient analysis on every deployment and the Clear lane was unreachable by construction.
+> Clearance is now gated on a **known QC failure**, never on an affirmative pass; absence of a
+> QC evaluation is absence, not risk. The fail-safe MUST below is **retained unchanged** for
+> every input a row genuinely has (reference range, range match). Tightening returns via the
+> per-test control-required policy (D-054) producing a hold, not by changing the predicate.
+> See `notes/validation-clearance-rule-frs-v0.1.md` and decision **D-056**.
+
 - **FR-B1.** The queue is partitioned into a **Clear lane** — in-range AND QC-pass AND no NCE AND not modified-after-save AND not critical AND confidently range-matched AND not nonconforming — and a **Needs-review lane** (everything else). Lanes are computed, not chosen. **Fail-safe (MUST):** any clearance input that is missing or indeterminate — QC not captured for a manual test, range-match fell back to a default, etc. — **excludes** the row from the Clear lane. A row is never *assumed* clear; the Clear lane is only as trustworthy as its inputs, so absent data resolves to Needs-review.
 - **FR-B2. "Release all clear (N)"** is the only bulk release; it operates only on the Clear lane, shows lane counts, and opens a **scannable confirm list** (lab # · subject · test · result · range · flag) that the e-signature attests to. It can never release a critical/abnormal/flagged result.
 - **FR-B3.** Needs-review rows present **"Review →"** (open the panel), not a one-click release. Per-row release happens inside the panel after review. Criticals require acknowledgment first.

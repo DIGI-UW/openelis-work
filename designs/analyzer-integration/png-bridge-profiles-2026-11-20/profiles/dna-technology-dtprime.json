@@ -1,0 +1,87 @@
+{
+  "$schema": "https://openelis-global.org/contracts/analyzer/v1/analyzer-profile.schema.json",
+  "schemaVersion": "2.0",
+  "profileMeta": {
+    "id": "dna-technology-dtprime",
+    "version": "2.0.0",
+    "displayName": "DNA Technology DT-Prime (XML export)",
+    "manufacturer": "DNA Technology",
+    "confidence": "MEDIUM"
+  },
+  "analyzer_name": "DNA Technology DT-Prime",
+  "manufacturer": "DNA Technology",
+  "model": "DT-Prime",
+  "category": "MOLECULAR",
+  "protocol": {
+    "name": "FILE",
+    "format": "XML"
+  },
+  "capabilities": {
+    "inboundResults": true,
+    "outboundOrders": false,
+    "connectionTest": true
+  },
+  "supported_extensions": [".xml"],
+  "column_mapping": {
+    "@name": "sampleId",
+    "test/@id": "testCode",
+    "test/@value": "interpretation"
+  },
+  "result_value_order": ["interpretation"],
+  "default_test_mappings": [],
+  "configDefaults": {
+    "dataFlow": "RESULTS_ONLY",
+    "fileFormat": "XML",
+    "filePattern": "*.{xml,XML}",
+    "encoding": "windows-1251"
+  },
+  "connectionFields": [
+    {
+      "key": "dataFlow",
+      "labelKey": "analyzer.setup.connect.dataFlow",
+      "inputKind": "SELECT",
+      "required": true,
+      "choices": [
+        {
+          "value": "RESULTS_ONLY",
+          "labelKey": "analyzer.setup.connect.dataFlow.resultsOnly"
+        }
+      ]
+    },
+    {
+      "key": "directory",
+      "labelKey": "analyzer.connection.field.directory",
+      "inputKind": "FILE_PATH",
+      "required": true,
+      "choices": []
+    },
+    {
+      "key": "filePattern",
+      "labelKey": "analyzer.connection.field.filePattern",
+      "helpTextKey": "analyzer.connection.field.filePattern.help",
+      "inputKind": "TEXT",
+      "required": true,
+      "choices": []
+    }
+  ],
+  "controlResultRecognition": {
+    "mode": "RULES",
+    "rules": {
+      "negative-control-name": {
+        "ruleType": "SPECIMEN_ID_PATTERN",
+        "operand": "^C-$"
+      },
+      "positive-control-name": {
+        "ruleType": "SPECIMEN_ID_PATTERN",
+        "operand": "^C\\+$"
+      }
+    }
+  },
+  "catalog": {
+    "revision": 1,
+    "source": "SHIPPED",
+    "status": "ACTIVE",
+    "publishedAt": "2026-11-20T00:00:00Z",
+    "publishedBy": "distribution"
+  }
+}

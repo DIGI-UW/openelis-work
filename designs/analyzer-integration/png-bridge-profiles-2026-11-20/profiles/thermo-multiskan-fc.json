@@ -1,0 +1,143 @@
+{
+  "$schema": "https://openelis-global.org/contracts/analyzer/v1/analyzer-profile.schema.json",
+  "schemaVersion": "2.0",
+  "profileMeta": {
+    "id": "thermo-multiskan-fc",
+    "version": "1.0.0",
+    "displayName": "Thermo Scientific Multiskan FC (SkanIt well-per-row export)",
+    "manufacturer": "Thermo Fisher Scientific",
+    "confidence": "LOW"
+  },
+  "analyzer_name": "Thermo Scientific Multiskan FC",
+  "manufacturer": "Thermo Fisher Scientific",
+  "model": "Multiskan FC",
+  "category": "IMMUNOLOGY",
+  "protocol": {
+    "name": "FILE",
+    "format": "XLSX"
+  },
+  "capabilities": {
+    "inboundResults": true,
+    "outboundOrders": false,
+    "connectionTest": true
+  },
+  "supported_extensions": [
+    ".xlsx",
+    ".csv",
+    ".txt"
+  ],
+  "column_mapping": {
+    "Well": "position",
+    "Sample ID": "sampleId",
+    "Absorbance": "result",
+    "Absorbance (450 nm)": "result",
+    "Wavelength": "testCode",
+    "Content": "qcTask"
+  },
+  "result_value_order": [
+    "result"
+  ],
+  "sheet_detection": {
+    "strategy": "header_scan",
+    "preferred_sheet_names": [],
+    "header_marker": "Well",
+    "max_sheets_to_scan": 5,
+    "max_rows_to_scan": 50
+  },
+  "default_test_mappings": [],
+  "configDefaults": {
+    "dataFlow": "RESULTS_ONLY",
+    "fileFormat": "XLSX",
+    "filePattern": "*.{xlsx,XLSX,csv,CSV,txt,TXT}",
+    "hasHeader": true,
+    "delimiter": ",",
+    "numberFormat": "."
+  },
+  "connectionFields": [
+    {
+      "key": "dataFlow",
+      "labelKey": "analyzer.setup.connect.dataFlow",
+      "inputKind": "SELECT",
+      "required": true,
+      "choices": [
+        {
+          "value": "RESULTS_ONLY",
+          "labelKey": "analyzer.setup.connect.dataFlow.resultsOnly"
+        }
+      ]
+    },
+    {
+      "key": "directory",
+      "labelKey": "analyzer.connection.field.directory",
+      "inputKind": "FILE_PATH",
+      "required": true,
+      "choices": []
+    },
+    {
+      "key": "filePattern",
+      "labelKey": "analyzer.connection.field.filePattern",
+      "helpTextKey": "analyzer.connection.field.filePattern.help",
+      "inputKind": "TEXT",
+      "required": true,
+      "choices": []
+    },
+    {
+      "key": "numberFormat",
+      "labelKey": "analyzer.connection.field.numberFormat",
+      "inputKind": "SELECT",
+      "required": false,
+      "choices": [
+        {
+          "value": ".",
+          "labelKey": "analyzer.connection.numberFormat.point"
+        },
+        {
+          "value": ",",
+          "labelKey": "analyzer.connection.numberFormat.comma"
+        }
+      ]
+    }
+  ],
+  "controlResultRecognition": {
+    "mode": "RULES",
+    "rules": {
+      "standard-content": {
+        "ruleType": "FIELD_EQUALS",
+        "targetField": "QC_TASK",
+        "operand": "Standard"
+      },
+      "control-content": {
+        "ruleType": "FIELD_EQUALS",
+        "targetField": "QC_TASK",
+        "operand": "Control"
+      },
+      "blank-content": {
+        "ruleType": "FIELD_EQUALS",
+        "targetField": "QC_TASK",
+        "operand": "Blank"
+      },
+      "positive-control-content": {
+        "ruleType": "FIELD_EQUALS",
+        "targetField": "QC_TASK",
+        "operand": "Positive Control"
+      },
+      "negative-control-content": {
+        "ruleType": "FIELD_EQUALS",
+        "targetField": "QC_TASK",
+        "operand": "Negative Control"
+      },
+      "cutoff-calibrator-content": {
+        "ruleType": "FIELD_EQUALS",
+        "targetField": "QC_TASK",
+        "operand": "Cutoff Calibrator"
+      }
+    }
+  },
+  "catalog": {
+    "revision": 1,
+    "source": "SHIPPED",
+    "status": "ACTIVE",
+    "publishedAt": "2026-11-20T00:00:00Z",
+    "publishedBy": "distribution"
+  }
+}

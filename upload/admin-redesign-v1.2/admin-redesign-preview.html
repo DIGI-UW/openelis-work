@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Redesign: OpenELIS Preview</title>
+<link rel="stylesheet" href="https://unpkg.com/@carbon/styles@1/css/styles.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js" crossorigin></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js" crossorigin></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+<style>
+ :root{--blue:#0f62fe;--blue-hover:#0353e9;--blue-10:#edf5ff;--gray-10:#f4f4f4;--gray-20:#e0e0e0;--gray-30:#c6c6c6;--gray-50:#8d8d8d;--gray-60:#6f6f6f;--gray-70:#525252;--gray-80:#393939;--gray-100:#161616;--red:#da1e28;--red-10:#fff1f1;--green:#24a148;--white:#fff}
+ *{box-sizing:border-box}
+ body{margin:0;font-family:'IBM Plex Sans',system-ui,sans-serif;color:var(--gray-100);background:var(--white)}
+ .ic{width:16px;height:16px;flex:none}
+ .tile .ic{width:20px;height:20px;color:var(--gray-70)}
+ .mono{font-family:'IBM Plex Mono',ui-monospace,monospace}
+ .bnr{background:var(--blue);color:#fff;font:12px 'IBM Plex Mono',ui-monospace,monospace;padding:6px 16px;display:flex;gap:16px;flex-wrap:wrap}
+ .hdr{background:var(--gray-100);color:#fff;height:48px;display:flex;align-items:center;padding:0 16px;gap:12px;font-size:14px}
+ .hdr b{font-weight:600}
+ .hdr .sp{flex:1}
+ .shell{display:flex;min-height:calc(100vh - 78px)}
+ .nav{width:272px;flex:none;background:var(--gray-10);border-right:1px solid var(--gray-20);padding:8px 0 24px;overflow-y:auto;max-height:calc(100vh - 78px);position:sticky;top:0}
+ .nav .pin{display:block;padding:10px 16px;font-size:14px;color:var(--gray-80);cursor:pointer;border:0;background:none;width:100%;text-align:left}
+ .nav .pin:hover{background:var(--gray-20)}
+ .nav h2{font-size:12px;letter-spacing:.32px;text-transform:none;color:var(--gray-70);font-weight:600;margin:16px 16px 4px;padding-top:12px;border-top:1px solid var(--gray-20)}
+ .nav .it{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;text-align:left;padding:8px 16px;font-size:14px;color:var(--gray-80);cursor:pointer;font-family:inherit;border-left:3px solid transparent}
+ .nav .it:hover{background:var(--gray-20);color:var(--gray-100)}
+ .nav .it.on{background:var(--gray-20);border-left-color:var(--blue);color:var(--gray-100);font-weight:600}
+ .nav .it .ic{width:16px;height:16px;flex:none;color:var(--gray-70)}
+ .nav .it .chev{margin-left:auto;font-size:11px;color:var(--gray-60)}
+ .nav .ch{padding-left:42px;font-size:13.5px}
+ .nav .trans{font-size:11px;color:var(--gray-60);margin-left:4px}
+ main{flex:1;min-width:0;padding:16px 32px 64px}
+ .crumb{font-size:12px;color:var(--gray-70);margin-bottom:8px}
+ .crumb a{color:var(--blue);text-decoration:none;cursor:pointer}
+ .crumb span.t{color:var(--gray-70)}
+ h1{font-size:28px;font-weight:400;margin:0 0 4px}
+ .sub{color:var(--gray-70);font-size:14px;margin:0 0 20px;max-width:72ch}
+ .btn{font:14px 'IBM Plex Sans',system-ui,sans-serif;border:0;cursor:pointer;padding:0 16px;height:32px;display:inline-flex;align-items:center;gap:6px}
+ .btn.pri{background:var(--blue);color:#fff}.btn.pri:hover{background:var(--blue-hover)}
+ .btn.sec{background:var(--gray-80);color:#fff}
+ .btn.gh{background:none;color:var(--blue)}.btn.gh:hover{background:var(--gray-20)}
+ .btn.dan{background:var(--red);color:#fff}
+ .btn[disabled]{background:var(--gray-30);color:var(--gray-50);cursor:not-allowed}
+ .btn.sm{height:28px;padding:0 12px;font-size:13px}
+ .tag{display:inline-flex;align-items:center;font-size:12px;padding:1px 8px;border-radius:12px;background:var(--gray-20);color:var(--gray-80);margin-left:6px;white-space:nowrap}
+ .tag.blue{background:#d0e2ff;color:#0043ce}.tag.red{background:#ffd7d9;color:#a2191f}.tag.green{background:#a7f0ba;color:#0e6027}.tag.purple{background:#e8daff;color:#6929c4}
+ input.ti,select.ti,textarea.ti{font:14px 'IBM Plex Sans',system-ui,sans-serif;background:var(--gray-10);border:0;border-bottom:1px solid var(--gray-50);height:36px;padding:0 12px;min-width:240px;color:var(--gray-100)}
+ textarea.ti{height:72px;padding:8px 12px;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:12.5px;width:100%}
+ input.ti:focus,select.ti:focus,textarea.ti:focus{outline:2px solid var(--blue);outline-offset:-2px}
+ .search{position:relative;flex:1;min-width:260px;max-width:520px}
+ .search input{width:100%;height:40px;padding-left:36px}
+ .search .mag{position:absolute;left:10px;top:11px;color:var(--gray-60)}
+ .seg{display:inline-flex;border:1px solid var(--gray-80)}
+ .seg button{font:14px 'IBM Plex Sans',system-ui,sans-serif;border:0;background:#fff;padding:0 16px;height:38px;cursor:pointer;color:var(--gray-80)}
+ .seg button.on{background:var(--gray-100);color:#fff}
+ .tog{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:14px;user-select:none}
+ .tog .sw{width:40px;height:22px;border-radius:11px;background:var(--gray-50);position:relative;transition:.15s;flex:none}
+ .tog .sw::after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.15s}
+ .tog.on .sw{background:var(--green)}.tog.on .sw::after{left:21px}
+ .tog.dis{opacity:.45;cursor:not-allowed}
+ .toolbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:8px;position:sticky;top:0;background:#fff;padding:8px 0;z-index:5}
+ .count{font-size:13px;color:var(--gray-70)}
+ .count a{color:var(--blue);cursor:pointer;margin-left:6px}
+ .note{display:flex;gap:10px;padding:12px 16px;border-left:3px solid var(--blue);background:var(--blue-10);font-size:14px;margin:8px 0 16px;align-items:flex-start}
+ .note.warn{border-left-color:#f1c21b;background:#fcf4d6}.note.err{border-left-color:var(--red);background:var(--red-10)}
+ .note b{font-weight:600}
+ .cols{display:flex;gap:28px;align-items:flex-start}
+ .areas{width:232px;flex:none;position:sticky;top:64px}
+ .areas .lab{font-size:12px;color:var(--gray-70);margin:4px 0 6px}
+ .areas button{display:flex;justify-content:space-between;width:100%;border:0;background:none;padding:7px 10px;font:14px 'IBM Plex Sans',system-ui,sans-serif;cursor:pointer;color:var(--gray-80);text-align:left;border-left:2px solid transparent}
+ .areas button:hover{background:var(--gray-10)}
+ .areas button.on{border-left-color:var(--blue);background:var(--gray-10);font-weight:600;color:var(--gray-100)}
+ .areas button .n{color:var(--gray-60);font-weight:400;font-size:12.5px}
+ .list{flex:1;min-width:0}
+ .ah{font-size:12px;letter-spacing:.32px;text-transform:uppercase;color:var(--gray-70);font-weight:600;padding:20px 0 6px;border-bottom:1px solid var(--gray-30);display:flex;justify-content:space-between}
+ .row{border-bottom:1px solid var(--gray-20);padding:12px 12px 12px 16px;position:relative}
+ .row.mk::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--red)}
+ .row .top{display:flex;gap:12px;align-items:flex-start}
+ .row .main{flex:1;min-width:0}
+ .row .lbl{font-size:14px;font-weight:600}
+ .row .desc{font-size:13.5px;color:var(--gray-70);margin-top:2px}
+ .row .mks{font-size:13px;color:var(--red);margin-top:4px;font-weight:500}
+ .row .val{font-size:14px;text-align:right;min-width:140px;max-width:300px;word-break:break-word}
+ .row .dflt{font-size:12px;color:var(--gray-60)}
+ .row.open{background:var(--gray-10)}
+ .mem{display:grid;grid-template-columns:minmax(160px,260px) 1fr;gap:4px 16px;font-size:13.5px;margin-top:8px;max-width:640px}
+ .mem .k{color:var(--gray-70);word-break:break-word}
+ .mem span{min-width:0;overflow-wrap:anywhere}
+ .exp{margin-top:12px;padding-top:12px;border-top:1px solid var(--gray-20)}
+ .fld{display:grid;grid-template-columns:220px 1fr;gap:8px 16px;align-items:center;margin:10px 0;max-width:760px}
+ .fld label{font-size:13px;color:var(--gray-80)}
+ .fld .help{grid-column:2;font-size:12px;color:var(--gray-60);margin-top:-4px}
+ .guide{font-size:13.5px;color:var(--gray-80);line-height:1.55;max-width:78ch;margin:4px 0 8px}
+ .meta{font-size:12px;color:var(--gray-60);display:flex;gap:14px;flex-wrap:wrap;margin-top:8px}
+ .meta a{color:var(--blue);cursor:pointer}
+ .foot{display:flex;gap:8px;align-items:center;margin-top:14px;position:sticky;bottom:0;background:var(--gray-10);padding:10px 0}
+ .foot .sp{flex:1}
+ .lnk{border-bottom:1px solid var(--gray-20);padding:12px 16px;display:flex;justify-content:space-between;font-size:14px}
+ .lnk a{color:var(--blue);cursor:pointer}
+ .empty{padding:40px 16px;text-align:center;color:var(--gray-70);font-size:14px}
+ .empty a{color:var(--blue);cursor:pointer}
+ .toast{position:fixed;top:92px;right:24px;background:var(--gray-100);color:#fff;padding:12px 16px;font-size:14px;border-left:3px solid var(--green);z-index:50;display:flex;gap:16px;align-items:center;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+ .toast a{color:#78a9ff;cursor:pointer}
+ .scrim{position:fixed;inset:0;background:rgba(22,22,22,.5);display:flex;align-items:center;justify-content:center;z-index:60}
+ .modal{background:#fff;width:min(560px,92vw);box-shadow:0 4px 16px rgba(0,0,0,.3)}
+ .modal .mb{padding:16px 16px 24px}
+ .modal .lab{font-size:12px;color:var(--gray-70)}
+ .modal h3{font-size:20px;font-weight:400;margin:4px 0 12px}
+ .modal p{font-size:14px;line-height:1.5;margin:0 0 12px}
+ .modal .mf{display:flex}
+ .modal .mf .btn{flex:1;height:56px;align-items:flex-start;padding-top:14px}
+ .modal.dng h3{color:var(--red)}
+ .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin:8px 0 8px}
+ .tile{background:var(--gray-10);padding:16px;cursor:pointer;border:1px solid transparent;min-height:96px}
+ .tile:hover{background:var(--gray-20)}
+ .tile .tt{font-size:14px;font-weight:600;display:flex;gap:8px;align-items:center}
+ .tile .td{font-size:13px;color:var(--gray-70);margin-top:6px}
+ .tile .tk{font-size:12.5px;margin-top:8px;display:flex;flex-wrap:wrap;gap:4px 10px}
+ .tile .tk a{color:var(--blue);cursor:pointer}
+ .sec h2{font-size:16px;font-weight:600;margin:24px 0 2px}
+ .sec .sd{font-size:13px;color:var(--gray-70);margin-bottom:8px}
+ table.dt{width:100%;border-collapse:collapse;font-size:14px}
+ table.dt th{background:var(--gray-20);text-align:left;font-weight:600;padding:10px 12px;font-size:13px}
+ table.dt td{padding:10px 12px;border-bottom:1px solid var(--gray-20);vertical-align:middle}
+ table.dt tr.inact td{color:var(--gray-60)}
+ table.dt tr.open>td{background:var(--gray-10)}
+ table.dt td.act{white-space:nowrap;text-align:right}
+ .tile2{background:#fff;border:1px solid var(--gray-20);padding:16px;margin-bottom:16px}
+ .tile2 h3{font-size:16px;font-weight:600;margin:0 0 10px}
+ .radio{display:flex;gap:24px;font-size:14px;align-items:center;flex-wrap:wrap}
+ .radio label{display:flex;gap:6px;align-items:center;cursor:pointer}
+ .thumb{width:72px;height:72px;border:1px dashed var(--gray-50);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--gray-60);background:#fff}
+ .thumb.sig{width:144px;height:36px}
+ .img{display:flex;gap:16px;align-items:center;margin:8px 0}
+ .tree .node{display:flex;align-items:center;gap:10px;padding:7px 12px;border-bottom:1px solid var(--gray-20);font-size:14px;position:relative}
+ .tree .node.chg{background:var(--blue-10)}
+ .tree .node.chg::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--blue)}
+ .tree .node.sec{background:var(--gray-10);font-size:12px;letter-spacing:.32px;text-transform:uppercase;font-weight:600;color:var(--gray-70)}
+ .tree .tw{width:18px;border:0;background:none;cursor:pointer;color:var(--gray-70);font-size:12px}
+ .tree .eid{font:12px 'IBM Plex Mono',ui-monospace,monospace;color:var(--gray-60)}
+ .tree .sp{flex:1}
+ .tree .hb{font-size:12px;color:var(--gray-60);font-style:italic}
+ .stick{position:sticky;bottom:0;background:var(--gray-100);color:#fff;display:flex;gap:12px;align-items:center;padding:10px 16px;margin-top:12px;z-index:5}
+ .stick .sp{flex:1}
+ .reg{display:grid;grid-template-columns:180px 1fr;gap:10px 20px;font-size:14px;max-width:880px;margin-top:8px}
+ .reg .k{color:var(--gray-70);font-size:13px}
+ .hist{background:#fff;border:1px solid var(--gray-20);padding:8px 12px;margin-top:10px;font-size:13px;max-width:640px}
+ .hist div{padding:4px 0;border-bottom:1px solid var(--gray-10)}
+ .pager{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--gray-70);padding:8px 12px;background:var(--gray-10)}
+ a:focus,button:focus{outline:2px solid var(--blue);outline-offset:-2px}
+ @media (max-width:900px){.nav{display:none}.cols{flex-direction:column}.areas{width:100%;position:static}main{padding:16px}}
+.lwbar{display:flex;gap:16px;align-items:center;justify-content:space-between;background:var(--gray-10,#f4f4f4);padding:10px 16px;margin:0 0 16px;font-size:14px}
+.lwbar a,.demo-note a{color:var(--blue);cursor:pointer}
+.note.err{background:#fff1f1;border-left-color:#da1e28;display:flex;justify-content:space-between;align-items:center}
+.demo{margin-left:auto;font-size:12px;color:#6f6f6f;display:flex;gap:6px;align-items:center}
+.demo-note{background:#f4f4f4;border-left-color:#8d8d8d}
+.empty.big{padding:40px 24px;text-align:left;max-width:640px}.empty.big h3{margin:0 0 8px}
+h3.sec{font-size:16px;margin:32px 0 4px}.tag.warn{background:#fcf4d6;color:#8e6a00}.tag.own{background:#d0e2ff;color:#0043ce}
+.setup{margin-top:24px;border-top:1px solid var(--gray-20)}
+.setuph{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;background:none;border:0;padding:14px 0 10px;cursor:pointer;font:inherit;font-weight:600;text-align:left}
+.setuph .desc{font-weight:400;font-size:13px;color:var(--gray-60)}
+</style>
+</head>
+<body>
+<div class="bnr"><span>Visual Preview: Admin Redesign FRS v1.3</span><span id="route">/MasterListsPage</span><span>OpenELIS design mockup, not a live application</span></div>
+<div id="root"></div>
+<script>window.SETTINGS = {"areas": [["identity", "Lab identity", "What this lab is called and the identifiers it carries"], ["lang", "Language & localization", "Languages, date and time formats, address and phone formats, interface wording"], ["patients", "Patients", "The patient record: which fields appear, which are required, what may be typed"], ["orders", "Orders & samples", "How an order is placed and a sample received"], ["results", "Results & validation", "Result entry, review and release, including pathology and microbiology rules"], ["workplan", "Workplans", "What prints on a workplan"], ["labels", "Labels & barcodes", "Barcode symbology and label prefixes"], ["notif", "Notifications", "How reports and messages are sent. The settings are on Delivery Settings."], ["integ", "Integrations & exchange", "Connections to outside systems"], ["storage", "Storage & devices", "Freezers and monitoring hardware"], ["security", "Security & access", "How people sign in and what they may see"], ["menus", "Menus & help", "Menu auto-creation and help links"], ["system", "System & server", "Server-level settings, page sizes and maintenance"]], "settings": [{"key": "org.openelisglobal.facility.city", "src": "Application Properties", "type": "text", "area": "identity", "life": "S", "comp": "Lab location for exchange", "mark": "", "switch": false, "secret": false, "file": true, "label": "City", "default": "", "desc": "The city this laboratory is in, sent with its records to the national systems it reports to.", "governs": false}, {"key": "org.openelisglobal.facility.country", "src": "Application Properties", "type": "text", "area": "identity", "life": "S", "comp": "Lab location for exchange", "mark": "", "switch": false, "secret": false, "file": true, "label": "Country", "default": "", "desc": "The country this laboratory is in, sent with its records to the national systems it reports to.", "governs": false}, {"key": "org.openelisglobal.facility.district", "src": "Application Properties", "type": "text", "area": "identity", "life": "S", "comp": "Lab location for exchange", "mark": "", "switch": false, "secret": false, "file": true, "label": "District", "default": "", "desc": "The district this laboratory is in, sent with its records to the national systems it reports to.", "governs": false}, {"key": "org.openelisglobal.facility.id", "src": "Application Properties", "type": "text", "area": "identity", "life": "S", "comp": "Lab location for exchange", "mark": "", "switch": false, "secret": false, "file": true, "label": "Facility identifier", "default": "", "desc": "The code the national facility registry uses for this laboratory. Records this lab sends carry it.", "governs": false}, {"key": "org.openelisglobal.facility.postalcode", "src": "Application Properties", "type": "text", "area": "identity", "life": "S", "comp": "Lab location for exchange", "mark": "", "switch": false, "secret": false, "file": true, "label": "Postal code", "default": "", "desc": "The postal code of this laboratory, sent with its records to the national systems it reports to.", "governs": false}, {"key": "org.openelisglobal.facility.state", "src": "Application Properties", "type": "text", "area": "identity", "life": "S", "comp": "Lab location for exchange", "mark": "", "switch": false, "secret": false, "file": true, "label": "State or province", "default": "", "desc": "The state or province this laboratory is in, sent with its records to the national systems it reports to.", "governs": false}, {"key": "bannerHeading", "src": "Site Information", "type": "text (per language)", "area": "identity", "life": "R", "comp": "", "mark": "", "switch": false, "secret": false, "file": false, "label": "Banner heading", "default": "2 [Test LIMS (en / fr)]", "desc": "The name shown in the header bar at the top of every page. Set it for each language users can choose.", "governs": false}, {"key": "SiteName", "src": "Printed Report Configuration", "type": "text", "area": "identity", "life": "S", "comp": "", "mark": "", "switch": false, "secret": false, "file": false, "label": "Laboratory name", "default": "", "desc": "The laboratory's name as it prints on reports, labels and messages.", "governs": false}, {"key": "siteNumber", "src": "Site Information", "type": "text", "area": "identity", "life": "S", "comp": "", "mark": "", "switch": false, "secret": false, "file": false, "label": "Site number", "default": "12345", "desc": "The number that identifies this site within a national network of laboratories.", "governs": false}, {"key": "Address line 1 label", "src": "Site Information", "type": "text", "area": "lang", "life": "S", "comp": "Address & geographic labels", "mark": "", "switch": false, "secret": false, "file": false, "label": "Address line 1", "default": "Street", "desc": "What the first address line is called on patient and organization forms, for example Street or Village.", "governs": false}, {"key": "Address line 2 label", "src": "Site Information", "type": "text", "area": "lang", "life": "S", "comp": "Address & geographic labels", "mark": "", "switch": false, "secret": false, "file": false, "label": "Address line 2", "default": "Camp/Commune", "desc": "What the second address line is called on patient and organization forms.", "governs": false}, {"key": "Address line 3 label", "src": "Site Information", "type": "text", "area": "lang", "life": "S", "comp": "Address & geographic labels", "mark": "", "switch": false, "secret": false, "file": false, "label": "Address line 3", "default": "Town", "desc": "What the third address line is called on patient and organization forms.", "governs": false}, {"key": "Geographic Unit 1 Label", "src": "Site Information", "type": "text", "area": "lang", "life": "S", "comp": "Address & geographic labels", "mark": "", "switch": false, "secret": false, "file": false, "label": "Geographic unit 1", "default": "Region", "desc": "What the larger geographic unit is called on forms, for example Province or Region.", "governs": false}, {"key": "Geographic Unit 2 Label", "src": "Site Information", "type": "text", "area": "lang", "life": "S", "comp": "Address & geographic labels", "mark": "", "switch": false, "secret": false, "file": false, "label": "Geographic unit 2", "default": "District", "desc": "What the smaller geographic unit is called on forms, for example District.", "governs": false}, {"key": "useNewAddressHierarchy", "src": "Patient Entry", "type": "boolean", "area": "lang", "life": "S", "comp": "Address & geographic labels", "mark": "", "switch": false, "secret": false, "file": false, "label": "Use the configurable address hierarchy", "default": "true", "desc": "When on, addresses are picked from the geographic areas set up in Locations & Organizations instead of typed.", "governs": false}, {"key": "24 hour clock", "src": "Site Information", "type": "boolean", "area": "lang", "life": "R", "comp": "Language & date defaults", "mark": "", "switch": false, "secret": false, "file": false, "label": "24-hour clock", "default": "true", "desc": "When on, times show on a 24-hour clock (14:30). When off, they show with AM and PM (2:30 PM).", "governs": false}, {"key": "allowLanguageChange", "src": "Site Information", "type": "boolean", "area": "lang", "life": "R", "comp": "Language & date defaults", "mark": "", "switch": false, "secret": false, "file": false, "label": "Allow language change at login", "default": "true", "desc": "When on, people can choose their language on the sign-in page. When off, everyone sees the default language.", "governs": false}, {"key": "default date locale", "src": "Site Information", "type": "choice", "area": "lang", "life": "R", "comp": "Language & date defaults", "mark": "", "switch": false, "secret": false, "file": false, "label": "Default date format", "default": "fr-FR", "desc": "How dates are written everywhere: the order of day, month and year.", "governs": false}, {"key": "default language locale", "src": "Site Information", "type": "choice", "area": "lang", "life": "R", "comp": "Language & date defaults", "mark": "", "switch": false, "secret": false, "file": false, "label": "Default language", "default": "en-US", "desc": "The language OpenELIS opens in for everyone who has not chosen another one.", "governs": false}, {"key": "validate phone format", "src": "Site Information", "type": "boolean", "area": "lang", "life": "R", "comp": "Phone number format", "mark": "", "switch": false, "secret": false, "file": false, "label": "Enforce phone number format", "default": "true", "desc": "When on, a phone number that does not match the phone number format below cannot be saved.", "governs": false}, {"key": "phone format", "src": "Site Information", "type": "text", "area": "lang", "life": "R", "comp": "Phone number format", "mark": "", "switch": false, "secret": false, "file": false, "label": "Phone number format", "default": "xxxx-xxxx", "desc": "The shape a phone number must take, where x stands for any digit, for example +675 xxx xxxx.", "governs": false}, {"key": "overrideDefaultTranslation", "src": "Site Information", "type": "boolean", "area": "lang", "life": "S", "comp": "", "mark": "", "switch": false, "secret": false, "file": false, "label": "Use translation files on the server", "default": "false", "desc": "When on, wording in translation files placed on the server replaces the built-in wording. Used by deployments that change terms nationally.", "governs": false}, {"key": "Allow duplicate national ids", "src": "Patient Entry", "type": "boolean", "area": "patients", "life": "S", "comp": "Duplicate identifiers", "mark": "", "switch": false, "secret": false, "file": false, "label": "Allow duplicate national IDs", "default": "true", "desc": "When on, two patients may share a national ID. Leave off unless the national ID is not unique in your country.", "governs": false}, {"key": "Allow duplicate subject number", "src": "Patient Entry", "type": "boolean", "area": "patients", "life": "S", "comp": "Duplicate identifiers", "mark": "", "switch": false, "secret": false, "file": false, "label": "Allow duplicate subject numbers", "default": "true", "desc": "When on, two patients may share a subject number. Leave off unless a study reuses numbers.", "governs": false}, {"key": "firstNameCharset", "src": "Validation", "type": "text", "area": "patients", "life": "S", "comp": "Name & identifier character rules", "mark": "Narrowing a rule can stop existing records being saved", "switch": false, "secret": false, "file": false, "label": "First name", "default": ".'a-zàâçéèêëîïôûùüÿñæœ -", "desc": "The characters allowed in a patient's first name. Accented letters must be listed to be accepted.", "governs": false}, {"key": "lastNameCharset", "src": "Validation", "type": "text", "area": "patients", "life": "S", "comp": "Name & identifier character rules", "mark": "Narrowing a rule can stop existing records being saved", "switch": false, "secret": false, "file": false, "label": "Last name", "default": ".'a-zàâçéèêëîïôûùüÿñæœ -", "desc": "The characters allowed in a patient's last name. Accented letters, apostrophes and hyphens must be listed to be accepted.", "governs": false}, {"key": "patientIdCharset", "src": "Validation", "type": "text", "area": "patients", "life": "S", "comp": "Name & identifier character rules", "mark": "Narrowing a rule can stop existing records being saved", "switch": false, "secret": false, "file": false, "label": "Patient identifier", "default": "a-z0-9/àâçéèêëîïôûùüÿñæœ", "desc": "The characters allowed in a patient identifier.", "governs": false}, {"key": "userNameCharset", "src": "Validation", "type": "text", "area": "patients", "life": "S", "comp": "Name & identifier character rules", "mark": "Narrowing a rule can stop existing records being saved", "switch": false, "secret": false, "file": false, "label": "Username", "default": "a-zàâçéèêëîïôûùüÿñæœ ._@-", "desc": "The characters allowed in a username when a user account is created.", "governs": false}, {"key": "default nationality", "src": "Patient Entry", "type": "text", "area": "patients", "life": "S", "comp": "Nationality", "mark": "", "switch": false, "secret": false, "file": false, "label": "Default nationality", "default": "", "desc": "The nationality filled in for a new patient. Shown only while Record nationality is on.", "governs": false}, {"key": "supportPatientNationality", "src": "Patient Entry", "type": "boolean", "area": "patients", "life": "S", "comp": "Nationality", "mark": "", "switch": false, "secret": false, "file": false, "label": "Record nationality", "default": "true", "desc": "When on, the patient form asks for nationality.", "governs": true}, {"key": "Patient age required", "src": "Order Entry", "type": "boolean", "area": "patients", "life": "R", "comp": "Required patient fields", "mark": "", "switch": false, "secret": false, "file": false, "label": "Date of birth required", "default": "true", "desc": "When on, a patient cannot be saved without a date of birth or an age.", "governs": false}, {"key": "National ID required", "src": "Patient Entry", "type": "boolean", "area": "patients", "life": "R", "comp": "Required patient fields", "mark": "", "switch": false, "secret": false, "file": false, "label": "National ID required", "default": "true", "desc": "When on, a patient cannot be saved without a national ID.", "governs": false}, {"key": "Patient ID required", "src": "Patient Entry", "type": "boolean", "area": "patients", "life": "R", "comp": "Required patient fields", "mark": "", "switch": false, "secret": false, "file": false, "label": "Patient ID required", "default": "false", "desc": "When on, a patient cannot be saved without a patient ID.", "governs": false}, {"key": "Patient sex required", "src": "Order Entry", "type": "boolean", "area": "patients", "life": "R", "comp": "Required patient fields", "mark": "", "switch": false, "secret": false, "file": false, "label": "Sex required", "default": "true", "desc": "When on, a patient cannot be saved without their sex.", "governs": false}, {"key": "Subject number required", "src": "Patient Entry", "type": "boolean", "area": "patients", "life": "R", "comp": "Required patient fields", "mark": "", "switch": false, "secret": false, "file": false, "label": "Subject number required", "default": "false", "desc": "When on, a patient cannot be saved without a subject number.", "governs": false}, {"key": "patientGpsCaptureEnabled", "src": "Patient Entry", "type": "boolean", "area": "patients", "life": "S", "comp": "", "mark": "", "switch": false, "secret": false, "file": false, "label": "Capture GPS at patient registration", "default": "false", "desc": "When on, the patient form can record the GPS position of the patient's home.", "governs": false}, {"key": "billingRefNumberLocalization", "src": "Order Entry", "type": "text (per language)", "area": "orders", "life": "R", "comp": "Billing reference number", "mark": "", "switch": false, "secret": false, "file": false, "label": "Billing reference label", "default": "1 [URAP Number (en) / N° URAP (fr)]", "desc": "What the billing reference field is called at order entry, in each language. Shown only while Billing reference number is on.", "governs": false}, {"key": "billingRefNumber", "src": "Order Entry", "type": "boolean", "area": "orders", "life": "R", "comp": "Billing reference number", "mark": "", "switch": false, "secret": false, "file": false, "label": "Billing reference number", "default": "false", "desc": "When on, order entry asks for a billing reference number.", "governs": true}, {"key": "restrictFreeTextRequestorEntry", "src": "Order Entry", "type": "boolean", "area": "orders", "life": "R", "comp": "Free-text entry at order entry", "mark": "", "switch": false, "secret": false, "file": false, "label": "Environmental and vector requestors", "default": "false", "desc": "When on, environmental and vector requestors are chosen from the list; new ones cannot be typed at order entry.", "governs": false}, {"key": "restrictFreeTextProviderEntry", "src": "Order Entry", "type": "boolean", "area": "orders", "life": "R", "comp": "Free-text entry at order entry", "mark": "", "switch": false, "secret": false, "file": false, "label": "Providers", "default": "false", "desc": "When on, providers are chosen from the list; new ones cannot be typed at order entry.", "governs": false}, {"key": "restrictFreeTextRefSiteEntry", "src": "Order Entry", "type": "boolean", "area": "orders", "life": "R", "comp": "Free-text entry at order entry", "mark": "", "switch": false, "secret": false, "file": false, "label": "Referring sites", "default": "false", "desc": "When on, referring sites are chosen from the list; new ones cannot be typed at order entry.", "governs": false}, {"key": "restrictFreeTextSampSiteEntry", "src": "Order Entry", "type": "boolean", "area": "orders", "life": "R", "comp": "Free-text entry at order entry", "mark": "", "switch": false, "secret": false, "file": false, "label": "Sampling sites", "default": "false", "desc": "When on, sampling sites are chosen from the list; new ones cannot be typed at order entry.", "governs": false}, {"key": "gpsCoordinatesEnabled", "src": "Order Entry", "type": "boolean", "area": "orders", "life": "R", "comp": "GPS capture at collection", "mark": "", "switch": false, "secret": false, "file": false, "label": "Capture GPS coordinates", "default": "false", "desc": "When on, the collection form records where the sample was taken, from the device's location.", "governs": true}, {"key": "gpsRequiredAccuracyMeters", "src": "Order Entry", "type": "number", "area": "orders", "life": "R", "comp": "GPS capture at collection", "mark": "", "switch": false, "secret": false, "file": false, "label": "Required accuracy (metres)", "default": "100", "desc": "How close the GPS fix must be before it is accepted, in metres.", "governs": false}, {"key": "gpsTimeoutSeconds", "src": "Order Entry", "type": "number", "area": "orders", "life": "R", "comp": "GPS capture at collection", "mark": "", "switch": false, "secret": false, "file": false, "label": "Timeout (seconds)", "default": "10", "desc": "How long the form waits for a GPS fix before letting the user go on without one.", "governs": false}, {"key": "sampleAcceptCheck.clinical", "src": "Order Entry", "type": "choice: MANDATORY, OPTIONAL, OFF", "area": "orders", "life": "R", "comp": "Sample acceptance enforcement", "mark": "", "switch": false, "secret": false, "file": false, "label": "Clinical", "default": "OPTIONAL", "desc": "How the acceptance checklist applies when a clinical sample is received. Mandatory stops reception until every item is answered.", "governs": false}, {"key": "sampleAcceptCheck.environmental", "src": "Order Entry", "type": "choice: MANDATORY, OPTIONAL, OFF", "area": "orders", "life": "R", "comp": "Sample acceptance enforcement", "mark": "", "switch": false, "secret": false, "file": false, "label": "Environmental", "default": "OPTIONAL", "desc": "How the acceptance checklist applies when an environmental sample is received. Mandatory stops reception until every item is answered.", "governs": false}, {"key": "sampleAcceptCheck.vector", "src": "Order Entry", "type": "choice: MANDATORY, OPTIONAL, OFF", "area": "orders", "life": "R", "comp": "Sample acceptance enforcement", "mark": "", "switch": false, "secret": false, "file": false, "label": "Vector", "default": "OPTIONAL", "desc": "How the acceptance checklist applies when a vector sample is received. Mandatory stops reception until every item is answered.", "governs": false}, {"key": "Collection as unit", "src": "Non-Conformity", "type": "boolean", "area": "orders", "life": "R", "comp": "Where non-conformities are reported", "mark": "", "switch": false, "secret": false, "file": false, "label": "At collection", "default": "true", "desc": "When on, a non-conformity can be recorded against the collection site.", "governs": false}, {"key": "Reception as unit", "src": "Non-Conformity", "type": "boolean", "area": "orders", "life": "R", "comp": "Where non-conformities are reported", "mark": "", "switch": false, "secret": false, "file": false, "label": "At reception", "default": "true", "desc": "When on, a non-conformity can be recorded against sample reception.", "governs": false}, {"key": "sample id required", "src": "Non-Conformity", "type": "boolean", "area": "orders", "life": "R", "comp": "Where non-conformities are reported", "mark": "", "switch": false, "secret": false, "file": false, "label": "Require the requester's sample ID", "default": "true", "desc": "When on, reporting a non-conformity requires the sample ID the requester gave.", "governs": false}, {"key": "sortQaEvents", "src": "Non-Conformity", "type": "boolean", "area": "orders", "life": "R", "comp": "Where non-conformities are reported", "mark": "", "switch": false, "secret": false, "file": false, "label": "Sort non-conformity reasons alphabetically", "default": "false", "desc": "When on, non-conformity reasons are listed A to Z instead of in their set order.", "governs": false}, {"key": "Accession number prefix", "src": "Site Information", "type": "text", "area": "orders", "life": "S", "comp": "", "mark": "Lab numbers already issued keep the old prefix", "switch": false, "secret": false, "file": false, "label": "Accession number prefix", "default": "12345", "desc": "The site code at the start of every lab number. The rest of the format is on Lab Number Format.", "governs": false}, {"key": "contactTracingEnabled", "src": "Order Entry", "type": "boolean", "area": "orders", "life": "R", "comp": "", "mark": "", "switch": true, "secret": false, "file": false, "label": "Contact tracing fields", "default": "false", "desc": "When on, order entry has fields to link a patient to the case they were in contact with.", "governs": false}, {"key": "referralStuckThresholdDays", "src": "Site Information", "type": "number", "area": "orders", "life": "R", "comp": "", "mark": "", "switch": false, "secret": false, "file": false, "label": "Days before a referral is flagged as stuck", "default": "7", "desc": "How many days a sample sent to a reference laboratory can wait for results before it is flagged as stuck.", "governs": false}, {"key": "eqaEnabled", "src": "Order Entry", "type": "boolean", "area": "orders", "life": "R", "comp": "", "mark": "", "switch": true, "secret": false, "file": false, "label": "EQA samples", "default": "false", "desc": "When on, order entry can mark a sample as an external quality assessment (EQA) sample.", "governs": false}, {"key": "auto-fill collection date/time", "src": "Order Entry", "type": "boolean", "area": "orders", "life": "R", "comp": "", "mark": "", "switch": false, "secret": false, "file": false, "label": "Fill collection date and time at registration", "default": "false", "desc": "When on, the collection date and time are filled in with the time the order is registered.", "governs": false}, {"key": "Program", "src": "Order Entry", "type": "boolean", "area": "orders", "life": "S", "comp": "", "mark": "", "switch": false, "secret": false, "file": false, "label": "Program on orders", "default": "true", "desc": "When on, order entry asks which program an order belongs to.", "governs": false}, {"key": "consentRequiredForCollection", "src": "Site Information", "type": "boolean", "area": "orders", "life": "R", "comp": "", "mark": "", "switch": false, "secret": false, "file": false, "label": "Require consent before collection", "default": "false", "desc": "When on, a sample cannot be collected until the patient's consent is recorded.", "governs": false}, {"key": "requesterRequired", "src": "Order Entry", "type": "boolean", "area": "orders", "life": "R", "comp": "", "mark": "", "switch": false, "secret": false, "file": false, "label": "Require requesting provider", "default": "false", "desc": "When on, an order cannot be saved without a requesting provider.", "governs": false}, {"key": "trackPayment", "src": "Order Entry", "type": "boolean", "area": "orders", "life": "R", "comp": "", "mark": "", "switch": false, "secret": false, "file": false, "label": "Track patient payment", "default": "true", "desc": "When on, order entry records whether the patient has paid.", "governs": false}, {"key": "validateAccessionNumber", "src": "Order Entry", "type": "boolean", "area": "orders", "life": "R", "comp": "", "mark": "", "switch": false, "secret": false, "file": false, "label": "Validate accession number format", "default": "true", "desc": "When on, a lab number typed by hand must match the lab number format before it is accepted.", "governs": false}, {"key": "statTurnaroundMinutes", "src": "Order Entry", "type": "number", "area": "orders", "life": "R", "comp": "", "mark": "", "switch": false, "secret": false, "file": false, "label": "Minutes before a STAT order is overdue", "default": "60", "desc": "How long after receipt a STAT order can go without a result before an Overdue STAT alert is raised.", "governs": false}, {"key": "showFaxFields", "src": "Order Entry", "type": "boolean", "area": "orders", "life": "R", "comp": "", "mark": "", "switch": false, "secret": false, "file": false, "label": "Show fax fields", "default": "false", "desc": "When on, order entry shows fax number fields for facilities and providers.", "governs": false}, {"key": "useMultiLevelValidation", "src": "Result & Validation", "type": "boolean", "area": "results", "life": "R", "comp": "Validation policy", "mark": "", "switch": true, "secret": false, "file": false, "label": "Use the validation policy", "default": "false", "desc": "When on, the validation policy below decides which results wait for review and how many reviews they need, in place of 'validate all results'.", "governs": true}, {"key": "policy.scope", "src": "Result & Validation", "type": "choice: All results, Only results that need review, No review", "area": "results", "life": "R", "comp": "Validation policy", "mark": "", "switch": false, "secret": false, "file": false, "label": "Which results need review", "default": "Only results that need review", "desc": "Which results wait for a validator: all of them, only those with a flag or out of range, or none.", "governs": false}, {"key": "policy.reviews", "src": "Result & Validation", "type": "choice: 0, 1", "area": "results", "life": "R", "comp": "Validation policy", "mark": "", "switch": false, "secret": false, "file": false, "label": "Number of reviews", "default": "1", "desc": "How many validators must sign a result before it is released.", "governs": false}, {"key": "policy.level1Role", "src": "Result & Validation", "type": "choice: Validation, Biologist, Lab Director", "area": "results", "life": "R", "comp": "Validation policy", "mark": "", "switch": false, "secret": false, "file": false, "label": "Role that signs level 1", "default": "Validation", "desc": "The role a validator needs to sign the first review.", "governs": false}, {"key": "allowBulkReleaseClear", "src": "Result & Validation", "type": "boolean", "area": "results", "life": "R", "comp": "Validation", "mark": "", "switch": false, "secret": false, "file": false, "label": "Allow bulk signing and release of clear results", "default": "true", "desc": "When on, validators can sign or release every Clear-lane result at once under one e-signature. When off, each result is signed and released on its own.", "governs": false}, {"key": "qcFailBlocksValidation", "src": "Result & Validation", "type": "boolean", "area": "results", "life": "R", "comp": "Validation", "mark": "", "switch": false, "secret": false, "file": false, "label": "A failed QC blocks validation", "default": "false", "desc": "When on, a result covered by an open QC failure cannot be released until the failure is resolved.", "governs": false}, {"key": "validateTechnicalRejection", "src": "Result & Validation", "type": "boolean", "area": "results", "life": "R", "comp": "Validation", "mark": "", "switch": false, "secret": false, "file": false, "label": "A technical rejection is ready to validate", "default": "true", "desc": "When on, a test the technician rejects goes to validation instead of being closed.", "governs": false}, {"key": "validate all results", "src": "Result & Validation", "type": "boolean", "area": "results", "life": "R", "comp": "Validation", "mark": "", "switch": false, "secret": false, "file": false, "label": "Validate every result, including normal ones", "default": "true", "desc": "When on, every result waits for a validator, including normal ones. Used while the validation policy is off.", "governs": false}, {"key": "blockSelfValidation", "src": "Result & Validation", "type": "boolean", "area": "results", "life": "R", "comp": "Validation", "mark": "", "switch": false, "secret": false, "file": false, "label": "Block validating your own results", "default": "false", "desc": "When on, nobody can validate a result they entered themselves.", "governs": false}, {"key": "alertWhenInvalidResult", "src": "Result & Validation", "type": "boolean", "area": "results", "life": "R", "comp": "Result entry", "mark": "", "switch": false, "secret": false, "file": false, "label": "Alert when a result is outside the valid range", "default": "false", "desc": "When on, the bench is alerted when a result is entered outside the test's valid range.", "governs": false}, {"key": "customCriticalMessage", "src": "Result & Validation", "type": "text", "area": "results", "life": "R", "comp": "Result entry", "mark": "", "switch": false, "secret": false, "file": false, "label": "Critical result message", "default": "Set new critical result message", "desc": "The message shown when a critical result is entered.", "governs": false}, {"key": "restrictFreeTextMethodEntry", "src": "Result & Validation", "type": "boolean", "area": "results", "life": "R", "comp": "Result entry", "mark": "", "switch": false, "secret": false, "file": false, "label": "Restrict free-text method entry", "default": "false", "desc": "When on, the method is chosen from the configured list; new methods cannot be typed during result entry.", "governs": false}, {"key": "autoFillTechNameUser", "src": "Result & Validation", "type": "boolean", "area": "results", "life": "R", "comp": "Technician name on results", "mark": "", "switch": false, "secret": false, "file": false, "label": "Autofill the technician name with the signed-in user", "default": "false", "desc": "When on, the technician name is filled in with the signed-in user. Applies only while the technician name is required.", "governs": false}, {"key": "autoFillTechNameBox", "src": "Result & Validation", "type": "boolean", "area": "results", "life": "R", "comp": "Technician name on results", "mark": "", "switch": false, "secret": false, "file": false, "label": "Show an autofill box for the technician name", "default": "false", "desc": "When on, the technician name field offers an autofill box. Applies only while the technician name is required.", "governs": false}, {"key": "ResultTechnicianName", "src": "Result & Validation", "type": "boolean", "area": "results", "life": "R", "comp": "Technician name on results", "mark": "", "switch": false, "secret": false, "file": false, "label": "Require the technician name on results", "default": "false", "desc": "When on, the technician name must be entered with each result.", "governs": false}, {"key": "modify results note required", "src": "Result & Validation", "type": "boolean", "area": "results", "life": "R", "comp": "Modification, rejection and retest", "mark": "", "switch": false, "secret": false, "file": false, "label": "Require a note when a result is modified", "default": "false", "desc": "When on, changing a result already saved requires a note saying why.", "governs": false}, {"key": "modify results role", "src": "Result & Validation", "type": "boolean", "area": "results", "life": "R", "comp": "Modification, rejection and retest", "mark": "", "switch": false, "secret": false, "file": false, "label": "Require a separate role to modify results", "default": "false", "desc": "When on, only users with the result modification role can change a saved result.", "governs": false}, {"key": "allowResultRejection", "src": "Result & Validation", "type": "boolean", "area": "results", "life": "R", "comp": "Modification, rejection and retest", "mark": "", "switch": false, "secret": false, "file": false, "label": "Allow result rejection (recorded as an NCE)", "default": "false", "desc": "When on, a technician can reject an individual test and record why; the rejection is recorded as a non-conformity.", "governs": false}, {"key": "retestNoteRequired", "src": "Result & Validation", "type": "boolean", "area": "results", "life": "R", "comp": "Modification, rejection and retest", "mark": "", "switch": false, "secret": false, "file": false, "label": "Require a note when sending a result for retest", "default": "false", "desc": "When on, a validator must write a note for the bench when sending a result back for retest.", "governs": false}, {"key": "showValidationFailureIcon", "src": "Result & Validation", "type": "boolean", "area": "results", "life": "R", "comp": "Release and display", "mark": "", "switch": false, "secret": false, "file": false, "label": "Show the validation-failure icon on the Results page", "default": "true", "desc": "When on, a result that failed validation is marked with an icon on the Results page.", "governs": false}, {"key": "roleForPatientOnResults", "src": "Result & Validation", "type": "boolean", "area": "results", "life": "S", "comp": "Access and privacy", "mark": "", "switch": false, "secret": false, "file": false, "label": "Mask patient identity for users without Patient Results access", "default": "false", "desc": "When on, users without Patient Results access see results with the patient's identity masked.", "governs": false}, {"key": "esigSessionTimeoutMinutes", "src": "Site Information", "type": "number", "area": "results", "life": "S", "comp": "Electronic signatures", "mark": "", "switch": false, "secret": false, "file": false, "label": "E-signature session timeout (minutes)", "default": "30", "desc": "How long a signed-in electronic signature stays valid before the user must sign again.", "governs": false}, {"key": "electronicSignatureEnabled", "src": "Site Information", "type": "boolean", "area": "results", "life": "S", "comp": "Electronic signatures", "mark": "", "switch": true, "secret": false, "file": false, "label": "Require electronic signatures", "default": "false", "desc": "When on, saving and validating results asks for an electronic signature that meets 21 CFR Part 11.", "governs": true}, {"key": "pathology.stage.COVERSLIPPING.enabled", "src": "Result & Validation", "type": "boolean", "area": "results", "life": "S", "comp": "Pathology stages", "mark": "", "switch": false, "secret": false, "file": false, "label": "Coverslipping & QC", "default": "true", "desc": "When on, cases pass through the Coverslipping & QC stage. When off, the stage is skipped and cannot be chosen.", "governs": false}, {"key": "pathology.stage.DECALCIFICATION.enabled", "src": "Result & Validation", "type": "boolean", "area": "results", "life": "S", "comp": "Pathology stages", "mark": "", "switch": false, "secret": false, "file": false, "label": "Decalcification", "default": "true", "desc": "When on, cases pass through the Decalcification stage. When off, the stage is skipped and cannot be chosen.", "governs": false}, {"key": "pathology.stage.EMBEDDING.enabled", "src": "Result & Validation", "type": "boolean", "area": "results", "life": "S", "comp": "Pathology stages", "mark": "", "switch": false, "secret": false, "file": false, "label": "Embedding", "default": "true", "desc": "When on, cases pass through the Embedding stage. When off, the stage is skipped and cannot be chosen.", "governs": false}, {"key": "pathology.stage.MICROTOMY.enabled", "src": "Result & Validation", "type": "boolean", "area": "results", "life": "S", "comp": "Pathology stages", "mark": "", "switch": false, "secret": false, "file": false, "label": "Microtomy", "default": "true", "desc": "When on, cases pass through the Microtomy stage. When off, the stage is skipped and cannot be chosen.", "governs": false}, {"key": "pathology.stage.PROCESSING.enabled", "src": "Result & Validation", "type": "boolean", "area": "results", "life": "S", "comp": "Pathology stages", "mark": "", "switch": false, "secret": false, "file": false, "label": "Processing", "default": "true", "desc": "When on, cases pass through the Processing stage. When off, the stage is skipped and cannot be chosen.", "governs": false}, {"key": "pathology.stage.STAINING.enabled", "src": "Result & Validation", "type": "boolean", "area": "results", "life": "S", "comp": "Pathology stages", "mark": "", "switch": false, "secret": false, "file": false, "label": "Staining", "default": "true", "desc": "When on, cases pass through the Staining stage. When off, the stage is skipped and cannot be chosen.", "governs": false}, {"key": "pathology.stage.UNDER_REVIEW.enabled", "src": "Result & Validation", "type": "boolean", "area": "results", "life": "S", "comp": "Pathology stages", "mark": "", "switch": false, "secret": false, "file": false, "label": "Under pathologist review", "default": "true", "desc": "When on, cases pass through the Under Pathologist Review stage. When off, the stage is skipped and cannot be chosen.", "governs": false}, {"key": "pathology.identifier.partScheme", "src": "Result & Validation", "type": "choice: ALPHA, NUMERIC", "area": "results", "life": "S", "comp": "Pathology identifiers", "mark": "", "switch": false, "secret": false, "file": false, "label": "Part designation", "default": "ALPHA", "desc": "How specimen parts are designated: ALPHA gives A, B, C; NUMERIC gives 1, 2, 3.", "governs": false}, {"key": "pathology.identifier.blockFormat", "src": "Result & Validation", "type": "text (pattern)", "area": "results", "life": "S", "comp": "Pathology identifiers", "mark": "", "switch": false, "secret": false, "file": false, "label": "Block designation pattern", "default": "{part}{n}", "desc": "Pattern for a block designation; '{part}' is the part, '{n}' the block number within it.", "governs": false}, {"key": "pathology.identifier.slideFormat", "src": "Result & Validation", "type": "text (pattern)", "area": "results", "life": "S", "comp": "Pathology identifiers", "mark": "", "switch": false, "secret": false, "file": false, "label": "Slide designation pattern", "default": "{n}", "desc": "Pattern for a slide designation within its block; '{n}' is the slide number.", "governs": false}, {"key": "pathology.identifier.separator", "src": "Result & Validation", "type": "text", "area": "results", "life": "S", "comp": "Pathology identifiers", "mark": "", "switch": false, "secret": false, "file": false, "label": "Barcode separator", "default": ".", "desc": "Separator between the accession number, block and slide designations in a barcode.", "governs": false}, {"key": "pathology.microtomy.scanVerificationRequired", "src": "Result & Validation", "type": "boolean", "area": "results", "life": "R", "comp": "Pathology bench", "mark": "", "switch": false, "secret": false, "file": false, "label": "Scan verification of slide labels", "default": "false", "desc": "When on, each slide label is scanned against its block before the case is sent for staining. When off, the technician types the block and slide.", "governs": false}, {"key": "pathology.caseView.priorResultsRows", "src": "Result & Validation", "type": "number", "area": "results", "life": "R", "comp": "Pathology bench", "mark": "", "switch": false, "secret": false, "file": false, "label": "Rows in the prior results panel", "default": "5", "desc": "How many of a patient's earlier pathology cases each case view lists before Show all.", "governs": false}, {"key": "microbiologyDefaultBreakpointAuthority", "src": "Result & Validation", "type": "choice: CLSI, EUCAST", "area": "results", "life": "S", "comp": "Microbiology", "mark": "", "switch": false, "secret": false, "file": false, "label": "Default breakpoint authority", "default": "CLSI", "desc": "The breakpoint authority (for example CLSI or EUCAST) used when a susceptibility result does not name one.", "governs": false}, {"key": "microbiologyDefaultBreakpointVersion", "src": "Result & Validation", "type": "choice: 2026, 2025, 2024", "area": "results", "life": "S", "comp": "Microbiology", "mark": "", "switch": false, "secret": false, "file": false, "label": "Default breakpoint version", "default": "2026", "desc": "The breakpoint edition used when a susceptibility result does not name one.", "governs": false}, {"key": "resultsEntryUnifiedRoute", "src": "Result & Validation", "type": "boolean", "area": "results", "life": "S", "comp": "", "mark": "", "switch": true, "secret": false, "file": false, "label": "Unified Results Entry worklist", "default": "true", "desc": "When on, Results opens on the single worklist for all lab units instead of the separate pages per unit.", "governs": false}, {"key": "next visit on workplan", "src": "Workplan", "type": "boolean", "area": "workplan", "life": "R", "comp": "Workplan print options", "mark": "", "switch": false, "secret": false, "file": false, "label": "Next visit date", "default": "false", "desc": "When on, the printed workplan shows each patient's next visit date.", "governs": false}, {"key": "results on workplan", "src": "Workplan", "type": "boolean", "area": "workplan", "life": "R", "comp": "Workplan print options", "mark": "", "switch": false, "secret": false, "file": false, "label": "Space for handwritten results", "default": "false", "desc": "When on, the printed workplan has a blank column for writing results by hand.", "governs": false}, {"key": "subject on workplan", "src": "Workplan", "type": "boolean", "area": "workplan", "life": "R", "comp": "Workplan print options", "mark": "", "switch": false, "secret": false, "file": false, "label": "Subject number instead of name", "default": "false", "desc": "When on, the printed workplan shows the subject number instead of the patient's name.", "governs": false}, {"key": "BarCodeType", "src": "Site Information", "type": "choice: BARCODE, QR", "area": "labels", "life": "S", "comp": "", "mark": "", "switch": false, "secret": false, "file": false, "label": "Barcode symbology", "default": "BARCODE", "desc": "Whether labels print a linear barcode or a QR code.", "governs": false}, {"key": "boxLabelPrefix", "src": "Site Information", "type": "text", "area": "labels", "life": "S", "comp": "", "mark": "", "switch": false, "secret": false, "file": false, "label": "Shipping box label prefix", "default": "BOX", "desc": "The letters at the start of the identifier on labels for boxes of samples shipped between sites.", "governs": false}, {"key": "org.openelisglobal.crserver.uri", "src": "Application Properties", "type": "text", "area": "integ", "life": "S", "comp": "Client registry server", "mark": "", "switch": false, "secret": false, "file": true, "label": "Client registry address", "default": "", "desc": "The address of the national client registry that patient searches also look in.", "governs": false}, {"key": "org.openelisglobal.crserver.username", "src": "Application Properties", "type": "text", "area": "integ", "life": "S", "comp": "Client registry server", "mark": "", "switch": false, "secret": false, "file": true, "label": "Client registry username", "default": "", "desc": "The account OpenELIS uses to sign in to the client registry.", "governs": false}, {"key": "org.openelisglobal.requester.firstName", "src": "Application Properties", "type": "text", "area": "integ", "life": "S", "comp": "Default requester for FHIR orders", "mark": "", "switch": false, "secret": false, "file": true, "label": "Default requester given name", "default": "Felix", "desc": "The requester's given name put on electronic orders that arrive without one.", "governs": false}, {"key": "org.openelisglobal.requester.identifier", "src": "Application Properties", "type": "text", "area": "integ", "life": "S", "comp": "Default requester for FHIR orders", "mark": "", "switch": false, "secret": false, "file": true, "label": "Default requester identifier", "default": "Practitioner/f9badd80-ab76-11e2-9e96-0800200c9a66", "desc": "The requester identifier put on electronic orders that arrive without one.", "governs": false}, {"key": "org.openelisglobal.requester.phone", "src": "Application Properties", "type": "text", "area": "integ", "life": "S", "comp": "Default requester for FHIR orders", "mark": "", "switch": false, "secret": false, "file": true, "label": "Default requester phone", "default": "230 5123 1234", "desc": "The requester's phone number put on electronic orders that arrive without one.", "governs": false}, {"key": "org.openelisglobal.requester.lastName", "src": "Application Properties", "type": "text", "area": "integ", "life": "S", "comp": "Default requester for FHIR orders", "mark": "", "switch": false, "secret": false, "file": true, "label": "Default requester surname", "default": "Dr. Mauritius", "desc": "The requester's surname put on electronic orders that arrive without one.", "governs": false}, {"key": "patientSearchURL", "src": "Site Information", "type": "text (URL)", "area": "integ", "life": "S", "comp": "External patient source", "mark": "", "switch": false, "secret": false, "file": false, "label": "Service address", "default": "", "desc": "The address of the outside system that patient searches also look in.", "governs": false}, {"key": "patientSearchPassword", "src": "Site Information", "type": "secret", "area": "integ", "life": "S", "comp": "External patient source", "mark": "", "switch": false, "secret": true, "file": false, "label": "Service password", "default": "", "desc": "The password OpenELIS uses to sign in to the outside patient system. It is never shown.", "governs": false}, {"key": "patientSearchLogOnUser", "src": "Site Information", "type": "text", "area": "integ", "life": "S", "comp": "External patient source", "mark": "", "switch": false, "secret": false, "file": false, "label": "Service username", "default": "", "desc": "The account OpenELIS uses to sign in to the outside patient system.", "governs": false}, {"key": "useExternalPatientSource", "src": "Site Information", "type": "boolean", "area": "integ", "life": "S", "comp": "External patient source", "mark": "", "switch": true, "secret": false, "file": false, "label": "Use external patient source", "default": "false", "desc": "When on, patient search also looks in the outside patient system set below.", "governs": true}, {"key": "fhirContainerTypeDisplay", "src": "Site Information", "type": "text", "area": "integ", "life": "S", "comp": "FHIR specimen container code", "mark": "", "switch": false, "secret": false, "file": false, "label": "Container type display name", "default": "Specimen container", "desc": "The container name sent with specimens in FHIR messages.", "governs": false}, {"key": "fhirContainerTypeCode", "src": "Site Information", "type": "text", "area": "integ", "life": "S", "comp": "FHIR specimen container code", "mark": "", "switch": false, "secret": false, "file": false, "label": "Container type SNOMED CT code", "default": "434711009", "desc": "The SNOMED CT code for the container sent with specimens in FHIR messages.", "governs": false}, {"key": "org.openelisglobal.fhirstore.uri", "src": "Application Properties", "type": "text", "area": "integ", "life": "S", "comp": "FHIR store", "mark": "", "switch": false, "secret": false, "file": true, "label": "FHIR store address", "default": "https://fhir.openelis.org:8443/fhir/", "desc": "The address of the FHIR server where OpenELIS keeps the records it shares with other systems.", "governs": false}, {"key": "org.openelisglobal.fhirstore.username", "src": "Application Properties", "type": "text", "area": "integ", "life": "S", "comp": "FHIR store", "mark": "", "switch": false, "secret": false, "file": true, "label": "FHIR store username", "default": "", "desc": "The account OpenELIS uses to sign in to that FHIR server.", "governs": false}, {"key": "org.openelisglobal.fhir.subscriber.allowHTTP", "src": "Application Properties", "type": "text", "area": "integ", "life": "S", "comp": "FHIR subscription", "mark": "", "switch": false, "secret": false, "file": true, "label": "Allow plain HTTP subscribers", "default": "true", "desc": "Whether systems that receive OpenELIS updates may use an unencrypted address. Leave off outside a test network.", "governs": false}, {"key": "org.openelisglobal.fhir.subscriber.resources", "src": "Application Properties", "type": "text", "area": "integ", "life": "S", "comp": "FHIR subscription", "mark": "", "switch": false, "secret": false, "file": true, "label": "Resources sent to subscribers", "default": "Task,Patient,ServiceRequest,DiagnosticReport,Observation,Specimen,Practitione...", "desc": "Which kinds of record are sent to the systems that receive OpenELIS updates.", "governs": false}, {"key": "org.openelisglobal.fhir.subscriber", "src": "Application Properties", "type": "text", "area": "integ", "life": "S", "comp": "FHIR subscription", "mark": "", "switch": false, "secret": false, "file": true, "label": "Subscriber address", "default": "", "desc": "The address of a system that receives OpenELIS updates as they happen.", "governs": false}, {"key": "org.openelisglobal.fhir.subscriber.backup.interval", "src": "Application Properties", "type": "text", "area": "integ", "life": "S", "comp": "FHIR subscription", "mark": "", "switch": false, "secret": false, "file": true, "label": "Subscriber backup interval", "default": "5", "desc": "How often updates that could not be delivered are sent again.", "governs": false}, {"key": "org.openelisglobal.fhir.transformOnStartup", "src": "Application Properties", "type": "text", "area": "integ", "life": "S", "comp": "FHIR subscription", "mark": "", "switch": false, "secret": false, "file": true, "label": "Transform records to FHIR at startup", "default": "false", "desc": "Whether existing records are converted for the FHIR server each time the server starts. Slows the start on large databases.", "governs": false}, {"key": "org.openelisglobal.facilitylist.fhirstore", "src": "Application Properties", "type": "text", "area": "integ", "life": "S", "comp": "Facility registry", "mark": "", "switch": false, "secret": false, "file": true, "label": "Facility registry address", "default": "", "desc": "The address of the national facility registry that the organization lists come from.", "governs": false}, {"key": "org.openelisglobal.facilitylist.auth", "src": "Application Properties", "type": "text", "area": "integ", "life": "S", "comp": "Facility registry", "mark": "", "switch": false, "secret": false, "file": true, "label": "Facility registry authentication", "default": "", "desc": "How OpenELIS signs in to the facility registry.", "governs": false}, {"key": "org.openelisglobal.facilitylist.authurl", "src": "Application Properties", "type": "text", "area": "integ", "life": "S", "comp": "Facility registry", "mark": "", "switch": false, "secret": false, "file": true, "label": "Facility registry sign-in address", "default": "", "desc": "The sign-in address of the facility registry.", "governs": false}, {"key": "org.openelisglobal.facilitylist.username", "src": "Application Properties", "type": "text", "area": "integ", "life": "S", "comp": "Facility registry", "mark": "", "switch": false, "secret": false, "file": true, "label": "Facility registry username", "default": "", "desc": "The account OpenELIS uses to sign in to the facility registry.", "governs": false}, {"key": "org.openelisglobal.ocl.import.default.testsection", "src": "Application Properties", "type": "text", "area": "integ", "life": "S", "comp": "OCL import defaults", "mark": "", "switch": false, "secret": false, "file": true, "label": "Default lab unit for OCL imports", "default": "Hematology", "desc": "The lab unit given to tests imported from the Open Concept Lab when the import does not name one.", "governs": false}, {"key": "org.openelisglobal.ocl.import.default.sampletype", "src": "Application Properties", "type": "text", "area": "integ", "life": "S", "comp": "OCL import defaults", "mark": "", "switch": false, "secret": false, "file": true, "label": "Default sample type for OCL imports", "default": "Whole Blood", "desc": "The sample type given to tests imported from the Open Concept Lab when the import does not name one.", "governs": false}, {"key": "org.openelisglobal.odoo.baseUrl", "src": "Application Properties", "type": "text", "area": "integ", "life": "S", "comp": "Odoo billing", "mark": "", "switch": false, "secret": false, "file": true, "label": "Odoo address", "default": "", "desc": "The address of the Odoo system that receives charges for ordered tests.", "governs": false}, {"key": "org.openelisglobal.odoo.enabled", "src": "Application Properties", "type": "text", "area": "integ", "life": "S", "comp": "Odoo billing", "mark": "", "switch": true, "secret": false, "file": true, "label": "Odoo billing", "default": "false", "desc": "Whether ordered tests are sent to Odoo as charges.", "governs": true}, {"key": "org.openelisglobal.odoo.database", "src": "Application Properties", "type": "text", "area": "integ", "life": "S", "comp": "Odoo billing", "mark": "", "switch": false, "secret": false, "file": true, "label": "Odoo database", "default": "", "desc": "The Odoo database the charges go into.", "governs": false}, {"key": "org.openelisglobal.odoo.username", "src": "Application Properties", "type": "text", "area": "integ", "life": "S", "comp": "Odoo billing", "mark": "", "switch": false, "secret": false, "file": true, "label": "Odoo username", "default": "", "desc": "The account OpenELIS uses to sign in to Odoo.", "governs": false}, {"key": "org.openelisglobal.odoo.map.testname.locale", "src": "Application Properties", "type": "text", "area": "integ", "life": "S", "comp": "Odoo billing", "mark": "", "switch": false, "secret": false, "file": true, "label": "Test name language sent to Odoo", "default": "en", "desc": "Which language's test names are sent to Odoo, so they match the products set up there.", "governs": false}, {"key": "org.openelisglobal.providerlist.fhirstore", "src": "Application Properties", "type": "text", "area": "integ", "life": "S", "comp": "Provider registry", "mark": "", "switch": false, "secret": false, "file": true, "label": "Provider registry address", "default": "", "desc": "The address of the national provider registry that the provider list comes from.", "governs": false}, {"key": "org.openelisglobal.providerlist.poll.frequency", "src": "Application Properties", "type": "text", "area": "integ", "life": "S", "comp": "Provider registry", "mark": "", "switch": false, "secret": false, "file": true, "label": "Provider registry polling interval (ms)", "default": "3600000", "desc": "How often the provider list is refreshed from the provider registry.", "governs": false}, {"key": "org.openelisglobal.remote.poll.frequency", "src": "Application Properties", "type": "text", "area": "integ", "life": "S", "comp": "Remote order source", "mark": "", "switch": false, "secret": false, "file": true, "label": "Polling interval (ms)", "default": "120000", "desc": "How often OpenELIS checks the remote source for new electronic orders.", "governs": false}, {"key": "org.openelisglobal.remote.source.uri", "src": "Application Properties", "type": "text", "area": "integ", "life": "S", "comp": "Remote order source", "mark": "", "switch": false, "secret": false, "file": true, "label": "Remote order source address", "default": "", "desc": "The address electronic orders are collected from.", "governs": false}, {"key": "org.openelisglobal.remote.source.identifier", "src": "Application Properties", "type": "text", "area": "integ", "life": "S", "comp": "Remote order source", "mark": "", "switch": false, "secret": false, "file": true, "label": "Remote source identifier", "default": "Practitioner/*", "desc": "Which senders' orders are collected from the remote source.", "governs": false}, {"key": "org.openelisglobal.remote.source.updateStatus", "src": "Application Properties", "type": "text", "area": "integ", "life": "S", "comp": "Remote order source", "mark": "", "switch": false, "secret": false, "file": true, "label": "Send status updates to the source", "default": "true", "desc": "Whether OpenELIS tells the remote source when an order is received and completed.", "governs": false}, {"key": "external orders", "src": "Order Entry", "type": "boolean", "area": "integ", "life": "S", "comp": "", "mark": "", "switch": true, "secret": false, "file": false, "label": "Accept electronic orders from other sites", "default": "false", "desc": "When on, orders sent electronically by other sites can be received and registered here.", "governs": false}, {"key": "enableClientRegistry", "src": "Site Information", "type": "boolean", "area": "integ", "life": "S", "comp": "", "mark": "", "switch": true, "secret": false, "file": false, "label": "Enable client registry search", "default": "false", "desc": "When on, patient search also looks in the national client registry.", "governs": false}, {"key": "org.openelisglobal.task.useBasedOn", "src": "Application Properties", "type": "text", "area": "integ", "life": "S", "comp": "", "mark": "", "switch": false, "secret": false, "file": true, "label": "Link tasks to their orders (basedOn)", "default": "true", "desc": "Whether tasks sent to other systems point to the order they belong to. Needed by some receiving systems.", "governs": false}, {"key": "fhirNonConformityCodes", "src": "Site Information", "type": "text (JSON)", "area": "integ", "life": "S", "comp": "", "mark": "", "switch": false, "secret": false, "file": false, "label": "Non-conformity SNOMED CT codes", "default": "{\"RECEIVED_DAMAGED\":\"281411007\",\"RECEIVED_LEAKED\":\"281412...", "desc": "The SNOMED CT codes sent for each non-conformity reason in FHIR messages.", "governs": false}, {"key": "siteOrganizationFhirUuid", "src": "Site Information", "type": "text", "area": "integ", "life": "S", "comp": "", "mark": "", "switch": false, "secret": false, "file": false, "label": "This lab's FHIR Organization ID", "default": "", "desc": "This laboratory's identifier in FHIR messages. Other systems use it to know who sent a record.", "governs": false}, {"key": "freezer.bacnet.udp.port", "src": "Site Information", "type": "number", "area": "storage", "life": "S", "comp": "Freezer monitoring", "mark": "", "switch": false, "secret": false, "file": false, "label": "BACnet UDP port", "default": "47808", "desc": "The network port used to read temperatures from freezers that use the BACnet protocol.", "governs": false}, {"key": "freezer.monitoring.enabled", "src": "Site Information", "type": "boolean", "area": "storage", "life": "S", "comp": "Freezer monitoring", "mark": "", "switch": true, "secret": false, "file": false, "label": "Freezer monitoring", "default": "true", "desc": "When on, OpenELIS reads freezer temperatures and raises an alert when one goes out of range.", "governs": true}, {"key": "freezer.modbus.tcp.port", "src": "Site Information", "type": "number", "area": "storage", "life": "S", "comp": "Freezer monitoring", "mark": "", "switch": false, "secret": false, "file": false, "label": "Modbus TCP port", "default": "502", "desc": "The network port used to read temperatures from freezers that use the Modbus protocol.", "governs": false}, {"key": "freezer.modbus.timeout.ms", "src": "Site Information", "type": "number", "area": "storage", "life": "S", "comp": "Freezer monitoring", "mark": "", "switch": false, "secret": false, "file": false, "label": "Modbus timeout (ms)", "default": "2000", "desc": "How long OpenELIS waits for a Modbus freezer to answer before counting the reading as missed.", "governs": false}, {"key": "org.openelisglobal.freezermonitoring.modbus.initial-delay", "src": "Application Properties", "type": "text", "area": "storage", "life": "S", "comp": "Freezer monitoring schedule", "mark": "", "switch": false, "secret": false, "file": true, "label": "Delay before first poll", "default": "PT15S", "desc": "How long after the server starts the first freezer reading is taken.", "governs": false}, {"key": "org.openelisglobal.freezermonitoring.modbus.poll-interval", "src": "Application Properties", "type": "text", "area": "storage", "life": "S", "comp": "Freezer monitoring schedule", "mark": "", "switch": false, "secret": false, "file": true, "label": "Polling interval", "default": "PT5M", "desc": "How often freezer temperatures are read.", "governs": false}, {"key": "org.openelisglobal.freezermonitoring.retention-cron", "src": "Application Properties", "type": "text", "area": "storage", "life": "S", "comp": "Freezer monitoring schedule", "mark": "", "switch": false, "secret": false, "file": true, "label": "Reading clean-up schedule", "default": "0 30 2 * * ?", "desc": "When old freezer readings are cleared out.", "governs": false}, {"key": "org.itech.login.saml.entityId", "src": "Application Properties", "type": "text", "area": "security", "life": "S", "comp": "SAML single sign-on", "mark": "A wrong value can stop everyone signing in", "switch": false, "secret": false, "file": true, "label": "Entity identifier", "default": "OpenELIS-Global_saml", "desc": "How OpenELIS names itself to the identity provider. Must match what the identity provider expects.", "governs": false}, {"key": "org.itech.login.saml.metadatalocation", "src": "Application Properties", "type": "text", "area": "security", "life": "S", "comp": "SAML single sign-on", "mark": "A wrong value can stop everyone signing in", "switch": false, "secret": false, "file": true, "label": "Identity provider metadata address", "default": "http://keycloak.openelis.org:8080/realms/OpenELIS/protocol/saml/descriptor", "desc": "Where OpenELIS reads the identity provider's settings from.", "governs": false}, {"key": "org.itech.login.saml.registrationId", "src": "Application Properties", "type": "text", "area": "security", "life": "S", "comp": "SAML single sign-on", "mark": "A wrong value can stop everyone signing in", "switch": false, "secret": false, "file": true, "label": "Registration name", "default": "keycloak", "desc": "The name OpenELIS uses for this identity provider connection.", "governs": false}, {"key": "org.itech.login.saml", "src": "Application Properties", "type": "text", "area": "security", "life": "S", "comp": "SAML single sign-on", "mark": "A wrong value can stop everyone signing in", "switch": true, "secret": false, "file": true, "label": "SAML sign-on", "default": "false", "desc": "Whether people can sign in through an outside identity provider instead of an OpenELIS password.", "governs": true}, {"key": "org.itech.login.saml.loginpage", "src": "Application Properties", "type": "text", "area": "security", "life": "S", "comp": "SAML single sign-on", "mark": "A wrong value can stop everyone signing in", "switch": false, "secret": false, "file": true, "label": "Show on the sign-in page", "default": "true", "desc": "Whether the sign-in page offers the outside identity provider as a button.", "governs": false}, {"key": "requireLabUnitAtLogin", "src": "Site Information", "type": "boolean", "area": "security", "life": "S", "comp": "", "mark": "Can lock people out of OpenELIS or of work they can reach today", "switch": false, "secret": false, "file": false, "label": "Require lab unit at login", "default": "false", "desc": "When on, everyone chooses a lab unit when they sign in and sees only that unit's work.", "governs": false}, {"key": "org.openelisglobal.help.release-notes.url", "src": "Application Properties", "type": "text", "area": "menus", "life": "S", "comp": "Help links", "mark": "", "switch": false, "secret": false, "file": true, "label": "Release notes link", "default": "https://roadmap.openelis-global.org", "desc": "Where Help › Release notes opens.", "governs": false}, {"key": "org.openelisglobal.help.tutorials.url", "src": "Application Properties", "type": "text", "area": "menus", "life": "S", "comp": "Help links", "mark": "", "switch": false, "secret": false, "file": true, "label": "Tutorials link", "default": "https://video.openelis-global.org", "desc": "Where Help › Tutorials opens.", "governs": false}, {"key": "org.openelisglobal.help.manual.url", "src": "Application Properties", "type": "text", "area": "menus", "life": "S", "comp": "Help links", "mark": "", "switch": false, "secret": false, "file": true, "label": "User manual link", "default": "https://uwdigi.atlassian.net/wiki/spaces/OG/folder/261455874", "desc": "Where Help › User manual opens.", "governs": false}, {"key": "org.openelisglobal.menu.configuration.autocreate", "src": "Application Properties", "type": "text", "area": "menus", "life": "S", "comp": "", "mark": "", "switch": false, "secret": false, "file": true, "label": "Create menu entries from configuration files", "default": "false", "desc": "Whether menu entries listed in the configuration files are added at startup.", "governs": false}, {"key": "org.openelisglobal.paging.displaylist.pageSize", "src": "Application Properties", "type": "text", "area": "system", "life": "S", "comp": "List page sizes", "mark": "", "switch": false, "secret": false, "file": true, "label": "Display list rows per page", "default": "99", "desc": "How many rows older list pages show at a time.", "governs": false}, {"key": "org.openelisglobal.paging.orderprograms.pageSize", "src": "Application Properties", "type": "text", "area": "system", "life": "S", "comp": "List page sizes", "mark": "", "switch": false, "secret": false, "file": true, "label": "Order programs per page", "default": "99", "desc": "How many order programs show at a time.", "governs": false}, {"key": "org.openelisglobal.paging.patients.pageSize", "src": "Application Properties", "type": "text", "area": "system", "life": "S", "comp": "List page sizes", "mark": "", "switch": false, "secret": false, "file": true, "label": "Patients per page", "default": "99", "desc": "How many patients a patient search shows at a time.", "governs": false}, {"key": "org.openelisglobal.paging.results.pageSize", "src": "Application Properties", "type": "text", "area": "system", "life": "S", "comp": "List page sizes", "mark": "", "switch": false, "secret": false, "file": true, "label": "Results per page", "default": "99", "desc": "How many results the result entry pages show at a time.", "governs": false}, {"key": "org.openelisglobal.paging.validation.pageSize", "src": "Application Properties", "type": "text", "area": "system", "life": "S", "comp": "List page sizes", "mark": "", "switch": false, "secret": false, "file": true, "label": "Validation rows per page", "default": "99", "desc": "How many results the validation pages show at a time.", "governs": false}, {"key": "org.openelisglobal.configuration.dir", "src": "Application Properties", "type": "text", "area": "system", "life": "S", "comp": "", "mark": "A wrong path can stop the server starting", "switch": false, "secret": false, "file": true, "label": "Configuration folder", "default": "/var/lib/openelis-global/configuration/backend", "desc": "The folder on the server that configuration files (catalogs, programs, menus) are loaded from.", "governs": false}, {"key": "org.openelisglobal.program.autocreate", "src": "Application Properties", "type": "text", "area": "system", "life": "S", "comp": "", "mark": "", "switch": false, "secret": false, "file": true, "label": "Create programs from configuration files", "default": "true", "desc": "Whether programs listed in the configuration files are added at startup.", "governs": false}, {"key": "org.openelisglobal.configuration.autocreate", "src": "Application Properties", "type": "text", "area": "system", "life": "S", "comp": "", "mark": "", "switch": false, "secret": false, "file": true, "label": "Load configuration files at startup", "default": "true", "desc": "Whether the configuration files are loaded each time the server starts.", "governs": false}, {"key": "TrainingInstallation", "src": "Site Information", "type": "boolean", "area": "system", "life": "S", "comp": "", "mark": "Can permanently delete every patient and sample record", "switch": false, "secret": false, "file": false, "label": "Training installation", "default": "false", "desc": "When on, this server is a training system and Admin offers Database Cleaning, which deletes all patient and sample data.", "governs": false}], "pointers": [["delivery.retryDelays", "Retry after (minutes, in order)", "How long to wait before each new try when a message fails, for example 1, 5, 15. After the last try it is marked Failed.", "1, 5, 15", "Delivery Settings", "notificationTriggerConfig/delivery"], ["delivery.defaultFormat", "Format for recipients without a password", "What a recipient who has no delivery password receives.", "Masked copy", "Delivery Settings", "notificationTriggerConfig/delivery"], ["delivery.holdMinutes", "Wait before sending a new version (minutes)", "How long a corrected or completed report waits before it is sent, so several quick changes go out as one message.", "10", "Delivery Settings", "notificationTriggerConfig/delivery"], ["delivery.sendPartials", "Send partial reports automatically", "When on, a report is sent as soon as some results are released. When off, it waits until the order is complete.", "On", "Delivery Settings", "notificationTriggerConfig/delivery"], ["delivery.labContact", "Lab contact line", "The phone, email and opening hours printed in messages, so recipients know whom to call about a result.", "(not set)", "Delivery Settings", "notificationTriggerConfig/delivery"], ["delivery.location", "Where reports are sent from", "This lab sends its own messages, or a central delivery service sends them for it.", "This lab", "Delivery Settings", "notificationTriggerConfig/delivery"], ["delivery.centralAddress", "Central delivery service address", "The address of the central service that sends this lab's messages.", "(not set)", "Delivery Settings", "notificationTriggerConfig/delivery"], ["delivery.secureLinks", "Secure links", "When on, report messages carry a link to the report on this server instead of only an attachment.", "Off", "Delivery Settings", "notificationTriggerConfig/delivery"], ["delivery.linkDays", "Link lifetime (days)", "How many days a secure link keeps working.", "14", "Delivery Settings", "notificationTriggerConfig/delivery"], ["delivery.countryCode", "Default country code", "The country code added to phone numbers typed without one, for SMS and WhatsApp.", "(not set)", "Delivery Settings", "notificationTriggerConfig/delivery"], ["reportPaperSize", "Paper size", "The paper size every printed report uses: A4 or US Letter.", "A4", "Report Management", "reportManagement"], ["org.openelisglobal.mail.from", "Sender address", "The address outgoing email is sent from.", "(not set)", "Channels", "notificationTriggerConfig/channels"]]};</script>
+<script type="text/babel">
+const { useState, useMemo, useEffect, useRef } = React;
+const t = (k, f) => f || k;
+
+/* ---------------- Icons (simple inline glyphs standing in for @carbon/icons-react) ---------------- */
+const G = ({ d }) => <svg className="ic" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3">{d}</svg>;
+const IC = {
+  settings: <G d={<><circle cx="8" cy="8" r="2.2"/><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M12.6 3.4l-1.4 1.4M4.8 11.2l-1.4 1.4"/></>}/>,
+  report: <G d={<><path d="M4 1.5h6l2.5 2.5v10.5H4z"/><path d="M6 7h5M6 9.5h5M6 12h3"/></>}/>,
+  flow: <G d={<><circle cx="3.5" cy="4" r="1.5"/><circle cx="12.5" cy="12" r="1.5"/><path d="M5 4h4a2 2 0 012 2v4.5"/></>}/>,
+  code: <G d={<><path d="M5.5 4L2 8l3.5 4M10.5 4L14 8l-3.5 4"/></>}/>,
+  menu: <G d={<><path d="M2 4h12M2 8h12M2 12h8"/></>}/>,
+  number: <G d={<><path d="M5 2l-1 12M11 2l-1 12M2.5 5.5h11M2 10.5h11"/></>}/>,
+  tag: <G d={<><path d="M2 2h6l6 6-6 6-6-6z"/><circle cx="5" cy="5" r="1"/></>}/>,
+  calendar: <G d={<><rect x="2" y="3" width="12" height="11"/><path d="M2 6.5h12M5 1.5v3M11 1.5v3"/></>}/>,
+  language: <G d={<><circle cx="8" cy="8" r="6.5"/><path d="M1.5 8h13M8 1.5c2.5 2.5 2.5 10.5 0 13M8 1.5c-2.5 2.5-2.5 10.5 0 13"/></>}/>,
+  building: <G d={<><path d="M3 14.5V2h7v12.5M10 6h3v8.5M5 4.5h1M7 4.5h1M5 7h1M7 7h1M5 9.5h1M7 9.5h1"/></>}/>,
+  palette: <G d={<><path d="M8 1.5a6.5 6.5 0 100 13c1 0 1.2-.8.8-1.5-.5-.9.1-1.8 1.1-1.8H12a2.5 2.5 0 002.5-2.5C14.5 4.4 11.6 1.5 8 1.5z"/><circle cx="5" cy="7" r=".8"/><circle cx="8" cy="4.5" r=".8"/><circle cx="11" cy="7" r=".8"/></>}/>,
+  users: <G d={<><circle cx="6" cy="5" r="2.5"/><path d="M1.5 14c0-2.5 2-4.5 4.5-4.5s4.5 2 4.5 4.5M11 2.8a2.3 2.3 0 010 4.4M12.5 9.8c1.2.6 2 2 2 3.7"/></>}/>,
+  send: <G d={<><path d="M14.5 1.5L1.5 7l5 2 2 5z"/><path d="M6.5 9l8-7.5"/></>}/>,
+  location: <G d={<><path d="M8 14.5s-5-4.6-5-8.5a5 5 0 0110 0c0 3.9-5 8.5-5 8.5z"/><circle cx="8" cy="6" r="1.8"/></>}/>,
+  badge: <G d={<><circle cx="8" cy="5.5" r="3.5"/><path d="M5.5 8.5L4.5 14.5 8 12.5l3.5 2-1-6"/></>}/>,
+  catalog: <G d={<><path d="M2 2.5h5v11H2zM9 2.5h5v11H9z"/></>}/>,
+  archive: <G d={<><rect x="1.5" y="2.5" width="13" height="3"/><path d="M2.5 5.5v8h11v-8M6 8.5h4"/></>}/>,
+  micro: <G d={<><circle cx="6" cy="6" r="3.5"/><circle cx="11.5" cy="11.5" r="2.5"/><path d="M8.5 8.5l1.2 1.2"/></>}/>,
+  bug: <G d={<><ellipse cx="8" cy="9" rx="3.5" ry="4.5"/><path d="M8 4.5V2.5M4.5 8H1.5M11.5 8h3M4.8 12l-2 1.8M11.2 12l2 1.8"/></>}/>,
+  leaf: <G d={<><path d="M2.5 13.5C2.5 6 7 2.5 13.5 2.5 13.5 9 10 13.5 2.5 13.5z"/><path d="M2.5 13.5L9 7"/></>}/>,
+  program: <G d={<><rect x="2" y="2" width="12" height="12"/><path d="M5 5.5h6M5 8h6M5 10.5h3"/></>}/>,
+  book: <G d={<><path d="M2.5 2.5h4.5a1 1 0 011 1v10a1 1 0 00-1-1H2.5zM13.5 2.5H9a1 1 0 00-1 1v10a1 1 0 011-1h4.5z"/></>}/>,
+  connect: <G d={<><circle cx="3.5" cy="8" r="2"/><circle cx="12.5" cy="8" r="2"/><path d="M5.5 8h5"/></>}/>,
+  export: <G d={<><path d="M8 10.5V1.5M4.5 5L8 1.5 11.5 5M2.5 10v4h11v-4"/></>}/>,
+  send2: <G d={<><path d="M2 8h10M8 4l4 4-4 4"/></>}/>,
+  bell: <G d={<><path d="M4 7a4 4 0 118 0c0 4 1.5 5 1.5 5h-11S4 11 4 7z"/><path d="M6.5 14a1.5 1.5 0 003 0"/></>}/>,
+  alarm: <G d={<><circle cx="8" cy="9" r="5"/><path d="M8 6.5V9l1.8 1.2M2 3.5l2-2M14 3.5l-2-2"/></>}/>,
+  swap: <G d={<><path d="M2 5h10l-2.5-2.5M14 11H4l2.5 2.5"/></>}/>,
+  search: <G d={<><circle cx="7" cy="7" r="4.5"/><path d="M10.3 10.3l4 4"/></>}/>,
+  log: <G d={<><path d="M3 2.5h10v11H3z"/><path d="M5.5 5.5h5M5.5 8h5M5.5 10.5h3"/></>}/>,
+  trash: <G d={<><path d="M2.5 4h11M6 4V2.5h4V4M4 4l.8 10h6.4L12 4"/></>}/>,
+  check: <G d={<><rect x="2" y="2" width="12" height="12"/><path d="M5 8l2 2 4-4"/></>}/>,
+  check2: <G d={<><circle cx="8" cy="8" r="6.5"/><path d="M5 8l2 2 4-4"/></>}/>,
+  quote: <G d={<><path d="M2.5 3.5h11v7h-6l-3 3v-3h-2z"/><path d="M5 6h6M5 8h4"/></>}/>,
+  puzzle: <G d={<><path d="M2.5 4.5h3a1.5 1.5 0 013 0h3v3a1.5 1.5 0 010 3v3h-9z"/></>}/>,
+};
+
+/* ---------------- Sidebar definition (AF-8: one definition feeds the sidebar and the admin home) ---------------- */
+const NAV = [
+  { id: 'config', label: 'Config', desc: "How this lab's workflows behave", items: [
+    { label: 'Configuration', icon: 'settings', d: 'Every laboratory setting, by area.', children: [{ label: 'Feature switches', route: 'configuration/switches' }, ...window.SETTINGS.areas.map((a) => ({ label: a[1], route: 'configuration/' + a[0] }))] },
+    { label: 'Report Management', route: 'reportManagement', icon: 'report', d: 'Paper size, report header and branding, templates.' },
+    { label: 'Workflow Settings', icon: 'flow', trans: true, d: 'Old settings pages, merging into Configuration.', children: [
+      { label: 'Order Entry', route: 'SampleEntryConfigurationMenu' }, { label: 'Patient Entry', route: 'PatientConfigurationMenu' },
+      { label: 'Result & Validation', route: 'ResultConfigurationMenu' }, { label: 'Validation', route: 'ValidationConfigurationMenu' },
+      { label: 'Workplan', route: 'WorkPlanConfigurationMenu' }, { label: 'Non-Conformity', route: 'NonConformityConfigurationMenu' } ] },
+    { label: 'Application Properties', route: 'commonproperties', icon: 'code', trans: true, d: 'Server properties, merging into Configuration.' },
+    { label: 'Validation by Lab Unit', route: 'labUnitValidation', icon: 'check2', d: 'Review rules that differ for one lab unit, and what each unit does.' },
+    { label: 'Menu Configuration', icon: 'menu', d: 'Which menu entries are switched on.', children: [
+      { label: 'Main Menu', route: 'globalMenuManagement' }, { label: 'Billing Menu', route: 'billingMenuManagement' },
+      { label: 'Non-Conform Menu', route: 'nonConformityMenuManagement' }, { label: 'Patient Menu', route: 'patientMenuManagement' } ] },
+    { label: 'Lab Number Format', route: 'labNumber', icon: 'number', d: 'How accession numbers are built.' },
+    { label: 'Label Presets', route: 'labelPresets', icon: 'tag', d: 'Barcode label sizes and what prints on them.' },
+    { label: 'Calendar', route: 'calendarManagement', icon: 'calendar', d: 'Holidays and working days for turnaround time.' },
+    { label: 'Localization', icon: 'language', d: 'Languages and translations.', children: [
+      { label: 'Languages', route: 'languageManagement' }, { label: 'Translations', route: 'translationManagement' } ] },
+  ]},
+  { id: 'organization', label: 'Organization', desc: 'Who the lab is and who works in it', items: [
+    { label: 'Site Information', route: 'SiteInformationMenu', icon: 'building', trans: true, d: 'Old settings page, merging into Configuration.' },
+    { label: 'Site Branding', route: 'SiteBrandingMenu', icon: 'palette', d: 'Logos, favicon and colours.' },
+    { label: 'Users', route: 'userManagement', icon: 'users', d: 'People who sign in, and their roles.' },
+    { label: 'Notify Users', route: 'NotifyUser', icon: 'send', d: 'Send a message to signed-in users.' },
+    { label: 'Locations & Organizations', icon: 'location', d: 'Facilities, wards, sampling sites, areas.', children: [
+      { label: 'Organizations', route: 'locations' }, { label: 'Sampling Sites', route: 'locations/sites' },
+      { label: 'Geographic Areas', route: 'locations/areas' }, { label: 'Import / Export', route: 'locations/import' } ] },
+    { label: 'Providers', icon: 'badge', d: 'Requesting clinicians and their titles.', children: [
+      { label: 'Providers', route: 'providerMenu' }, { label: 'Provider Titles', route: 'providerTitleMenu' } ] },
+  ]},
+  { id: 'resources', label: 'Resources', desc: 'Catalog and reference data the lab tests against', items: [
+    { label: 'Test Catalog', icon: 'catalog', d: 'Tests, panels, sample types, lab units, rules.', children: [
+      { label: 'Tests', route: 'TestCatalogList' }, { label: 'Panels', route: 'TestCatalogList?entity=panels' },
+      { label: 'Sample Types', route: 'SampleTypeEditor' }, { label: 'Container Types', route: 'ContainerTypes' }, { label: 'Lab Units', route: 'LabUnitManagement' },
+      { label: 'Import Catalog (CSV)', route: 'CatalogImport' }, { label: 'Reflex Rules', route: 'reflex' }, { label: 'Calculated Values', route: 'calculatedValue' } ] },
+    { label: 'Macro Library', route: 'MacroLibrary', icon: 'quote', d: 'Reusable phrases for result and pathology free text.' },
+    { label: 'Test Management (legacy)', route: 'testManagementConfigMenu', icon: 'archive', d: 'Methods, units of measure, result select lists.' },
+    { label: 'Microbiology Reference', icon: 'micro', d: 'Organisms, antibiotics, AST panels, breakpoints.', children: [
+      { label: 'DST Bindings', route: 'MicrobiologyReference/dst-bindings' }, { label: 'Organisms', route: 'MicrobiologyReference/organisms' },
+      { label: 'Antibiotics', route: 'MicrobiologyReference/antibiotics' }, { label: 'AST Panels', route: 'MicrobiologyReference/ast-panels' },
+      { label: 'AST Reporting Rules', route: 'MicrobiologyReference/ast-rules' }, { label: 'Breakpoints', route: 'MicrobiologyReference/breakpoints' },
+      { label: 'Patient Origins', route: 'MicrobiologyReference/patient-origins' } ] },
+    { label: 'Vector Surveillance', icon: 'bug', d: 'Species, trap types, field map.', children: [
+      { label: 'Species', route: 'vectorSurveillanceSetup/species' }, { label: 'Trap Types', route: 'vectorSurveillanceSetup/trap-types' },
+      { label: 'Manual Entry Field Map', route: 'vectorSurveillanceSetup/manual-entry-fields' } ] },
+    { label: 'Environmental Compliance Standards', icon: 'leaf', d: 'Regulatory limits for environmental results.', children: [
+      { label: 'Standards', route: 'ComplianceStandardsAdmin/standards' }, { label: 'Test Thresholds', route: 'ComplianceStandardsAdmin/thresholds' } ] },
+    { label: 'Programs', route: 'program', icon: 'program', d: 'Programs and their questionnaires.' },
+    { label: 'Dictionary', route: 'DictionaryMenu', icon: 'book', d: 'Coded answers and lookup values.' },
+  ]},
+  { id: 'automation', label: 'Automation', desc: 'Integrations, notifications and system upkeep', items: [
+    { label: 'External Connections', route: 'externalConnections', icon: 'connect', d: 'Servers OpenELIS exchanges data with.' },
+    { label: 'FHIR Data Export Status', route: 'dataExportStatus', icon: 'export', d: 'Whether subscribers are receiving data.' },
+    { label: 'Result Reporting', route: 'resultReportingConfiguration', icon: 'send2', d: 'Result and surveillance feeds.' },
+    { label: 'Test Notifications', route: 'testNotificationConfigMenu', icon: 'bell', d: 'Who is told when a result is ready.' },
+    { label: 'Notifications', icon: 'alarm', d: 'Triggers, message templates, sending channels and delivery rules.', children: [
+      { label: 'Triggers', route: 'notificationTriggerConfig/triggers' }, { label: 'Templates', route: 'notificationTriggerConfig/templates' },
+      { label: 'Channels', route: 'notificationTriggerConfig/channels' }, { label: 'Delivery Settings', route: 'notificationTriggerConfig/delivery' },
+      { label: 'Distribution Lists', route: 'notificationTriggerConfig/lists' } ] },
+    { label: 'Batch Test Reassignment', route: 'batchTestReassignment', icon: 'swap', d: 'Move or cancel tests in bulk.' },
+    { label: 'Search Index', route: 'SearchIndexManagement', icon: 'search', d: 'Rebuild the patient search index.' },
+    { label: 'Logging', route: 'loggingManagement', icon: 'log', d: 'Log level and live server log.' },
+    { label: 'Modules', route: 'modules', icon: 'puzzle', d: 'Code modules installed on this server, read-only. To turn a feature on or off, see Configuration › Feature switches.' },
+    { label: 'Database Cleaning', route: 'DatabaseCleaning', icon: 'trash', d: 'Training installations only.' },
+  ]},
+  { id: 'compliance', label: 'Compliance', desc: "The lab's own quality rules", items: [
+    { label: 'Sample Acceptance Checklist', icon: 'check', d: 'What reception checks before accepting a sample.', children: [
+      { label: 'All Domains', route: 'SampleAcceptanceChecklist/all' }, { label: 'Clinical', route: 'SampleAcceptanceChecklist/clinical' },
+      { label: 'Environmental', route: 'SampleAcceptanceChecklist/environmental' }, { label: 'Vector', route: 'SampleAcceptanceChecklist/vector' } ] },
+  ]},
+];
+
+/* find the path of a route in NAV, for the breadcrumb */
+function findPath(route) {
+  for (const s of NAV) for (const it of s.items) {
+    if (it.route === route) return { item: it, group: null, section: s };
+    if (it.children) for (const c of it.children) if (c.route === route) return { item: c, group: it, section: s };
+  }
+  return null;
+}
+
+/* ---------------- Register entries (Part C) for pages specified elsewhere ---------------- */
+const R = (type, dev, spec, disp, gaps) => ({ type, dev, spec, disp, gaps });
+const REG = {
+  SampleEntryConfigurationMenu: R('Legacy property table', 'Built, 22 settings', 'order-entry-require-provider.md (OGC-1143)', 'Merge into Configuration one release after it ships (CF-40)', 'Carries the cross-link notification until merged (CF-39)'),
+  PatientConfigurationMenu: R('Legacy property table', 'Built, 9 settings', 'None', 'Merge (CF-40)', 'Cross-link notification (CF-39)'),
+  labUnitValidation: R('B Record list', 'Built inside Result & Validation Configuration (LabUnitOverrides, EffectivePolicy, #5069)', 'OGC-1364 v1 slice 2', 'Move to its own route; Consistency pass', 'AS-10: Show deactivated becomes the Status filter; AS-1 shared header; shown only while the validation policy is on'),
+  ContainerTypes: R('B Record list', 'Built (OGC-1611 P1, #5010)', 'Clinical Order Entry v4 (D-070)', 'Consistency pass', 'AS-17: add and edit in a modal; becomes an open row. AS-1, AS-10'),
+  MacroLibrary: R('B Record list', 'Built (OGC-869, OGC-871)', 'phrase-library-extension-frs.md (M-08)', 'Consistency pass', 'AS-16, AS-17: create and edit in MacroEditorModal; becomes an open row'),
+  modules: R('B Record list', 'Built (OGC-1577, #4954)', 'Module system', 'Check against Part B', 'AS-40 and D-417: the description says this page only lists installed code modules and points to Configuration › Feature switches for turning features on or off; AS-1, AS-10 when next touched'),
+  ResultConfigurationMenu: R('Legacy property table (rebuilt as Result & Validation Configuration)', 'Built, grouped switches with plain descriptions, validation policy, 409 stale-save check (OGC-1364 v3)', 'results-validation-config-v4.md (OGC-1016 / OGC-343)', 'Merge (CF-40)', 'v4 settings move to Results & validation; its per-lab-unit override table stays its own list; its left section-nav and /admin route are superseded'),
+  ValidationConfigurationMenu: R('Legacy property table', 'Built, 4 settings (character rules)', 'None', 'Merge (CF-40)', 'Cross-link notification (CF-39)'),
+  WorkPlanConfigurationMenu: R('Legacy property table', 'Built, 3 settings', 'None', 'Merge (CF-40)', 'Cross-link notification (CF-39)'),
+  NonConformityConfigurationMenu: R('Legacy property table', 'Built, 4 settings', 'None', 'Merge (CF-40)', 'Holds four switches about where non-conformities are reported, not a list of reasons'),
+  commonproperties: R('Legacy key grid', 'Built, 61 keys from the server properties file', 'None', 'Merge (CF-40)', 'Saves change memory only and are lost at restart (L-10); Configuration shows these read-only (CF-33)'),
+  SiteInformationMenu: R('Legacy property table', 'Built, 36 settings', 'None', 'Merge (CF-40)', 'Shows patientSearchPassword in plain text (L-09)'),
+  labNumber: R('C Record editor', 'Built', 'None', 'Consistency pass', 'AS-29, AS-30: mark and confirm: lab numbers already issued and pre-printed labels stop validating. Use prefix switch ignored (L-22). AS-1'),
+  labelPresets: R('B Record list', 'Built (OGC-285)', 'barcode-labels.md v2.6', 'Consistency pass', 'AS-17: Add opens a modal, becomes an open row; AS-11: click-to-open rows become an Edit button'),
+  calendarManagement: R('C Record editor', 'Built', 'other/calendar-management.jsx', 'Consistency pass', 'AS-21: holidays are hard-deleted; switch off instead'),
+  languageManagement: R('B Record list', 'Built', 'None', 'Consistency pass', 'AS-21: trash-can hard delete (L-01, CRITICAL); AF-11: breadcrumb says "Admin"'),
+  translationManagement: R('B Record list', 'Built', 'None', 'Consistency pass', 'AF-11: breadcrumb says "Admin"'),
+  SiteBrandingMenu: R('C Record editor', 'Built', 'None', 'Consistency pass', 'AF-11: breadcrumb parented under Site Information'),
+  userManagement: R('B Record list', 'Built, legacy Modify / Deactivate / Add bar', 'users-and-roles-frs.md (2026-10-11)', 'Redesign to that spec, conformed', 'L-18 CRITICAL: Deactivate hard-deletes the login and role grants with no confirmation. L-19: accented names rejected'),
+  NotifyUser: R('D Operations tool', 'Built', 'None', 'Needs its own redesign (not in this programme)', 'Reports success when the send failed; links to http://localhost (L-21); one user at a time; says Submit'),
+  locations: R('B Record list', 'Built (OGC-1363)', 'locations-organizations.md v0.3', 'Conforms: reference implementation for type B', 'None'),
+  'locations/sites': R('B Record list', 'Built (OGC-1363)', 'locations-organizations.md v0.3', 'Conforms', 'None'),
+  'locations/areas': R('B Record list (tree rows)', 'Built (OGC-1363)', 'locations-organizations.md v0.3', 'Conforms', 'None'),
+  'locations/import': R('D Operations tool', 'Built (OGC-1363)', 'locations-organizations.md v0.3', 'Conforms: reference for AS-33', 'None'),
+  providerMenu: R('B Record list', 'Built, legacy action bar', 'None', 'Consistency pass', 'AS-10, AS-11, AS-16, AS-17'),
+  TestCatalogList: R('C Record editor', 'Built', 'test-catalog.md v2.4, test-catalog-completion-v2.md', 'Conforms: reference implementation for type C', 'Spec crumbs and /admin/test-catalog route are void (AF-13, AF-15)'),
+  'TestCatalogList?entity=panels': R('C Record editor', 'Built', 'panel.md v2.2', 'Conforms', 'Spec crumb'),
+  SampleTypeEditor: R('C Record editor', 'Built', 'sample-type-management.md v2.1', 'Conforms', 'None'),
+  LabUnitManagement: R('C Record editor', 'Built', 'lab-units.md v2.0', 'Conforms', 'None'),
+  CatalogImport: R('D Operations tool', 'Built (OGC-1194)', 'None', 'Conforms', 'AS-33 alignment when next touched'),
+  reflex: R('B Record list', 'Built (rule cards)', 'test-rules-mvp-frs.md (draft)', 'Redesign to that spec, conformed', 'AS-21: Delete becomes deactivate; AS-11: no row overflow menu'),
+  calculatedValue: R('B Record list', 'Built', 'calculated-values-redesign-v2-preview.html', 'Consistency pass', 'AS-1, AS-11'),
+  testManagementConfigMenu: R('Legacy hub of about 22 links', 'Built', 'None', 'Hide once Methods, Units of Measure and Result Select Lists have Test Catalog homes', 'Its child pages hide with it'),
+  MicrobiologyReference: R('B Record list', 'Built (OGC-782)', 'm-01-amr-reference-data.md v2.0, m-02-breakpoint-catalog.md v2.0', 'Consistency pass', 'AS-4: remove the six tabs that repeat the sidebar (L-06); AS-16, AS-17: modal add and edit; AS-21: hard delete of unreferenced rows; AS-11: row overflow menus'),
+  vectorSurveillanceSetup: R('B Record list', 'Built', 'vector-reference-data.md v1.5', 'Consistency pass', 'AS-1, AF-11: no breadcrumb or title (L-03); AS-21 wording; AS-36 old tab keys'),
+  ComplianceStandardsAdmin: R('B Record list', 'Built, reachable only from the Test Management hub', 'compliance-standards-admin.md v1.2', 'Consistency pass', 'AF-5: add to sidebar; AS-4: tabs become sidebar children; AS-21: hard deletes'),
+  program: R('B Record list (inline multi-section editor)', 'Built (#3979)', 'programs-management.md v2.0 (OGC-781)', 'Consistency pass', 'AS-10: Status filter, not a toggle; AS-11: no row overflow; AS-27: questions save with the row'),
+  DictionaryMenu: R('B Record list', 'Built, legacy action bar', 'data-dictionary.md', 'Consistency pass', 'AS-11, AS-16, AS-17; category rail becomes a filter (AS-5)'),
+  externalConnections: R('B Record list', 'Built, legacy action bar and separate edit page', 'None', 'Consistency pass', 'AS-11, AS-16'),
+  dataExportStatus: R('F Monitor', 'Built', 'None', 'Conforms', 'None'),
+  resultReportingConfiguration: R('C Record editor', 'Built, three fixed feed blocks', 'None', 'Consistency pass', 'AS-24 to AS-26; list of feeds is an open question (Q-2)'),
+  testNotificationConfigMenu: R('B Record list', 'Built, per-test grid with a separate edit page', 'test-notification.html', 'Consistency pass', 'AS-16: the separate edit page becomes the open row'),
+  notificationTriggerConfig: R('B Record list (Sent: F Monitor)', 'Built, reachable only from a dashboard tile', 'notifications/notification-admin.jsx', 'Consistency pass', 'AF-5: add to sidebar; AS-4: tabs and nested tabs become sidebar children'),
+  batchTestReassignment: R('D Operations tool', 'Built', 'None', 'Conforms', 'Sidebar label shortens; page title unchanged'),
+  SearchIndexManagement: R('D Operations tool', 'Built', 'None', 'Consistency pass', 'Say how long a rebuild takes and that it is safe to run twice'),
+  loggingManagement: R('D Operations tool with live log', 'Built', 'None', 'Conforms', 'None'),
+  DatabaseCleaning: R('D Operations tool', 'Built, training installations only', 'None', 'Consistency pass', 'AS-29, AS-30: mark and confirm by typing'),
+  nonConformityMenuManagement: R('E Structure editor', 'Built', 'This FRS §12', 'Specified here', 'Same tree editor as Main Menu (MC-1 to MC-12) over the non-conformity menu entries; this preview draws the editor once, on Main Menu'),
+  patientMenuManagement: R('E Structure editor', 'Built', 'This FRS §12', 'Specified here', 'Same tree editor as Main Menu (MC-1 to MC-12) over the patient menu entries; this preview draws the editor once, on Main Menu'),
+  SampleAcceptanceChecklist: R('B Record list', 'Built', 'None', 'Consistency pass', 'AF-11: breadcrumb parented under Order Entry Configuration'),
+};
+const regFor = (route) => REG[route] || REG[route.split('/')[0]];
+const REGNO = { labUnitValidation:'C-19', ContainerTypes:'R-14', MacroLibrary:'R-15', modules:'A-10', nonConformityMenuManagement:'C-12', patientMenuManagement:'C-13', SampleEntryConfigurationMenu:'C-03', PatientConfigurationMenu:'C-04', ResultConfigurationMenu:'C-05', ValidationConfigurationMenu:'C-06', WorkPlanConfigurationMenu:'C-07', NonConformityConfigurationMenu:'C-08', commonproperties:'C-09', labNumber:'C-14', labelPresets:'C-15', calendarManagement:'C-16', languageManagement:'C-17', translationManagement:'C-18', SiteInformationMenu:'O-01', SiteBrandingMenu:'O-02', userManagement:'O-03', NotifyUser:'O-04', locations:'O-05', 'locations/sites':'O-06', 'locations/areas':'O-07', 'locations/import':'O-08', providerMenu:'O-09', providerTitleMenu:'O-10', TestCatalogList:'R-01', 'TestCatalogList?entity=panels':'R-02', SampleTypeEditor:'R-03', LabUnitManagement:'R-04', CatalogImport:'R-05', reflex:'R-06', calculatedValue:'R-07', testManagementConfigMenu:'R-08', MicrobiologyReference:'R-09', vectorSurveillanceSetup:'R-10', ComplianceStandardsAdmin:'R-11', program:'R-12', DictionaryMenu:'R-13', externalConnections:'A-01', dataExportStatus:'A-02', resultReportingConfiguration:'A-03', testNotificationConfigMenu:'A-04', notificationTriggerConfig:'A-05', batchTestReassignment:'A-06', SearchIndexManagement:'A-07', loggingManagement:'A-08', DatabaseCleaning:'A-09', SampleAcceptanceChecklist:'P-01' };
+const regNo = (route) => REGNO[route] || REGNO[route.split('/')[0]] || '';
+
+/* ---------------- Shared pieces (AS-1 page header, AF-11 breadcrumb, toasts, modals, toggle) ---------------- */
+function Crumb({ route, go, extra }) {
+  const p = findPath(route);
+  return (
+    <div className="crumb">
+      <a onClick={() => go('')}>{t('home.label', 'Home')}</a> / <a onClick={() => go('')}>{t('breadcrums.admin.managment', 'Admin Management')}</a>
+      {p && p.group && <> / <span className="t">{p.group.label}</span></>}
+      {p && <> / {extra ? <a onClick={() => go(route)}>{p.item.label}</a> : <span className="t">{p.item.label}</span>}</>}
+      {extra && <> / <span className="t">{extra}</span></>}
+    </div>
+  );
+}
+function Header({ route, go, title, sub }) {
+  return (<><Crumb route={route} go={go} /><h1>{title}</h1><p className="sub">{sub}</p></>);
+}
+function Toggle({ on, onChange, label, disabled }) {
+  return (
+    <span className={'tog' + (on ? ' on' : '') + (disabled ? ' dis' : '')} role="switch" aria-checked={on} tabIndex={0}
+      onClick={() => !disabled && onChange(!on)} onKeyDown={(e) => { if (!disabled && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); onChange(!on); } }}>
+      <span className="sw" />{label && <span>{label}</span>}
+    </span>
+  );
+}
+function Modal({ danger, label, title, children, primary, onPrimary, onCancel, primaryDisabled }) {
+  return (
+    <div className="scrim" onClick={onCancel}>
+      <div className={'modal' + (danger ? ' dng' : '')} role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
+        <div className="mb">{label && <div className="lab">{label}</div>}<h3>{title}</h3>{children}</div>
+        <div className="mf"><button className="btn sec" onClick={onCancel} autoFocus>{t('common.cancel', 'Cancel')}</button>
+          <button className={'btn ' + (danger ? 'dan' : 'pri')} disabled={primaryDisabled} onClick={onPrimary}>{primary}</button></div>
+      </div>
+    </div>
+  );
+}
+function useToast() {
+  const [toast, setToast] = useState(null);
+  const show = (msg, action) => { setToast({ msg, action }); };
+  useEffect(() => { if (!toast) return; const h = setTimeout(() => setToast(null), toast.action ? 10000 : 5000); return () => clearTimeout(h); }, [toast]);
+  const node = toast && <div className="toast" role="status" aria-live="polite"><span>{toast.msg}</span>{toast.action && <a onClick={() => { toast.action.fn(); setToast(null); }}>{toast.action.label}</a>}</div>;
+  return [node, show];
+}
+
+/* ---------------- Admin home (AF-9, AF-10) ---------------- */
+function AdminHome({ go }) {
+  const [q, setQ] = useState('');
+  const m = (s) => s.toLowerCase().includes(q.toLowerCase());
+  return (
+    <div>
+      <div className="crumb"><a onClick={() => go('')}>Home</a> / <span className="t">Admin Management</span></div>
+      <h1>{t('admin.home.title', 'Admin Management')}</h1>
+      <p className="sub">{t('admin.home.subtitle', "Set up and maintain this laboratory's OpenELIS.")}</p>
+      <div className="search" style={{ maxWidth: 560 }}><span className="mag">{IC.search}</span>
+        <input className="ti" placeholder={t('admin.home.search', 'Find an admin page or setting')} value={q} onChange={(e) => setQ(e.target.value)} aria-label="Find an admin page or setting" /></div>
+      {q && <div className="note" style={{ maxWidth: 560 }}>{t('admin.home.notAPage', 'Not a page?')} <a style={{ color: 'var(--blue)', cursor: 'pointer', marginLeft: 4 }} onClick={() => go('configuration?q=' + encodeURIComponent(q))}>{t('admin.home.searchSettings', 'Search settings for "{0}"').replace('{0}', q)}</a></div>}
+      {NAV.map((s) => {
+        const items = s.items.filter((it) => !q || m(it.label) || m(it.d) || (it.children || []).some((c) => m(c.label)));
+        if (!items.length) return null;
+        return (
+          <div className="sec" key={s.id}><h2>{s.label}</h2><div className="sd">{s.desc}</div>
+            <div className="tiles">{items.map((it) => (
+              <div className="tile" key={it.label} style={{ cursor: it.route ? 'pointer' : 'default' }} onClick={() => it.route && go(it.route)} tabIndex={it.route ? 0 : -1} onKeyDown={(e) => it.route && e.key === 'Enter' && go(it.route)}>
+                <div className="tt">{IC[it.icon]}{it.label}{it.trans && <span className="tag">{t('admin.common.tag.merging', 'Merging')}</span>}</div>
+                <div className="td">{it.d}</div>
+                {it.children && <div className="tk">{it.children.map((c) => <a key={c.route} onClick={(e) => { e.stopPropagation(); go(c.route); }}>{c.label}</a>)}</div>}
+              </div>))}
+            </div>
+          </div>);
+      })}
+    </div>
+  );
+}
+
+/* ---------------- Configuration (§11) ---------------- */
+const AREAS = window.SETTINGS.areas;
+const CURRENT = { bannerHeading: { en: 'CPHL Port Moresby', fr: 'LCSP Port Moresby' }, siteNumber: 'CPHL01', 'Accession number prefix': '26CPHL', SiteName: 'Central Public Health Laboratory',
+  requesterRequired: 'true', eqaEnabled: 'true', 'sampleAcceptCheck.clinical': 'MANDATORY', useExternalPatientSource: 'true', patientSearchURL: 'https://cr.health.gov.pg/fhir/Patient',
+  patientSearchLogOnUser: 'openelis-cphl', patientSearchPassword: '__set__', 'default date locale': 'en-GB', 'validate phone format': 'false', 'phone format': 'xxx-xxxx',
+  'default language locale': 'en-US', electronicSignatureEnabled: 'false', referralStuckThresholdDays: '10', gpsRequiredAccuracyMeters: '100', gpsTimeoutSeconds: '10' };
+const OPTIONS = { 'default date locale': ['en-US', 'en-GB', 'fr-FR'], 'default language locale': ['en-US', 'fr-FR', 'id-ID'] };
+const GUIDE = {
+  TrainingInstallation: 'For practice installations only. When on, Database Cleaning appears under Automation and can erase every patient, order, sample and result. Never turn this on in a laboratory that reports real results.',
+  'Accession number prefix': 'Lab numbers follow the format set on Lab Number Format; this sets the site part. It shows which laboratory produced a sample when results travel between systems. Changing it does not renumber existing samples, and pre-printed labels with the old prefix stop validating.',
+  useMultiLevelValidation: 'With the policy on, Only results that need review sends flagged and out-of-range results to a validator and releases clean ones; All results sends everything; No review releases valid results at entry unless a test limit or blocked self-validation insists. Lab units can follow their own rule on Validation by Lab Unit.',
+  requesterRequired: 'When on, the requesting provider must be chosen before an order can be saved. Orders already in the system are not affected.',
+  eqaEnabled: 'External quality assessment is a scheme in which a lab tests blind samples of known value. When on, order entry offers a box marking a sample as EQA, which keeps it out of turnaround statistics and patient reporting.',
+  bannerHeading: 'The name in the header bar at the top of every screen. It is set per language, so a bilingual deployment can show each language its own name. It does not change printed reports; those use the laboratory name.',
+  referralStuckThresholdDays: 'A sample sent to a reference laboratory is flagged as stuck on Reference Lab Results when no result has come back after this many days.',
+  requireLabUnitAtLogin: 'When on, everyone must choose a lab unit at sign-in and sees only that unit\'s work. A user with no lab unit assigned cannot get past sign-in.',
+};
+const BLOCKDESC = {"Lab location for exchange": "Where this laboratory is, as sent to national systems with its records.", "Language & date defaults": "Which language and date format OpenELIS starts in, and whether users may change it.", "Address & geographic labels": "What the parts of an address are called on forms, largest area first, and whether addresses come from the area list.", "Phone number format": "The shape a phone number must take, and whether other shapes are refused.", "Duplicate identifiers": "Whether two patients may share a national ID or a subject number.", "Name & identifier character rules": "Which characters may be typed into names, patient identifiers and usernames.", "Nationality": "Whether the patient form asks for nationality, and what it starts with.", "Required patient fields": "Which patient details must be filled in when a patient is created or edited.", "Billing reference number": "Whether order entry asks for a billing reference, and what the field is called.", "Free-text entry at order entry": "Whether people can type new providers, sites and requestors at order entry, or must pick from the lists.", "GPS capture at collection": "Whether the collection location is recorded, and how precise it must be.", "Sample acceptance enforcement": "How strictly the acceptance checklist applies at receipt, for each kind of sample.", "Where non-conformities are reported": "Where a non-conformity can be recorded and what it must include.", "Validation policy": "Which results wait for a validator, how many reviews they need, and who signs.", "Validation": "Rules every validator works under: self-validation, QC failures, bulk release, technical rejections.", "Result entry": "What the bench sees and may type while entering results.", "Technician name on results": "Whether each result needs the technician's name, and how it is filled in.", "Modification, rejection and retest": "What it takes to change, reject or send back a result.", "Release and display": "How released and failed results are shown.", "Access and privacy": "Who sees the patient's identity next to results.", "Electronic signatures": "Sign result entry and validation with a password, for 21 CFR Part 11.", "Pathology stages": "Which steps a pathology case passes through on the bench.", "Pathology identifiers": "How specimen parts, blocks and slides are named and printed in barcodes.", "Pathology bench": "Checks and views pathologists and technicians use every day.", "Microbiology": "The breakpoint standard used when a susceptibility result names none.", "Workplan print options": "What the printed workplan shows.", "Client registry server": "The national client registry that patient search also looks in.", "Default requester for FHIR orders": "Who is named as requester on electronic orders that arrive without one.", "External patient source": "Import patient demographics from a national registry or another system.", "FHIR specimen container code": "How the specimen container is described in FHIR messages.", "FHIR store": "The FHIR server where OpenELIS keeps the records it shares.", "FHIR subscription": "Systems that receive OpenELIS updates as they happen, and what they receive.", "Facility registry": "The national facility registry that organization lists come from.", "OCL import defaults": "What tests imported from the Open Concept Lab get when the import leaves it out.", "Odoo billing": "Sending ordered tests to Odoo as charges.", "Provider registry": "The national provider registry that the provider list comes from.", "Remote order source": "Where electronic orders are collected from, and how often.", "Freezer monitoring": "Reading freezer and fridge temperatures and raising alerts.", "Freezer monitoring schedule": "When freezer readings are taken and when old ones are cleared.", "SAML single sign-on": "Sign in through an identity provider such as Keycloak.", "Help links": "Where the entries in the Help menu open.", "List page sizes": "How many rows the older list pages show at a time."};
+const AREA_LINKS = {"identity": [["Site Branding", "SiteBrandingMenu", "Logos, favicon and colours."], ["Locations & Organizations", "locations", "Facilities, wards, sampling sites and areas."], ["Report Management", "reportManagement", "Paper size, report header and templates."]], "lang": [["Languages", "languageManagement", "Which languages people can choose."], ["Translations", "translationManagement", "Translated names of tests, panels and other records."]], "orders": [["Lab Number Format", "labNumber", "How lab numbers are built after the prefix."]], "results": [["Validation by Lab Unit", "labUnitValidation", "Review rules that differ for one lab unit."], ["Macro Library", "MacroLibrary", "Reusable phrases for result free text."]], "labels": [["Label Presets", "labelPresets", "Label sizes and what prints on them."]], "notif": [["Delivery Settings", "notificationTriggerConfig/delivery", "Retries, partial reports, secure links and the lab contact line."], ["Channels", "notificationTriggerConfig/channels", "Email, SMS and WhatsApp accounts."], ["Templates", "notificationTriggerConfig/templates", "The wording of each message."], ["Triggers", "notificationTriggerConfig/triggers", "Which events send a message, and to whom."]], "integ": [["External Connections", "externalConnections", "Servers OpenELIS exchanges data with."]], "menus": [["Menu Configuration", "globalMenuManagement", "Which menu entries are switched on."]], "system": [["Search Index", "SearchIndexManagement", "Rebuild the patient search index."], ["Logging", "loggingManagement", "Log level and live server log."]]};
+
+const DEFOBJ = { bannerHeading: { en: 'Test LIMS', fr: 'Test LIMS' }, billingRefNumberLocalization: { en: 'URAP Number', fr: 'N° URAP' } };
+const dfl = (s) => DEFOBJ[s.key] || s.default;
+const curOf = (s, store) => (s.key in store ? store[s.key] : (s.key in CURRENT ? CURRENT[s.key] : (s.type.startsWith('text (per') ? DEFOBJ[s.key] : s.default)));
+const fmt = (s, v) => {
+  if (s.secret) return v ? 'Set' : 'Not set';
+  if (typeof v === 'object' && v) return Object.entries(v).map(([k, x]) => (k === 'en' ? 'English: ' : 'French: ') + (x || '(blank)')).join(' · ');
+  if (s.type === 'boolean' || v === 'true' || v === 'false') return v === 'true' ? 'On' : 'Off'; // AS-47: never show stored true/false
+  if (v === '' || v == null) return '(not set)';
+  return String(v).length > 60 ? String(v).slice(0, 57) + '…' : String(v);
+};
+
+function Configuration({ go, area, initialQ, initialSetting }) {
+  const all = window.SETTINGS.settings;
+  const [q, setQ] = useState(initialQ || '');
+  const [store, setStore] = useState({});
+  const [open, setOpen] = useState(null);       // unit id open for edit
+  const s0init = initialSetting && all.find((x) => x.key === initialSetting);
+  const [showSetup, setShowSetup] = useState(!!(s0init && s0init.life === 'S'));
+  useEffect(() => { if (!s0init) return; const id = s0init.comp ? s0init.area + ':' + s0init.comp : s0init.key; setOpen(id); setTimeout(() => { const el = document.getElementById('set-' + id); if (el) { el.scrollIntoView({ block: 'center' }); el.style.outline = '2px solid var(--blue)'; } }, 50); }, []);
+  const [draft, setDraft] = useState({});
+  const [guard, setGuard] = useState(null);
+  const [confirm, setConfirm] = useState(null);
+  const [typed, setTyped] = useState('');
+  const [hist, setHist] = useState(null);
+  const [toastNode, toast] = useToast();
+  const switchView = area === 'switches';
+  const A = AREAS.find((a) => a[0] === area);
+
+  // units: blocks or single settings, in area order (CF-15). While the validation policy is on, 'validate all results' is not listed (CF-43).
+  const policyOn = curOf(all.find((x) => x.key === 'useMultiLevelValidation'), store) === 'true';
+  const units = useMemo(() => {
+    const out = []; const seen = {};
+    for (const a of AREAS) for (const s of all.filter((x) => x.area === a[0] && !(policyOn && x.key === 'validate all results'))) {
+      if (s.comp) { const id = a[0] + ':' + s.comp; if (!seen[id]) { seen[id] = { id, area: a[0], title: s.comp, members: [], life: s.life }; out.push(seen[id]); } seen[id].members.push(s); if (s.life === 'R') seen[id].life = 'R'; }
+      else out.push({ id: s.key, area: a[0], title: s.label, members: [s], life: s.life, single: true });
+    }
+    return out;
+  }, [policyOn]);
+  const qq = q.trim().toLowerCase();
+  const matchQ = (u) => !qq || u.title.toLowerCase().includes(qq) || u.members.some((s) => [s.key, s.label, s.desc, GUIDE[s.key] || ''].some((x) => (x || '').toLowerCase().includes(qq)));
+  const isSw = (u) => u.members.some((s) => s.switch);
+  const nSettings = (us) => us.reduce((a, u) => a + u.members.length, 0);
+  const ptrHits = qq ? (window.SETTINGS.pointers || []).filter((p) => [p[0], p[1], p[2], p[4]].some((x) => x.toLowerCase().includes(qq))) : [];
+
+  const startEdit = (u) => {
+    const dirty = open && Object.keys(draft).length > 0;
+    if (dirty) { setGuard(open === u.id ? { id: null } : u); return; }
+    setOpen(u.id === open ? null : u.id); setDraft({}); setHist(null);
+  };
+  const doSave = (u) => {
+    const changed = u.members.filter((s) => s.key in draft && JSON.stringify(draft[s.key]) !== JSON.stringify(curOf(s, store)));
+    const marked = changed.find((s) => s.mark);
+    if (marked && !confirm) { setConfirm({ u, s: marked }); setTyped(''); return; }
+    const next = { ...store }; changed.forEach((s) => { next[s.key] = draft[s.key]; }); setStore(next);
+    setOpen(null); setDraft({}); setConfirm(null);
+    toast(u.single ? `Saved ${u.title}.` : `Saved ${changed.length} of ${u.members.length} settings.`);
+  };
+
+  const control = (s) => {
+    const v = s.key in draft ? draft[s.key] : curOf(s, store);
+    const set = (x) => setDraft({ ...draft, [s.key]: x });
+    if (s.file) return <span className="mono" style={{ fontSize: 13 }}>{fmt(s, v)} <span className="tag">Server file</span></span>;
+    if (s.secret) return <span>{v ? 'Set' : 'Not set'} <input className="ti" type="password" placeholder="Replace password" style={{ minWidth: 200, marginLeft: 8 }} onChange={(e) => set(e.target.value ? '__set__' : v)} /></span>;
+    if (s.type === 'boolean') return <Toggle on={v === 'true'} onChange={(x) => set(x ? 'true' : 'false')} label={v === 'true' ? 'On' : 'Off'} />;
+    if (s.type.startsWith('choice')) { const o = OPTIONS[s.key] || s.type.replace('choice: ', '').split(', '); return <select className="ti" value={v} onChange={(e) => set(e.target.value)}>{o.map((x) => <option key={x}>{x}</option>)}</select>; }
+    if (s.type === 'number') return <input className="ti" type="number" value={v} style={{ minWidth: 120, width: 140 }} onChange={(e) => set(e.target.value)} />;
+    if (s.type.startsWith('text (per')) return <span style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>{['en', 'fr'].map((l) => <input key={l} className="ti" aria-label={l === 'en' ? 'English' : 'French'} placeholder={l === 'en' ? 'English' : 'French'} value={v[l]} onChange={(e) => set({ ...v, [l]: e.target.value })} />)}</span>;
+    if (s.type.includes('JSON')) return <textarea className="ti" value={v} onChange={(e) => set(e.target.value)} />;
+    return <input className="ti" value={v} onChange={(e) => set(e.target.value)} />;
+  };
+
+  const blockOff = (u) => { const sw = u.members.find((s) => s.governs && s.type === 'boolean' && !s.file); if (!sw) return null; const v = sw.key in draft ? draft[sw.key] : curOf(sw, store); return v === 'true' ? null : sw; };
+
+  const renderUnit = (u, ctx) => {
+    const marked = u.members.find((s) => s.mark);
+    const s0 = u.members[0];
+    const isOpen = open === u.id;
+    const allFile = u.members.every((s) => s.file);
+    const offSw = blockOff(u);
+    const atDefault = u.members.every((s) => JSON.stringify(curOf(s, store)) === JSON.stringify(dfl(s)) || s.file);
+    return (
+      <div key={u.id} className={'row' + (marked ? ' mk' : '') + (isOpen ? ' open' : '')} id={'set-' + u.id}>
+        <div className="top">
+          <div className="main">
+            <div className="lbl">{u.title}
+              {ctx !== 'area' && u.life === 'S' && <span className="tag">Setup</span>}
+              {ctx === 'setup' && atDefault && <span className="tag">Default</span>}
+              {!switchView && u.members.some((s) => s.switch) && <span className="tag purple">Feature switch</span>}
+            </div>
+            <div className="desc">{u.single ? (s0.desc || (s0.file ? 'Server property, read-only here.' : '')) : (BLOCKDESC[u.title] || `${u.members.length} settings that are set together.`)}</div>
+            {marked && <div className="mks">{marked.mark}</div>}
+            {!u.single && !isOpen && <div className="mem">{u.members.map((s) => <React.Fragment key={s.key}><span className="k">{s.label}</span><span>{fmt(s, curOf(s, store))}</span></React.Fragment>)}</div>}
+          </div>
+          {u.single && !isOpen && <div className="val">{fmt(s0, curOf(s0, store))}{!s0.file && !s0.secret && JSON.stringify(curOf(s0, store)) !== JSON.stringify(dfl(s0)) && <div className="dflt">Default: {fmt(s0, dfl(s0))}</div>}</div>}
+          <button className="btn gh sm" aria-expanded={isOpen} onClick={() => startEdit(u)}>{allFile ? t('common.view', 'View') : t('common.edit', 'Edit')}</button>
+        </div>
+        {isOpen && (
+          <div className="exp">
+            {u.single && GUIDE[s0.key] && <p className="guide">{GUIDE[s0.key]}</p>}
+            {allFile && <div className="note" style={{ margin: '4px 0 8px' }}>{t('admin.configuration.serverFile', "Set in the server's properties file. Ask your server administrator to change it.")}</div>}
+            {offSw && <div className="note warn" style={{ margin: '4px 0 8px' }}>Turn on {offSw.label} to set the other settings in this block.</div>}
+            {u.members.some((s) => s.key === 'useMultiLevelValidation') && <div className="note" style={{ margin: '4px 0 8px' }}>Lab units can follow their own rule. <a style={{ color: 'var(--blue)', cursor: 'pointer' }} onClick={() => go('labUnitValidation')}>Open Validation by Lab Unit</a></div>}
+            {u.members.map((s) => (
+              <div className="fld" key={s.key}>
+                <label htmlFor={s.key}>{s.label}{s.mark && !u.single && <div style={{ color: 'var(--red)', fontSize: 12 }}>{s.mark}</div>}</label>
+                <div title={offSw && offSw !== s ? 'Turn on ' + offSw.label + ' to set this' : undefined} style={{ opacity: offSw && offSw !== s ? .45 : 1, pointerEvents: offSw && offSw !== s ? 'none' : 'auto' }}>{control(s)}</div>
+                {!u.single && <div className="help" style={{ fontFamily: 'inherit' }}>{s.desc}</div>}
+                <div className="help mono">{s.key} · Default: {s.file ? (s.default || '(blank)') : fmt(s, dfl(s))} · Was on {s.src}{s.file && <> · <a style={{ color: 'var(--blue)', cursor: 'pointer' }} onClick={() => toast('Copied ' + s.key)}>Copy key</a></>}</div>
+              </div>))}
+            <div className="meta"><a onClick={() => setHist(hist === u.id ? null : u.id)}>{t('admin.common.history', 'History')}</a><a onClick={() => toast('Link copied: /MasterListsPage/configuration/' + u.area + '?' + (u.single ? 'setting=' + encodeURIComponent(s0.key) : 'block=' + encodeURIComponent(u.id)))}>Copy link</a></div>
+            {hist === u.id && <div className="hist"><div><b>2026-09-14 10:22</b> · m.kila changed {s0.label} from {s0.type === 'boolean' ? 'Off to On' : '"' + (s0.default || 'blank') + '" to "' + fmt(s0, curOf(s0, store)) + '"'}</div><div><b>2026-03-02 08:05</b> · installer set the value at installation</div></div>}
+            {!allFile && <div className="foot"><button className="btn pri" onClick={() => doSave(u)}>{t('common.save', 'Save')}</button><button className="btn gh" onClick={() => { if (Object.keys(draft).length) setGuard({ id: null }); else { setOpen(null); setDraft({}); } }}>{t('common.cancel', 'Cancel')}</button></div>}
+          </div>)}
+      </div>
+    );
+  };
+  const links = (aid) => (AREA_LINKS[aid] || []).map(([l, r, d]) => <div className="lnk" key={r}><span>{l}<span className="desc" style={{ marginLeft: 8, color: 'var(--gray-60)', fontSize: 13 }}>{d}</span></span><a onClick={() => go(r)}>Open {l}</a></div>);
+  const groupHead = (aid, n) => <div className="ah"><span>{AREAS.find((a) => a[0] === aid)[1]}</span>{aid !== area && <a style={{ color: 'var(--blue)', cursor: 'pointer', textTransform: 'none', letterSpacing: 0 }} onClick={() => go('configuration/' + aid)}>Open area</a>}</div>;
+
+  let body;
+  if (qq) {
+    const hits = units.filter(matchQ); const n = nSettings(hits);
+    body = (<>
+      <div className="count" style={{ marginBottom: 8 }}>{n ? `${n} ${n > 1 ? 'settings match' : 'setting matches'} "${q}" in all areas` + (ptrHits.length ? `, and ${ptrHits.length} more ${ptrHits.length > 1 ? 'are' : 'is'} set on other pages` : '') : (ptrHits.length ? `"${q}" is set on ${ptrHits.length > 1 ? 'other pages' : 'another page'}:` : `No settings match "${q}".`)}<a onClick={() => setQ('')}>Clear search</a></div>
+      {ptrHits.map((p) => (<div className="lnk" key={p[0]} style={{ background: 'var(--gray-10)' }}><span><b style={{ fontWeight: 400 }}>{p[1]}</b> <span className="tag">Set on {p[4]}</span><div className="desc" style={{ color: 'var(--gray-60)', fontSize: 13 }}>{p[2]} Now: {p[3]}</div></span><a onClick={() => go(p[5])}>Open {p[4]}</a></div>))}
+      {AREAS.map((a) => { const us = hits.filter((u) => u.area === a[0]); return us.length ? <div key={a[0]}>{groupHead(a[0])}{us.map((u) => renderUnit(u, 'search'))}</div> : null; })}
+    </>);
+  } else if (switchView) {
+    const sw = units.filter(isSw);
+    body = (<>
+      <div className="count" style={{ marginBottom: 8 }}>{sw.length} feature switches, from {new Set(sw.map((u) => u.area)).size} areas. A switch that belongs to a block shows with its block. Each also appears in its own area.</div>
+      {AREAS.map((a) => { const us = sw.filter((u) => u.area === a[0]); return us.length ? <div key={a[0]}>{groupHead(a[0])}{us.map((u) => renderUnit(u, 'switches'))}</div> : null; })}
+    </>);
+  } else {
+    const mine = units.filter((u) => u.area === area);
+    const rou = mine.filter((u) => u.life === 'R'); const set = mine.filter((u) => u.life === 'S');
+    const setOpenNow = showSetup || rou.length === 0;
+    body = (<>
+      <div className="count" style={{ marginBottom: 8 }}>{mine.length ? `${nSettings(mine)} settings: ${nSettings(rou)} changed in normal operation, ${nSettings(set)} decided at setup.` : 'This area has no settings of its own. They are on the pages below.'}</div>
+      {rou.map((u) => renderUnit(u, 'area'))}
+      {links(area)}
+      {set.length > 0 && <div className="setup">
+        <button className="setuph" aria-expanded={setOpenNow} onClick={() => setShowSetup(!setOpenNow)}><span>{setOpenNow ? '▾' : '▸'} Setup settings ({nSettings(set)})</span><span className="desc">Decided when OpenELIS is installed and rarely changed after.</span></button>
+        {setOpenNow && set.map((u) => renderUnit(u, 'setup'))}
+      </div>}
+    </>);
+  }
+
+  return (
+    <div>
+      {toastNode}
+      <Header route={'configuration/' + area} go={go} title={switchView ? 'Feature switches' : (A ? A[1] : 'Configuration')} sub={switchView ? 'Settings that turn a whole feature or connection on or off, from every area.' : (A ? A[2] + '.' : '')} />
+      <div className="toolbar">
+        <div className="search"><span className="mag">{IC.search}</span><input className="ti" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('admin.configuration.searchAll', 'Search all settings by name, description or key')} aria-label="Search all settings" /></div>
+      </div>
+      <div className="list">{body}</div>
+      {guard && <Modal label="Unsaved changes" title={t('admin.common.discard.title', 'Discard changes?')} primary={t('admin.common.discard.confirm', 'Discard')} danger onCancel={() => setGuard(null)} onPrimary={() => { setOpen(guard.id); setDraft({}); setGuard(null); }}><p>{t('admin.common.discard.body', 'Your changes have not been saved.')}</p></Modal>}
+      {confirm && <Modal danger label={confirm.s.label} title={t('admin.configuration.confirm.title', 'Confirm this change')} primary={t('common.save', 'Save')} primaryDisabled={typed !== confirm.s.label} onCancel={() => setConfirm(null)} onPrimary={() => doSave(confirm.u)}>
+        <p><b>{confirm.s.mark}.</b></p><p>{t('admin.common.typeToConfirm', 'Type "{0}" to confirm').replace('{0}', confirm.s.label)}</p>
+        <input className="ti" style={{ width: '100%' }} value={typed} onChange={(e) => setTyped(e.target.value)} aria-label="Type the setting name" /></Modal>}
+    </div>
+  );
+}
+
+/* ---------------- Menu Configuration (§12) ---------------- */
+const TREE = [
+  { s: '', kids: [{ l: 'Home', e: 'menu_home', on: 1, lock: 1 }, { l: 'Alerts', e: 'menu_alerts', on: 1 }] },
+  { s: 'Orders & Patients', kids: [
+    { l: 'Orders', e: 'menu_sample', on: 1, kids: [{ l: 'Clinical', e: 'menu_sample_clinical', on: 1 }, { l: 'Environmental', e: 'menu_sample_environmental', on: 1 }, { l: 'Vector', e: 'menu_sample_vector', on: 1 }, { l: 'Edit Order', e: 'menu_sample_edit', on: 1 }, { l: 'Referrals', e: 'menu_referrals', on: 1, kids: [{ l: 'Sample Shipments', e: 'menu_referrals_shipments', on: 1 }, { l: 'Referral Results', e: 'menu_referrals_results', on: 1 }] }, { l: 'Generic Sample', e: 'menu_generic_sample', on: 0 }] },
+    { l: 'Patients', e: 'menu_patient', on: 1, kids: [{ l: 'Add / Edit Patient', e: 'menu_patient_add_or_edit', on: 1 }, { l: 'Patient History', e: 'menu_patient_history', on: 1 }, { l: 'Merge Patients', e: 'menu_patient_merge', on: 1 }] }] },
+  { s: 'Samples & Supplies', kids: [{ l: 'Sample Management', e: 'menu_sample_management', on: 1 }, { l: 'Storage', e: 'menu_storage', on: 1 }, { l: 'Cold Storage', e: 'menu_freezer_monitoring', on: 1 }, { l: 'Inventory', e: 'menu_inventory', on: 1 }] },
+  { s: 'Testing', kids: [
+    { l: 'Workplan', e: 'menu_workplan', on: 1, kids: [{ l: 'By Test', e: 'menu_workplan_test', on: 1 }, { l: 'By Panel', e: 'menu_workplan_panel', on: 1 }, { l: 'By Lab Unit', e: 'menu_workplan_bench', on: 1 }, { l: 'By Priority', e: 'menu_workplan_priority', on: 1 }] },
+    { l: 'Results Entry', e: 'menu_results', on: 1 },
+    { l: 'Validation', e: 'menu_resultvalidation', on: 1, kids: [{ l: 'Routine', e: 'menu_resultvalidation_routine', on: 1 }, { l: 'Delayed Validation', e: 'menu_resultvalidation_delayed', on: 1 }] },
+    { l: 'Case Workbenches', e: 'menu_specialty', on: 1, kids: [{ l: 'Microbiology', e: 'menu_microbiology', on: 1 }, { l: 'Pathology', e: 'menu_pathology', on: 1 }, { l: 'Immunohistochemistry', e: 'menu_immunochem', on: 1 }, { l: 'Cytology', e: 'menu_cytology', on: 1 }] },
+    { l: 'Lab Notebook', e: 'menu_notebook', on: 1 }] },
+  { s: 'Quality', kids: [{ l: 'Quality Control', e: 'menu_qc', on: 1 }, { l: 'EQA', e: 'menu_eqa', on: 1 }, { l: 'Quality Indicators', e: 'menu_qi', on: 1 }, { l: 'Non-Conforming Events', e: 'menu_nce', on: 1 }, { l: 'Audit Trail', e: 'menu_audittrail', on: 1 }] },
+  { s: 'Reports', kids: [{ l: 'Routine Reports', e: 'menu_reports_routine', on: 1, kids: [{ l: 'Patient Status Report', e: 'menu_reports_status', on: 1 }, { l: 'HIV Test Summary', e: 'menu_reports_hiv_summary', on: 0 }, { l: 'Routine CSV Report', e: 'menu_reports_routine_csv', on: 0 }] }, { l: 'Turnaround Time', e: 'menu_reports_tat', on: 1 }, { l: 'WHONET Export', e: 'menu_microbiology_whonet', on: 1 }, { l: 'Custom Data Export', e: 'menu_reports_custom_export', on: 1 }] },
+  { s: 'Administration', kids: [{ l: 'Admin', e: 'menu_administration', on: 1, lock: 1 }, { l: 'Help', e: 'menu_help', on: 1 }] },
+];
+function flat(nodes, path, out) { nodes.forEach((n) => { const p = [...path, n.l]; out.push({ ...n, path: p }); if (n.kids) flat(n.kids, p, out); }); return out; }
+
+function MenuConfig({ go, route }) {
+  const [q, setQ] = useState('');
+  const [show, setShow] = useState('all');
+  const [exp, setExp] = useState(() => new Set(TREE.map((s) => s.s)));
+  const [base, setBase] = useState(() => Object.fromEntries(flat(TREE.flatMap((s) => s.kids), [], []).map((n) => [n.e, !!n.on])));
+  const [pend, setPend] = useState({});
+  const [review, setReview] = useState(false);
+  const [toastNode, toast] = useToast();
+  const label = { globalMenuManagement: 'Main Menu', nonConformityMenuManagement: 'Non-Conform Menu', patientMenuManagement: 'Patient Menu' }[route];
+  const val = (e) => (e in pend ? pend[e] : base[e]);
+  const flips = Object.keys(pend).filter((e) => pend[e] !== base[e]);
+  const all = flat(TREE.flatMap((s) => s.kids.map((k) => ({ ...k, sec: s.s }))), [], []);
+  const qq = q.toLowerCase();
+  const hit = (n) => !qq || n.l.toLowerCase().includes(qq) || n.e.includes(qq);
+  const subtreeHit = (n) => hit(n) || (n.kids || []).some(subtreeHit);
+  const passShow = (n) => show === 'all' || (show === 'on' ? val(n.e) : !val(n.e)) || (n.kids || []).some(passShow);
+  const toggle = (n, x) => setPend({ ...pend, [n.e]: x });
+  const countOn = (n) => `${(n.kids || []).filter((k) => val(k.e)).length} of ${(n.kids || []).length} on`;
+  const Node = ({ n, depth, hiddenBy }) => {
+    if (!subtreeHit(n) || !passShow(n)) return null;
+    const isExp = qq ? true : exp.has(n.e);
+    const changed = n.e in pend && pend[n.e] !== base[n.e];
+    return (<>
+      <div className={'node' + (changed ? ' chg' : '')} style={{ paddingLeft: 12 + depth * 24 }}>
+        {n.kids ? <button className="tw" aria-expanded={isExp} onClick={() => { const s = new Set(exp); isExp ? s.delete(n.e) : s.add(n.e); setExp(s); }}>{isExp ? '▾' : '▸'}</button> : <span style={{ width: 18 }} />}
+        <span>{n.l}</span><span className="eid">{n.e}</span>
+        {n.kids && <span className="tag">{countOn(n)}</span>}
+        {changed && <span className="tag blue">Changed</span>}
+        <span className="sp" />
+        {hiddenBy ? <span className="hb">Hidden by {hiddenBy}</span> : null}
+        {n.lock ? <span className="hb" title="locked">{t('admin.menuConfig.locked', 'Switching this off would remove the way into Admin.')}</span> : null}
+        <Toggle on={val(n.e)} disabled={!!n.lock} onChange={(x) => toggle(n, x)} />
+      </div>
+      {n.kids && isExp && n.kids.map((k) => <Node key={k.e} n={k} depth={depth + 1} hiddenBy={hiddenBy || (!val(n.e) ? n.l : null)} />)}
+    </>);
+  };
+  const pathOf = (e) => all.find((n) => n.e === e).path.join(' › ');
+  const matchCount = qq ? all.filter(hit).length : null;
+  return (
+    <div>
+      {toastNode}
+      <Header route={route} go={go} title={label} sub={`Switch ${label === 'Main Menu' ? 'main menu' : label.toLowerCase().replace(' menu', '')} entries on or off. Changes are reviewed together before they are saved.`} />
+      <div className="toolbar">
+        <div className="search"><span className="mag">{IC.search}</span><input className="ti" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('admin.menuConfig.search', 'Search menu entries')} aria-label="Search menu entries" /></div>
+        <select className="ti" style={{ minWidth: 140 }} value={show} onChange={(e) => setShow(e.target.value)} aria-label="Show"><option value="all">Show: All</option><option value="on">Show: On</option><option value="off">Show: Off</option></select>
+        <button className="btn gh sm" onClick={() => setExp(new Set([...TREE.map((s) => s.s), ...all.filter((n) => n.kids).map((n) => n.e)]))}>{t('admin.menuConfig.expandAll', 'Expand all')}</button>
+        <button className="btn gh sm" onClick={() => setExp(new Set())}>{t('admin.menuConfig.collapseAll', 'Collapse all')}</button>
+        {matchCount !== null && <span className="count">{matchCount} {matchCount === 1 ? 'match' : 'matches'}</span>}
+      </div>
+      <div className="tree" style={{ border: '1px solid var(--gray-20)' }}>
+        {TREE.map((s) => {
+          const kids = s.kids.filter((k) => subtreeHit(k) && passShow(k)); if (!kids.length) return null;
+          const isExp = qq ? true : exp.has(s.s);
+          return (<React.Fragment key={s.s}>
+            {s.s && <div className="node sec"><button className="tw" aria-expanded={isExp} onClick={() => { const x = new Set(exp); isExp ? x.delete(s.s) : x.add(s.s); setExp(x); }}>{isExp ? '▾' : '▸'}</button>{s.s}</div>}
+            {(isExp || !s.s) && kids.map((k) => <Node key={k.e} n={k} depth={1} />)}
+          </React.Fragment>);
+        })}
+      </div>
+      {flips.length > 0 && <div className="stick"><span>{flips.length} change{flips.length > 1 ? 's' : ''}</span><span className="sp" /><button className="btn gh" style={{ color: '#fff' }} onClick={() => setPend({})}>{t('admin.menuConfig.discard', 'Discard')}</button><button className="btn pri" onClick={() => setReview(true)}>{t('admin.menuConfig.review', 'Review and save')}</button></div>}
+      {review && <Modal label={label} title={`Save ${flips.length} menu change${flips.length > 1 ? 's' : ''}?`} primary={t('common.save', 'Save')} onCancel={() => setReview(false)} onPrimary={() => { const b = { ...base }; flips.forEach((e) => { b[e] = pend[e]; }); setBase(b); setPend({}); setReview(false); toast(`Saved ${flips.length} menu changes. Users see them the next time a page loads.`); }}>
+        {['on', 'off'].map((w) => { const xs = flips.filter((e) => (w === 'on') === pend[e]); return xs.length ? <div key={w}><p style={{ fontWeight: 600, margin: '8px 0 4px' }}>{w === 'on' ? 'Turned on' : 'Turned off'}</p>{xs.map((e) => <p key={e} style={{ margin: '0 0 4px' }}>{pathOf(e)}</p>)}</div> : null; })}
+      </Modal>}
+    </div>
+  );
+}
+function BillingMenu({ go }) {
+  const [url, setUrl] = useState(''); const [on, setOn] = useState(true); const [saved, setSaved] = useState({ url: '', on: true }); const [toastNode, toast] = useToast();
+  const bad = url && !/^https?:\/\/\S+$/.test(url);
+  return (<div>{toastNode}
+    <Header route="billingMenuManagement" go={go} title="Billing Menu" sub="Where the Billing entry in the main menu sends people." />
+    <div className="tile2" style={{ maxWidth: 760 }}>
+      <div className="fld"><label htmlFor="bu">{t('admin.menuConfig.billing.address', 'Billing address')}</label><input id="bu" className="ti" style={{ width: '100%' }} value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://billing.example.org" />
+        {bad && <div className="help" style={{ color: 'var(--red)' }}>Enter a full address starting with http:// or https://</div>}
+        <div className="help">{t('admin.menuConfig.billing.help', 'Billing appears in the main menu only when an address is set and the entry is on.')}</div></div>
+      <div className="fld"><label>Billing entry</label><Toggle on={on} onChange={setOn} label={on ? 'On' : 'Off'} /></div>
+      <div className="note" style={{ margin: '8px 0' }}>{saved.url && saved.on ? 'Billing shows in the main menu.' : 'Billing is hidden from the main menu: ' + (!saved.url ? 'no address is set.' : 'the entry is off.')}</div>
+      <div className="foot" style={{ background: '#fff' }}><button className="btn pri" disabled={bad} onClick={() => { setSaved({ url, on }); toast('Saved Billing Menu.'); }}>Save</button><button className="btn gh" onClick={() => { setUrl(saved.url); setOn(saved.on); }}>Cancel</button></div>
+    </div></div>);
+}
+
+/* ---------------- Report Management (§13) ---------------- */
+const REPORTS = [
+  { n: 'Patient Status Report', c: 'Clinical', tpl: 'patient_letter / patient_a4', cfg: true },
+  { n: 'Pathology Report', c: 'Clinical', tpl: 'PatientPathologyReport' }, { n: 'Cytology Report', c: 'Clinical', tpl: 'PatientCytologyReport' },
+  { n: 'TB Report', c: 'Clinical', tpl: 'PatientTBReport' }, { n: 'Activity Report by Test', c: 'Management', tpl: 'ActivityReportByTest' },
+  { n: 'Turnaround Time', c: 'Management', tpl: 'TurnaroundTime' }, { n: 'Environmental Compliance Report', c: 'Environmental', tpl: 'LaporanHasil' },
+];
+function ReportManagement({ go }) {
+  const [paper, setPaper] = useState('A4'); const [pn, setPn] = useState(true); const [savedD, setSavedD] = useState({ paper: 'A4', pn: true });
+  const [q, setQ] = useState(''); const [showAll, setShowAll] = useState(false); const [open, setOpen] = useState(false); const [hist, setHist] = useState(false);
+  const [lines, setLines] = useState({ title: 'Chief Scientist', given: 'Rose', sur: 'Kila', info: 'Lock Bag 3, Boroko, NCD · +675 324 8200' });
+  const [toastNode, toast] = useToast();
+  const rows = REPORTS.filter((r) => (showAll || r.cfg) && (!q || (r.n + r.c).toLowerCase().includes(q.toLowerCase())));
+  const hidden = REPORTS.filter((r) => !r.cfg).length;
+  const dirtyD = paper !== savedD.paper || pn !== savedD.pn;
+  return (<div>{toastNode}
+    <Header route="reportManagement" go={go} title={t('admin.reports.title', 'Report Management')} sub={t('admin.reports.subtitle', 'Choose how OpenELIS prints reports for this lab.')} />
+    <div className="tile2"><h3>{t('admin.reports.defaults.title', 'Print defaults')}</h3>
+      <div className="fld"><label>Paper size</label><div className="radio" role="radiogroup">{[['LETTER', 'US Letter (8.5 × 11 in)'], ['A4', 'A4 (210 × 297 mm)']].map(([k, l]) => <label key={k}><input type="radio" name="paper" checked={paper === k} onChange={() => setPaper(k)} />{l}</label>)}</div>
+        <div className="help">Applies to every report that has a Letter and an A4 layout.</div></div>
+      <div className="fld"><label>Page numbers on other reports</label><Toggle on={pn} onChange={setPn} label={pn ? 'On' : 'Off'} /><div className="help">For reports still managed in code. The patient report always numbers its pages.</div></div>
+      <div className="foot" style={{ background: '#fff' }}><button className="btn pri" disabled={!dirtyD} onClick={() => { setSavedD({ paper, pn }); toast('Print defaults saved. New reports use them from now on.'); }}>Save</button><button className="btn gh" disabled={!dirtyD} onClick={() => { setPaper(savedD.paper); setPn(savedD.pn); }}>Cancel</button></div>
+    </div>
+    <div className="toolbar"><div className="search"><span className="mag">{IC.search}</span><input className="ti" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search reports" aria-label="Search reports" /></div>
+      <label className="tog" style={{ gap: 6 }}><input type="checkbox" checked={showAll} onChange={(e) => setShowAll(e.target.checked)} /> Show not configurable</label></div>
+    {!showAll && <div className="count" style={{ marginBottom: 8 }}>{hidden} reports are managed in code and hidden.</div>}
+    <table className="dt"><thead><tr><th>Report</th><th>Category</th><th>Template</th><th></th></tr></thead><tbody>
+      {rows.map((r) => (<React.Fragment key={r.n}>
+        <tr className={r.cfg && open ? 'open' : ''}><td>{r.n}</td><td><span className="tag" style={{ marginLeft: 0 }}>{r.c}</span></td>
+          <td><span className="mono" style={{ fontSize: 13 }}>{r.tpl}</span>{r.cfg ? <><span className="tag">Shipped default</span><span className="tag">{savedD.paper === 'A4' ? 'A4' : 'Letter'}</span></> : <span className="tag">Managed in code</span>}{!r.cfg && <span className="tag">Letter only</span>}</td>
+          <td className="act">{r.cfg && <button className="btn gh sm" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? 'Close' : 'Edit'}</button>}</td></tr>
+        {r.cfg && open && <tr className="open"><td colSpan={4}>
+          <h3 style={{ fontSize: 14, margin: '8px 0' }}>Header and branding</h3>
+          <div className="img"><div className="thumb">CPHL logo</div><div><div style={{ fontSize: 13 }}>Left header logo</div><div className="help" style={{ fontSize: 12, color: 'var(--gray-60)' }}>Square works best, at least 300 × 300 px. Other shapes are scaled to fit the square.</div><button className="btn gh sm">Replace</button><button className="btn gh sm">Remove</button></div></div>
+          <div className="img"><div className="thumb">NDoH crest</div><div><div style={{ fontSize: 13 }}>Right header logo</div><button className="btn gh sm">Replace</button><button className="btn gh sm">Remove</button></div></div>
+          <div className="img"><div className="thumb sig">signature</div><div><div style={{ fontSize: 13 }}>Lab director signature</div><div style={{ fontSize: 12, color: 'var(--gray-60)' }}>At least 800 × 200 px on a white background.</div><button className="btn gh sm">Replace</button><button className="btn gh sm">Remove</button></div></div>
+          <h3 style={{ fontSize: 14, margin: '16px 0 4px' }}>Header lines</h3>
+          <div className="fld"><label>Lab name</label><span>Central Public Health Laboratory <a style={{ color: 'var(--blue)', cursor: 'pointer', marginLeft: 8, fontSize: 13 }} onClick={() => go('configuration?setting=SiteName')}>Edit in Configuration</a></span></div>
+          {[['title', 'Lab director title'], ['given', 'Lab director given name'], ['sur', 'Lab director surname'], ['info', 'Additional site information line']].map(([k, l]) => <div className="fld" key={k}><label>{l}</label><input className="ti" style={{ width: '100%' }} value={lines[k]} onChange={(e) => setLines({ ...lines, [k]: e.target.value })} /></div>)}
+          <div className="fld"><label></label><span style={{ fontSize: 12, color: 'var(--gray-60)' }}>Pages are always numbered "Page x of y".</span></div>
+          <h3 style={{ fontSize: 14, margin: '16px 0 4px' }}>Accreditation</h3>
+          <p style={{ fontSize: 13.5, margin: '0 0 4px' }}>Active accrediting bodies: PNG NATA (ISO 15189). <a style={{ color: 'var(--blue)', cursor: 'pointer' }}>Manage accreditation</a></p>
+          <p style={{ fontSize: 12.5, color: 'var(--gray-60)', margin: 0 }}>Marks print in the report header, up to three. Results outside the accredited scope are marked with †.</p>
+          <h3 style={{ fontSize: 14, margin: '16px 0 4px' }}>Signatures</h3><p style={{ fontSize: 13.5, color: 'var(--gray-70)', margin: 0 }}>Electronic signature settings will appear here.</p>
+          <div className="meta"><a onClick={() => setHist(!hist)}>History</a></div>
+          {hist && <div className="hist"><div><b>2026-09-30 14:02</b> · r.kila changed Paper size from US Letter to A4</div><div><b>2026-09-30 13:58</b> · r.kila replaced Left header logo</div></div>}
+          <div className="foot"><button className="btn pri" onClick={() => { setOpen(false); toast('Report settings saved.'); }}>Save</button><button className="btn gh" onClick={() => setOpen(false)}>Cancel</button></div>
+        </td></tr>}
+      </React.Fragment>))}
+      {!rows.length && <tr><td colSpan={4}><div className="empty">No reports match your search.</div></td></tr>}
+    </tbody></table>
+  </div>);
+}
+
+/* ---------------- Provider Titles: reference type B list after its consistency pass (§8.3 to §8.8) ---------------- */
+const TITLES0 = [
+  { id: 1, n: 'Doctor', d: 'Dr', o: 1, used: 214, on: true }, { id: 2, n: 'Professor', d: 'Prof', o: 2, used: 7, on: true },
+  { id: 3, n: 'Health Extension Officer', d: 'HEO', o: 3, used: 58, on: true }, { id: 4, n: 'Nursing Sister', d: 'Sr', o: 4, used: 96, on: true },
+  { id: 5, n: 'Nursing Officer', d: 'NO', o: 5, used: 22, on: true }, { id: 6, n: 'Community Health Worker', d: 'CHW', o: 6, used: 31, on: true },
+  { id: 7, n: 'Mister', d: 'Mr', o: 7, used: 0, on: false }, { id: 8, n: 'Missus', d: 'Mrs', o: 8, used: 0, on: false },
+];
+function ProviderTitles({ go }) {
+  const [rows, setRows] = useState(TITLES0); const [status, setStatus] = useState('active'); const [q, setQ] = useState('');
+  const [open, setOpen] = useState(null); const [draft, setDraft] = useState(null); const [guard, setGuard] = useState(null); const [inUse, setInUse] = useState(null); const [hist, setHist] = useState(null);
+  const [toastNode, toast] = useToast();
+  const vis = rows.filter((r) => (status === 'all' || (status === 'active' ? r.on : !r.on)) && (!q || (r.n + ' ' + r.d).toLowerCase().includes(q.toLowerCase())));
+  const dirty = draft && open && (open === 'new' ? (draft.n || draft.d) : JSON.stringify(draft) !== JSON.stringify(rows.find((r) => r.id === open)));
+  const openRow = (id) => { if (dirty && id !== open) { setGuard(id); return; } setOpen(id); setDraft(id === 'new' ? { n: '', d: '', o: rows.length + 1, used: 0, on: true } : { ...rows.find((r) => r.id === id) }); setHist(null); };
+  const save = () => {
+    if (!draft.n.trim()) return;
+    if (open === 'new') { const id = Date.now(); setRows([{ ...draft, id }, ...rows]); toast(`Saved provider title ${draft.n}.`); }
+    else { setRows(rows.map((r) => (r.id === open ? { ...draft } : r))); toast(`Saved provider title ${draft.n}.`); }
+    setOpen(null); setDraft(null);
+  };
+  const setActive = (r, on) => {
+    if (!on && r.used > 0) { setInUse(r); return; }
+    setRows(rows.map((x) => (x.id === r.id ? { ...x, on } : x)));
+    if (!on) toast(`${r.n} switched off.`, { label: 'Undo', fn: () => setRows((rs) => rs.map((x) => (x.id === r.id ? { ...x, on: true } : x))) });
+  };
+  const form = () => (<td colSpan={5}>
+    <div className="fld"><label htmlFor="pt-n">Title</label><input id="pt-n" className="ti" autoFocus value={draft.n} onChange={(e) => setDraft({ ...draft, n: e.target.value })} />{!draft.n.trim() && <div className="help" style={{ color: 'var(--red)' }}>Enter a title.</div>}</div>
+    <div className="fld"><label htmlFor="pt-d">Abbreviation</label><input id="pt-d" className="ti" style={{ minWidth: 120, width: 160 }} value={draft.d} onChange={(e) => setDraft({ ...draft, d: e.target.value })} /></div>
+    <div className="fld"><label htmlFor="pt-o">Sort order</label><input id="pt-o" type="number" className="ti" style={{ minWidth: 100, width: 120 }} value={draft.o} onChange={(e) => setDraft({ ...draft, o: e.target.value })} /></div>
+    {open !== 'new' && <div className="meta"><span>Used by {draft.used} providers</span><a onClick={() => setHist(hist ? null : open)}>History</a></div>}
+    {hist && <div className="hist"><div><b>2026-08-11 09:40</b> · j.wanpis changed Abbreviation from "Dr." to "Dr"</div><div><b>2026-02-03 15:12</b> · installer created the title</div></div>}
+    <div className="foot"><button className="btn pri" disabled={!draft.n.trim()} onClick={save}>Save</button><button className="btn gh" onClick={() => { setOpen(null); setDraft(null); }}>Cancel</button></div>
+  </td>);
+  return (<div>{toastNode}
+    <Header route="providerTitleMenu" go={go} title="Provider Titles" sub="The titles shown with a provider's name on orders and reports." />
+    <div className="note"><span><b>Reference page for the admin standard.</b> Provider Titles is shown after its consistency pass (register O-10): Status filter, Add as an open row, Active switch and Edit on every row, editing in place, History, no modal except the in-use confirmation.</span></div>
+    <div className="toolbar">
+      <div className="search"><span className="mag">{IC.search}</span><input className="ti" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search titles" aria-label="Search titles" /></div>
+      <select className="ti" style={{ minWidth: 150 }} value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Status"><option value="active">Status: Active</option><option value="inactive">Status: Inactive</option><option value="all">Status: All</option></select>
+      <span style={{ flex: 1 }} /><span title={open ? 'Save or cancel the open row first' : ''}><button className="btn pri" disabled={!!open} onClick={() => openRow('new')}>Add provider title</button></span>
+    </div>
+    {(q || status !== 'active') && <div className="count" style={{ marginBottom: 8 }}>Showing {vis.length} of {rows.length}<a onClick={() => { setQ(''); setStatus('active'); }}>Clear filters</a></div>}
+    <table className="dt"><thead><tr><th>Title</th><th>Abbreviation</th><th>Sort order</th><th>Providers</th><th style={{ textAlign: 'right' }}>Active</th></tr></thead><tbody>
+      {open === 'new' && <tr className="open">{form()}</tr>}
+      {vis.map((r) => (<React.Fragment key={r.id}>
+        <tr className={(r.on ? '' : 'inact') + (open === r.id ? ' open' : '')}><td>{r.n}{!r.on && <span className="tag">Inactive</span>}</td><td>{r.d}</td><td>{r.o}</td><td>{r.used}</td>
+          <td className="act"><Toggle on={r.on} onChange={(x) => setActive(r, x)} /> <button className="btn gh sm" aria-expanded={open === r.id} onClick={() => openRow(r.id)}>Edit</button></td></tr>
+        {open === r.id && <tr className="open">{form()}</tr>}
+      </React.Fragment>))}
+      {!vis.length && <tr><td colSpan={5}><div className="empty">No titles match {q ? `"${q}"` : 'this status'}. <a onClick={() => { setQ(''); setStatus('active'); }}>Clear filters</a></div></td></tr>}
+    </tbody></table>
+    {guard && <Modal danger label="Unsaved changes" title="Discard changes?" primary="Discard" onCancel={() => setGuard(null)} onPrimary={() => { const g = guard; setGuard(null); setOpen(g); setDraft(g === 'new' ? { n: '', d: '', o: rows.length + 1, used: 0, on: true } : { ...rows.find((r) => r.id === g) }); }}><p>Your changes to the open title have not been saved.</p></Modal>}
+    {inUse && <Modal label="Provider title" title={`Switch off ${inUse.n}?`} primary="Switch off" danger onCancel={() => setInUse(null)} onPrimary={() => { setRows(rows.map((x) => (x.id === inUse.id ? { ...x, on: false } : x))); toast(`${inUse.n} switched off.`); setInUse(null); }}><p>Used by {inUse.used} providers. They keep it, but it can no longer be chosen for a new provider.</p></Modal>}
+  </div>);
+}
+
+/* ---------------- Validation by Lab Unit (C-19, CF-43, D-414) ---------------- */
+const LW = { scope: 'flagged', levels: ['Validation'] };
+const SCOPES = { all: 'Every result', flagged: 'Only results that need review', none: 'No review' };
+const SCOPE_D = { all: 'Every result waits for a validator, including normal ones.', flagged: 'Only results with a flag, an out-of-range value or a critical value wait; the rest are released when entered.', none: 'Results are released when entered. Use only for units with no clinical results.' };
+const ROLES = ['Validation', 'Biologist', 'Lab Director', 'Pathologist'];
+const UNITS = ['Biochemistry', 'Hematology', 'Immunology', 'Microbiology', 'Molecular Biology', 'Parasitology', 'Pathology', 'Serology', 'TB'];
+const SIGNERS = { Biochemistry: { Validation: 3, Biologist: 1, 'Lab Director': 1 }, Hematology: { Validation: 2, Biologist: 1, 'Lab Director': 1 }, Immunology: { Validation: 2, 'Lab Director': 1 }, Microbiology: { Validation: 2, Biologist: 1, 'Lab Director': 1 }, 'Molecular Biology': { Validation: 3, Biologist: 1, 'Lab Director': 1 }, Parasitology: { Validation: 1, 'Lab Director': 1 }, Pathology: { Pathologist: 2, 'Lab Director': 1 }, Serology: { Validation: 2, 'Lab Director': 1 }, TB: { Validation: 1, Biologist: 1, 'Lab Director': 1 } };
+// AS-51, CF-46: warn when a rule needs more different people than the unit has, because one person signs at most one review of a result.
+const shortfall = (p) => {
+  if (!p.unit || p.scope === 'none') return null;
+  const have = SIGNERS[p.unit] || {}; const need = {};
+  p.levels.forEach((r) => { need[r] = (need[r] || 0) + 1; });
+  const bad = Object.entries(need).filter(([r, n]) => (have[r] || 0) < n);
+  return bad.length ? bad.map(([r, n]) => `${p.unit} has ${have[r] || 0} ${(have[r] || 0) === 1 ? 'user' : 'users'} with the ${r} role; this rule needs ${n} different ${n === 1 ? 'person' : 'people'} with it`).join('. ') + '.' : null;
+};
+const LUO0 = [
+  { id: 1, unit: 'Molecular Biology', scope: 'all', levels: ['Validation', 'Biologist'], on: true },
+  { id: 2, unit: 'Pathology', scope: 'all', levels: ['Pathologist'], on: true },
+  { id: 3, unit: 'TB', scope: 'all', levels: ['Validation', 'Biologist'], on: true },
+  { id: 4, unit: 'Serology', scope: 'all', levels: ['Validation'], on: false },
+];
+const sentence = (p) => p.scope === 'none' ? 'Results are released without review.'
+  : `${p.scope === 'all' ? 'Every result gets' : 'Results that need review get'} ${p.levels.length === 1 ? `one review, by ${p.levels[0]}.` : `${p.levels.length} reviews in order: ${p.levels.join(', then ')}.`}`;
+
+function LabUnitValidation({ go }) {
+  const [policyOn, setPolicyOn] = useState(true);
+  const [rows, setRows] = useState(LUO0); const [status, setStatus] = useState('active'); const [q, setQ] = useState('');
+  const [open, setOpen] = useState(null); const [draft, setDraft] = useState(null); const [guard, setGuard] = useState(null); const [hist, setHist] = useState(null);
+  const [saving, setSaving] = useState(false); const [err, setErr] = useState(null); const [failNext, setFailNext] = useState(false);
+  const [toastNode, toast] = useToast();
+  const vis = rows.filter((r) => (status === 'all' || (status === 'active' ? r.on : !r.on)) && (!q || r.unit.toLowerCase().includes(q.toLowerCase())));
+  const taken = new Set(rows.map((r) => r.unit));
+  const free = UNITS.filter((u) => !taken.has(u));
+  const blank = () => ({ unit: '', scope: 'all', levels: ['Validation'], on: true });
+  const dirty = draft && open && JSON.stringify(draft) !== JSON.stringify(open === 'new' ? blank() : rows.find((r) => r.id === open));
+  const doOpen = (id) => { setOpen(id); setDraft(id === 'new' ? blank() : JSON.parse(JSON.stringify(rows.find((r) => r.id === id)))); setHist(null); setErr(null); };
+  const openRow = (id) => { if (dirty && id !== open) { setGuard(id); return; } doOpen(id); };
+  const setLevels = (n) => { const l = draft.levels.slice(0, n); while (l.length < n) l.push(ROLES[Math.min(l.length, ROLES.length - 1)]); setDraft({ ...draft, levels: l }); };
+  const save = () => {
+    if (!draft.unit) return;
+    setSaving(true); setErr(null);
+    setTimeout(() => {
+      setSaving(false);
+      if (failNext) { setFailNext(false); setErr('The rule for ' + draft.unit + ' was not saved because the server could not be reached. Your entries are kept; check the connection and press Save again.'); return; }
+      if (open === 'new') setRows([{ ...draft, id: Date.now() }, ...rows]); else setRows(rows.map((r) => (r.id === open ? { ...draft } : r)));
+      toast(`Saved. ${draft.unit}: ${sentence(draft)}`); setOpen(null); setDraft(null);
+    }, 700);
+  };
+  const setActive = (r, on) => {
+    setRows(rows.map((x) => (x.id === r.id ? { ...x, on } : x)));
+    if (!on) toast(`${r.unit} now follows the lab-wide rule.`, { label: 'Undo', fn: () => setRows((rs) => rs.map((x) => (x.id === r.id ? { ...x, on: true } : x))) });
+  };
+  const form = () => (<td colSpan={5}>
+    {err && <div className="note err" role="alert"><span>{err}</span><button className="btn gh sm" onClick={() => setErr(null)}>Dismiss</button></div>}
+    <div className="fld"><label htmlFor="lu-u">Lab unit</label>
+      {open === 'new'
+        ? <select id="lu-u" className="ti" autoFocus value={draft.unit} onChange={(e) => setDraft({ ...draft, unit: e.target.value })}><option value="">Choose a lab unit</option>{free.map((u) => <option key={u}>{u}</option>)}</select>
+        : <input id="lu-u" className="ti" disabled value={draft.unit} />}
+      <div className="help">{open === 'new' ? 'Only units without their own rule are listed. Each unit has at most one rule.' : 'The unit cannot be changed. To move this rule, switch it off and add one for the other unit.'}</div>
+      {open === 'new' && !draft.unit && <div className="help" style={{ color: 'var(--red)' }}>Choose a lab unit.</div>}</div>
+    <div className="fld"><label htmlFor="lu-s">Which results need review</label>
+      <select id="lu-s" className="ti" value={draft.scope} onChange={(e) => setDraft({ ...draft, scope: e.target.value })}>{Object.entries(SCOPES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
+      <div className="help">{SCOPE_D[draft.scope]}</div></div>
+    <div className="fld"><label htmlFor="lu-n">Number of reviews</label>
+      <select id="lu-n" className="ti" style={{ minWidth: 100, width: 120 }} disabled={draft.scope === 'none'} value={draft.levels.length} onChange={(e) => setLevels(+e.target.value)}>{[1, 2, 3].map((n) => <option key={n}>{n}</option>)}</select>
+      <div className="help">{draft.scope === 'none' ? 'Not used while Which results need review is No review.' : 'How many validators sign, one after another, before the result is released. A person signs at most one level of the same result.'}</div></div>
+    {draft.scope !== 'none' && draft.levels.map((l, i) => (<div className="fld" key={i}><label htmlFor={'lu-r' + i}>Role that signs review {i + 1}</label>
+      <select id={'lu-r' + i} className="ti" value={l} onChange={(e) => { const lv = [...draft.levels]; lv[i] = e.target.value; setDraft({ ...draft, levels: lv }); }}>{ROLES.map((r) => <option key={r}>{r}</option>)}</select>
+      {i === 0 && <div className="help">Only users with this role in {draft.unit || 'the unit'} can sign this review.</div>}</div>))}
+    {shortfall(draft) && <div className="note warn" role="status" style={{ margin: '8px 0' }}><span><b>Results in this unit would wait.</b> {shortfall(draft)} Results stay on the Validation page until someone else is given the role in <a onClick={() => go('userManagement')}>Users</a>. You can still save.</span></div>}
+    <div className="note" style={{ margin: '8px 0' }}><span><b>In plain terms:</b> {draft.unit || 'This unit'}: {sentence(draft)} Shows on the Validation page for this unit's results.</span></div>
+    {open !== 'new' && <div className="meta"><a onClick={() => setHist(hist ? null : open)}>History</a></div>}
+    {hist && <div className="hist"><div><b>2026-11-18 10:02</b> · m.gomaa changed Number of reviews from 1 to 2</div><div><b>2026-11-16 14:30</b> · m.gomaa created the rule</div></div>}
+    <div className="foot"><button className="btn pri" disabled={(open === 'new' && !draft.unit) || saving} onClick={save}>{saving ? 'Saving…' : 'Save'}</button><button className="btn gh" disabled={saving} onClick={() => { setOpen(null); setDraft(null); setErr(null); }}>Cancel</button>
+      <label className="demo"><input type="checkbox" checked={failNext} onChange={(e) => setFailNext(e.target.checked)} /> Preview only: make the next save fail</label></div>
+  </td>);
+
+  const head = (<>
+    <Header route="labUnitValidation" go={go} title="Validation by Lab Unit" sub="Lab units whose results follow a different review rule from the lab-wide validation policy." />
+    <div className="note demo-note"><span>Preview only: <a onClick={() => setPolicyOn(!policyOn)}>show the page with the validation policy {policyOn ? 'off' : 'on'}</a>.</span></div>
+  </>);
+
+  if (!policyOn) return (<div>{head}
+    <div className="empty big"><h3>Lab-unit rules are not in use</h3>
+      <p>The validation policy is off, so every lab unit follows <b>Validate every result, including normal ones</b>. Turn on <b>Use the validation policy</b> in Configuration to give lab units their own rules. Its {rows.length} lab-unit rules are kept and apply again when it is turned on. This page stays in the sidebar so it is always found where it was.</p>
+      <button className="btn pri" onClick={() => go('configuration?setting=useMultiLevelValidation')}>Open the validation policy</button></div>
+  </div>);
+
+  const eff = UNITS.map((u) => { const r = rows.find((x) => x.unit === u && x.on); return { u, p: r || LW, own: !!r }; });
+  return (<div>{toastNode}{head}
+    <div className="lwbar"><span><b>Lab-wide rule:</b> {sentence(LW)}</span><a onClick={() => go('configuration?setting=useMultiLevelValidation')}>Change in Configuration</a></div>
+    <div className="toolbar">
+      <div className="search"><span className="mag">{IC.search}</span><input className="ti" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search lab units" aria-label="Search lab units" /></div>
+      <select className="ti" style={{ minWidth: 150 }} value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Status"><option value="active">Status: Active</option><option value="inactive">Status: Inactive</option><option value="all">Status: All</option></select>
+      <span style={{ flex: 1 }} />
+      <span title={open ? 'Save or cancel the open row first' : (free.length ? '' : 'Every lab unit already has a rule. Edit or switch one on instead.')}><button className="btn pri" disabled={!free.length || !!open} onClick={() => openRow('new')}>Add lab unit rule</button></span>
+    </div>
+    {(open || !free.length) && <div className="help" style={{ textAlign: 'right' }}>{open ? 'Add is off while a rule is open: save or cancel it first.' : 'Every lab unit already has a rule. Edit or switch one on instead.'}</div>}
+    <div className="count" style={{ marginBottom: 8 }}>Showing {vis.length} of {rows.length} rules{(q || status !== 'active') && <a onClick={() => { setQ(''); setStatus('active'); }}>Clear filters</a>}</div>
+    <table className="dt"><thead><tr><th>Lab unit</th><th>Which results need review</th><th>Reviews</th><th>Signed by</th><th style={{ textAlign: 'right' }}>Active</th></tr></thead><tbody>
+      {open === 'new' && <tr className="open">{form()}</tr>}
+      {vis.map((r) => (<React.Fragment key={r.id}>
+        <tr className={(r.on ? '' : 'inact') + (open === r.id ? ' open' : '')}><td>{r.unit}{!r.on && <span className="tag">Inactive</span>}{r.on && shortfall(r) && <span className="tag warn" title={shortfall(r)}>Not enough signers</span>}</td><td>{SCOPES[r.scope]}</td><td>{r.scope === 'none' ? 'None' : r.levels.length}</td><td>{r.scope === 'none' ? '' : r.levels.join(' → ')}</td>
+          <td className="act"><Toggle on={r.on} onChange={(x) => setActive(r, x)} /> <button className="btn gh sm" aria-expanded={open === r.id} onClick={() => openRow(r.id)}>Edit</button></td></tr>
+        {open === r.id && <tr className="open">{form()}</tr>}
+      </React.Fragment>))}
+      {!vis.length && <tr><td colSpan={5}><div className="empty">{rows.length ? <>No rules match {q ? `"${q}"` : 'this status'}. <a onClick={() => { setQ(''); setStatus('active'); }}>Clear filters</a></> : 'No lab unit has its own rule. Every unit follows the lab-wide rule.'}</div></td></tr>}
+    </tbody></table>
+    <p className="help" style={{ marginTop: 6, fontSize: 12 }}>Switching a rule off returns its unit to the lab-wide rule. Results already waiting keep the rule they started with.</p>
+
+    <h3 className="sec">What each lab unit does now</h3>
+    <p className="help">Every lab unit, with the rule its new results follow. Units without an active rule of their own follow the lab-wide rule.</p>
+    <table className="dt"><thead><tr><th>Lab unit</th><th>Rule</th><th>From</th></tr></thead><tbody>
+      {eff.map((e) => <tr key={e.u}><td>{e.u}</td><td>{sentence(e.p)}</td><td>{e.own ? <span className="tag own">Own rule</span> : 'Lab-wide'}</td></tr>)}
+    </tbody></table>
+    {guard && <Modal danger label="Unsaved changes" title="Discard changes?" primary="Discard" onCancel={() => setGuard(null)} onPrimary={() => { const g = guard; setGuard(null); doOpen(g); }}><p>Your changes to the open rule have not been saved.</p></Modal>}
+  </div>);
+}
+
+/* ---------------- Register view for pages specified elsewhere (Part C) ---------------- */
+function RegisterPage({ route, go }) {
+  const p = findPath(route); const r = regFor(route) || {};
+  const trans = p && (p.item.trans || (p.group && p.group.trans));
+  return (<div>
+    <Header route={route} go={go} title={p ? p.item.label : route} sub={`/MasterListsPage/${route}`} />
+    {trans && <div className="note"><span>These settings are also in Configuration, where you can search all settings. <a style={{ color: 'var(--blue)', cursor: 'pointer' }} onClick={() => go('configuration')}>Open in Configuration</a></span></div>}
+    {r.disp !== 'Specified here' && <div className="note warn"><span>This preview does not redraw this page. It shows the page's entry in the register (§9, row {regNo(route)}): what it is, the spec that governs it, and what it must change to meet the admin standard.</span></div>}
+    <div className="reg">
+      <span className="k">Register</span><span>{regNo(route)}</span>
+      <span className="k">Sidebar path</span><span>{p ? [p.section.label, p.group && p.group.label, p.item.label].filter(Boolean).join(' › ') : ''}</span>
+      <span className="k">Route</span><span className="mono">/MasterListsPage/{route}</span>
+      <span className="k">Page type</span><span>{r.type}</span>
+      <span className="k">On develop</span><span>{r.dev}</span>
+      <span className="k">Governing spec</span><span>{r.spec}</span>
+      <span className="k">Disposition</span><span><b>{r.disp}</b></span>
+      <span className="k">Gaps against Part B</span><span>{r.gaps}</span>
+    </div>
+  </div>);
+}
+
+/* Bare configuration links resolve to an area page: the setting's own area, or Lab identity (D-418). */
+function normCfg(r) {
+  const [p, qs] = r.split('?'); if (p !== 'configuration') return r;
+  const sp = new URLSearchParams(qs || ''); const st = sp.get('setting'); const s = st && window.SETTINGS.settings.find((x) => x.key === st);
+  const a = sp.get('area') || (s ? s.area : 'identity'); sp.delete('area'); const rest = sp.toString();
+  return 'configuration/' + a + (rest ? '?' + rest : '');
+}
+/* ---------------- App shell ---------------- */
+function Sidebar({ route, go }) {
+  const [openG, setOpenG] = useState(() => { const p = findPath(route.split('?')[0]); return new Set(p && p.group ? [p.group.label] : []); });
+  useEffect(() => { const p = findPath(route.split('?')[0]); if (p && p.group) setOpenG((s) => new Set([...s, p.group.label])); }, [route]);
+  const r0 = route.split('?')[0];
+  const act = (r) => r0 === r;
+  return (
+    <nav className="nav" aria-label="Admin">
+      <button className="pin" onClick={() => go('')}>← Back to main menu</button>
+      {NAV.map((s) => (<div key={s.id}><h2>{s.label}</h2>
+        {s.items.map((it) => it.children ? (<div key={it.label}>
+          <button className="it" aria-expanded={openG.has(it.label)} onClick={() => { const x = new Set(openG); x.has(it.label) ? x.delete(it.label) : x.add(it.label); setOpenG(x); }}>{IC[it.icon]}<span>{it.label}{it.trans && <span className="trans">merging</span>}</span><span className="chev">{openG.has(it.label) ? '▾' : '▸'}</span></button>
+          {openG.has(it.label) && it.children.map((c) => <button key={c.route} className={'it ch' + (act(c.route) ? ' on' : '')} aria-current={act(c.route) ? 'page' : undefined} onClick={() => go(c.route)}>{c.label}</button>)}
+        </div>) : (
+          <button key={it.label} className={'it' + (act(it.route) ? ' on' : '')} aria-current={act(it.route) ? 'page' : undefined} onClick={() => go(it.route)}>{IC[it.icon]}<span>{it.label}{it.trans && <span className="trans">merging</span>}</span></button>))}
+      </div>))}
+      <h2 style={{ borderTop: '1px solid var(--gray-20)' }}> </h2>
+      <button className="pin">Legacy Admin ↗</button>
+    </nav>
+  );
+}
+
+function App() {
+  const [route, setRoute] = useState('configuration/identity');
+  const go = (r) => { setRoute(normCfg(r)); window.scrollTo(0, 0); };
+  useEffect(() => { document.getElementById('route').textContent = '/MasterListsPage' + (route ? '/' + route : ''); }, [route]);
+  const r0 = route.split('?')[0]; const qs = new URLSearchParams(route.split('?')[1] || '');
+  let page;
+  if (r0 === '') page = <AdminHome go={go} />;
+  else if (r0.startsWith('configuration/')) page = <Configuration key={route} go={go} area={r0.split('/')[1]} initialQ={qs.get('q') || ''} initialSetting={qs.get('setting') || ''} />;
+  else if (r0 === 'reportManagement') page = <ReportManagement go={go} />;
+  else if (r0 === 'globalMenuManagement') page = <MenuConfig key={r0} go={go} route={r0} />;
+  else if (r0 === 'billingMenuManagement') page = <BillingMenu go={go} />;
+  else if (r0 === 'providerTitleMenu') page = <ProviderTitles go={go} />;
+  else if (r0 === 'labUnitValidation') page = <LabUnitValidation go={go} />;
+  else page = <RegisterPage key={route} route={route} go={go} />;
+  return (<>
+    <div className="hdr"><b>OpenELIS Global</b><span style={{ color: '#c6c6c6' }}>Central Public Health Laboratory</span><span className="sp" /><span>English</span><span>r.kila</span></div>
+    <div className="shell"><Sidebar route={route} go={go} /><main>{page}</main></div>
+  </>);
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+
+</script>
+</body>
+</html>

@@ -1,5 +1,7 @@
 # Results Entry — Functional Requirements Specification (multi-component integrated)
 
+> **Supersession note (2026-09-09, Runs FRS / OGC-1200).** Section D (Reagents, QC and Controls) keeps its fields and UI; its **scope becomes the row's run** (lot and control are recorded once per run; a single manual save creates a run of one). FR-B2's provenance indicator is the Runs tag set (Waiting / Held / Batched). OGC-1025 (R6) is the affected slice. See `designs/results-validation/runs.md`.
+
 **Status:** Draft for review
 **Revision:** 2026-07-15 — added §O Concurrency & multi-user behavior (per-result save scoping, optimistic version check, session-bound "in review by X" presence); Lab Context updated with the motivating incident.
 **Technology:** Java / Spring backend, React + Carbon (`@carbon/react`) frontend

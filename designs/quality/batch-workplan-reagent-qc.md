@@ -1,4 +1,6 @@
 # Batch Workplan with Reagent QC Integration
+
+> **Supersession note (2026-09-09, Runs FRS / OGC-1200).** A batch **is a run** (source WORKPLAN): its reagent-lot control is the run's control and every result entered for the batch references the run. No parallel batch record. "Batch these" on the Results worklist is a new entry point that reuses this feature's batch creation. `QcRun` is not the run record (OGC-1054). See `designs/results-validation/runs.md` FR-B2, FR-B4, FR-G4.
 ## Functional Requirements Specification — v1.1
 
 **Version:** 1.1

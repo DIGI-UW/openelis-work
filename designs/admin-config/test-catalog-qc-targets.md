@@ -1,7 +1,6 @@
 # Test Catalog — QC Targets & Detection Limits (LOD/LOQ) — Functional Requirements Specification
 
-> **Amended (2026-10-26, OGC-1200 Runs v0.5):** the policy block and placement rules come from Runs FR-H1 and FR-I1 (D-367), and the "blanks/duplicates QC types" scope boundary is withdrawn. See `designs/results-validation/runs.md`.
-
+> **Extension note (2026-09-09, Runs FRS / OGC-1200).** The QC Targets section gains a per-test policy block: **Control required per run** (Yes/No) and **When a required control is missing** (Warn / Hold). FR-D1's snapshot now lands on the run's control record. See `designs/results-validation/runs.md` FR-H1, FR-C1.
 
 **Status:** Draft for review
 **Technology:** Java / Spring backend, React + Carbon (`@carbon/react`) frontend
