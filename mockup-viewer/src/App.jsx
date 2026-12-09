@@ -775,8 +775,9 @@ export const MOCKUP_REGISTRY = [
     tags: ['admin', 'phase-5', 'planning', 'finalization', 'redesign', 'IA'],
   },
   {
-    name: 'Test Rules Authoring Redesign — MVP',
+    name: 'Test Rules Authoring Redesign — MVP [Superseded]',
     category: 'admin-config',
+    archived: true,
     component: null,
     description: 'Unified replacement for the legacy Reflex Tests Management and Calculated Value Tests Management admin pages — one route at /admin/testRules. List view mixes Rules + Calculations + Algorithms + Multi-step calcs. Inline row expansion for simple rule authoring; dedicated full-width editors for Reflex (WHEN/THEN compose + formula bar), Numeric Calc (formula bar + live preview + flowchart), and Coded Calc (decision table, e.g. TB GenoType interpretation). Algorithm-as-graph canvas is Phase 2 reference. All five previews are cross-linked — open the list view and click through. FRS: 43 numbered FRs, full AST data model, 29 acceptance criteria, ~100 i18n keys.',
     specPath: 'designs/admin-config/test-rules-mvp-frs.md',
@@ -786,6 +787,30 @@ export const MOCKUP_REGISTRY = [
     githubIssue: null,
     jira: ['OGC-730'],
     tags: ['admin', 'test-rules', 'reflex', 'calculated-values', 'decision-table', 'formula-bar', 'analyzer-parameters', 'predicate-vocabulary', 'MVP', 'global'],
+  },
+  {
+    name: 'Reflex Rules v2',
+    category: 'admin-config',
+    component: null,
+    description: 'Reflex Rules admin page rebuilt on the admin standard (FRS v2.4, shared with Calculated Values v2): a searchable list that states every rule as a plain sentence, rules edited in their list row on the Programs list shell, plain conditions (outside the normal range, critically high, is any of) read from the catalog when the rule runs, Try it against the server engine, an optional message to the technician, Suggest test on AMR isolates and a Notify action through Result Delivery. Supersedes the Test Rules Authoring MVP.',
+    specPath: 'designs/admin-config/test-rules-frs.md',
+    htmlUrl: 'designs/admin-config/reflex-rules-preview.html',
+    added: '2026-12-09',
+    status: 'draft',
+    jira: ['OGC-730'],
+    tags: ['admin', 'test-rules', 'reflex', 'reflex-rules', 'AMR', 'notify', 'admin-standard', 'global'],
+  },
+  {
+    name: 'Calculated Values v2',
+    category: 'admin-config',
+    component: null,
+    description: 'Calculated Values admin page rebuilt on the admin standard (FRS v2.4, shared with Reflex Rules v2): a visual formula builder with typing as the quick path, tried on sample numbers before saving; coded interpretations as one rule with ordered outcomes and a required Otherwise; patient age, sex and Additional Information answers as inputs, with no silent defaults when a patient value is missing. Supersedes the Test Rules Authoring MVP.',
+    specPath: 'designs/admin-config/test-rules-frs.md',
+    htmlUrl: 'designs/admin-config/calculated-values-preview.html',
+    added: '2026-12-09',
+    status: 'draft',
+    jira: ['OGC-730'],
+    tags: ['admin', 'test-rules', 'calculated-values', 'formula-builder', 'eGFR', 'admin-standard', 'global'],
   },
   {
     name: 'Programs Management',
@@ -3783,7 +3808,8 @@ const PERMALINK_ALIASES = {
   'results-validation/patient-demographics-frs': 'results-validation/patient-demographics-frs-completed',
   'results-validation/validation-page-v2-full-redesign': 'results-validation/validation-page-v2-full-redesign-superseded',
   'results-validation/validation-page-v2-1-stage-1': 'results-validation/validation-page-v2-1-stage-1-superseded',
-  'admin-config/result-validation-configuration-v4': 'admin-config/result-validation-configuration-v4-superseded',
+  'admin-config/result-validation-configuration-v4': 'admin-config/result-validation-configuration-v4-superseded',  // Superseded 2026-12-09 by Reflex Rules v2 and Calculated Values v2 (test-rules-frs.md).
+  'admin-config/test-rules-authoring-redesign-mvp': 'admin-config/test-rules-authoring-redesign-mvp-superseded',
 };
 
 /** Find a mockup by its hash path (e.g. "pathology/cytology-case-view") */
