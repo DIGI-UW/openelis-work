@@ -3315,7 +3315,7 @@
   path: designs/admin-config/test-rules-list-view-preview.html
   spec: designs/admin-config/test-rules-mvp-frs.md
   category: admin-config
-  description: "Unified Test Rules authoring page replacing legacy Reflex Tests Management and Calculated Value Tests Management. List view with inline expansion; dedicated editors for Reflex (WHEN/THEN), Numeric Calc (formula bar), and Coded Calc (decision table). Algorithm canvas is Phase 2 reference. All five previews are cross-linked."
+  description: "[Superseded by reflex-rules-v2 and calculated-values-v2, 2026-12-09] Unified Test Rules authoring page replacing legacy Reflex Tests Management and Calculated Value Tests Management. List view with inline expansion; dedicated editors for Reflex (WHEN/THEN), Numeric Calc (formula bar), and Coded Calc (decision table). Algorithm canvas is Phase 2 reference. All five previews are cross-linked."
   related:
     - designs/admin-config/reflex-tests-redesign-preview.html
     - designs/admin-config/calculated-values-redesign-v2-preview.html
@@ -3324,8 +3324,47 @@
   links:
     github: null
     jira: null
-    gallery: "https://digi-uw.github.io/openelis-work/#/admin-config/test-rules-mvp"
+    gallery: "https://digi-uw.github.io/openelis-work/#/admin-config/test-rules-authoring-redesign-mvp-superseded"
   added: "2026-05-12"
+  status: draft
+  superseded_by: reflex-rules-v2
+
+- id: reflex-rules-v2
+  type: html
+  path: designs/admin-config/reflex-rules-preview.html
+  spec: designs/admin-config/test-rules-frs.md
+  preview: designs/admin-config/reflex-rules-preview.html
+  category: admin-config
+  description: >
+    Reflex Rules admin page on the admin standard (Reflex Rules and Calculated Values FRS v2.4):
+    rules listed as plain sentences and edited in their row, catalog-read range conditions,
+    Try it, technician message, AMR Suggest test and Notify actions.
+  related:
+    - designs/admin-config/calculated-values-preview.html
+  links:
+    jira: ["OGC-730"]
+    gallery: https://digi-uw.github.io/openelis-work/#/admin-config/reflex-rules-v2
+    preview: https://digi-uw.github.io/openelis-work/designs/admin-config/reflex-rules-preview.html
+  added: "2026-12-09"
+  status: draft
+
+- id: calculated-values-v2
+  type: html
+  path: designs/admin-config/calculated-values-preview.html
+  spec: designs/admin-config/test-rules-frs.md
+  preview: designs/admin-config/calculated-values-preview.html
+  category: admin-config
+  description: >
+    Calculated Values admin page on the admin standard (Reflex Rules and Calculated Values FRS v2.4):
+    visual formula builder with typing as the quick path, coded outcomes in one ordered rule with
+    Otherwise, patient and order question inputs.
+  related:
+    - designs/admin-config/reflex-rules-preview.html
+  links:
+    jira: ["OGC-730"]
+    gallery: https://digi-uw.github.io/openelis-work/#/admin-config/calculated-values-v2
+    preview: https://digi-uw.github.io/openelis-work/designs/admin-config/calculated-values-preview.html
+  added: "2026-12-09"
   status: draft
 
 - id: sample-type-management

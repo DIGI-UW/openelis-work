@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reflex Rules, OpenELIS Preview</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@carbon/styles@1/css/styles.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js" crossorigin></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js" crossorigin></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+<style>
+  body { background:#f4f4f4; margin:0; font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif; color:#161616; }
+  .banner { background:#0f62fe; color:#fff; padding:6px 1rem; font:12px/1.4 'IBM Plex Mono', monospace; }
+  .shell { display:flex; min-height:calc(100vh - 26px); }
+  .sidenav { width:256px; background:#fff; border-right:1px solid #e0e0e0; padding:1rem 0; font-size:14px; flex-shrink:0; }
+  .sidenav .back { padding:.5rem 1rem; color:#0f62fe; }
+  .sidenav .sec { padding:1rem 1rem .25rem; font-size:12px; color:#6f6f6f; letter-spacing:.32px; }
+  .sidenav .item { padding:.5rem 1rem; }
+  .sidenav .child { padding:.4rem 1rem .4rem 2rem; color:#525252; }
+  .sidenav .child.active { background:#e8e8e8; border-left:3px solid #0f62fe; padding-left:calc(2rem - 3px); color:#161616; font-weight:600; }
+  .main { flex:1; padding:1.5rem 2rem 4rem; max-width:1280px; }
+  .crumbs { font-size:14px; color:#525252; margin-bottom:.5rem; }
+  .crumbs a { color:#0f62fe; text-decoration:none; }
+  h1 { font-size:28px; font-weight:400; margin:.25rem 0 .25rem; }
+  .sub { color:#525252; margin:0 0 1.5rem; font-size:14px; }
+  .toolbar { display:flex; gap:.5rem; align-items:flex-end; background:#fff; padding:.75rem; border-bottom:1px solid #e0e0e0; flex-wrap:wrap; }
+  .field label { display:block; font-size:12px; color:#525252; margin-bottom:4px; }
+  .input, select.input { height:40px; border:none; border-bottom:1px solid #8d8d8d; background:#f4f4f4; padding:0 .75rem; font-size:14px; font-family:inherit; min-width:0; }
+  .input:focus { outline:2px solid #0f62fe; outline-offset:-2px; }
+  .grow { flex:1; min-width:220px; }
+  table.dt { width:100%; border-collapse:collapse; background:#fff; font-size:14px; }
+  table.dt th { text-align:left; background:#e0e0e0; padding:.75rem 1rem; font-weight:600; }
+  table.dt td { padding:.75rem 1rem; border-bottom:1px solid #e0e0e0; vertical-align:top; }
+  table.dt tr.open > td { background:#f4f4f4; border-bottom:none; }
+  .rname { font-weight:600; }
+  .sentence { color:#393939; margin-top:4px; line-height:1.45; }
+  .sentence b { font-weight:600; }
+  .tag { display:inline-flex; align-items:center; height:24px; padding:0 8px; border-radius:12px; font-size:12px; margin:0 4px 4px 0; background:#e0e0e0; color:#161616; white-space:nowrap; }
+  .tag.blue { background:#d0e2ff; color:#0043ce; } .tag.purple { background:#e8daff; color:#6929c4; }
+  .tag.teal { background:#9ef0f0; color:#005d5d; } .tag.gray { background:#e0e0e0; color:#393939; }
+  .tag.warn { background:#fcf4d6; color:#8e6a00; } .tag.red { background:#ffd7d9; color:#a2191f; }
+  .btn { height:40px; padding:0 1rem; border:none; font:14px inherit; font-family:inherit; cursor:pointer; display:inline-flex; align-items:center; gap:.5rem; }
+  .btn.primary { background:#0f62fe; color:#fff; } .btn.primary:hover { background:#0353e9; }
+  .btn.secondary { background:#393939; color:#fff; }
+  .btn.ghost { background:transparent; color:#0f62fe; } .btn.ghost:hover { background:#e5e5e5; }
+  .btn.sm { height:32px; padding:0 .75rem; }
+  .btn:disabled { background:#c6c6c6; color:#8d8d8d; cursor:not-allowed; }
+  .toggle { width:48px; height:24px; border-radius:12px; background:#8d8d8d; position:relative; border:none; cursor:pointer; flex-shrink:0; }
+  .toggle::after { content:''; position:absolute; top:3px; left:3px; width:18px; height:18px; border-radius:50%; background:#fff; transition:left .1s; }
+  .toggle.on { background:#24a148; } .toggle.on::after { left:27px; }
+  .rowactions { display:flex; gap:.25rem; align-items:center; justify-content:flex-end; }
+  .editor { background:#fff; border-left:3px solid #0f62fe; margin:0 0 .5rem; }
+  .reads-as { background:#edf5ff; border-left:3px solid #0f62fe; padding:.75rem 1rem; font-size:15px; line-height:1.5; }
+  .reads-as .lbl { font-size:12px; color:#0043ce; display:block; margin-bottom:2px; }
+  .block { padding:1rem 1.25rem; border-bottom:1px solid #e0e0e0; }
+  .block h3 { font-size:16px; font-weight:600; margin:0 0 .75rem; }
+  .crow { display:grid; grid-template-columns:1fr 1.2fr auto; gap:.5rem; align-items:end; margin-bottom:.5rem; }
+  .arow { display:grid; grid-template-columns:150px 1fr auto; gap:.5rem; align-items:start; margin-bottom:.75rem; padding:.75rem; background:#f4f4f4; }
+  .arow .input { background:#fff; }
+  .picker { position:relative; }
+  .picked { height:40px; display:flex; align-items:center; gap:6px; background:#f4f4f4; border-bottom:1px solid #8d8d8d; padding:0 .5rem 0 .75rem; font-size:14px; }
+  .picked .x { margin-left:auto; border:none; background:none; cursor:pointer; color:#525252; font-size:16px; }
+  .mono { font-family:'IBM Plex Mono', monospace; font-size:12px; color:#6f6f6f; }
+  .drop { position:absolute; z-index:10; top:42px; left:0; right:0; background:#fff; box-shadow:0 2px 6px rgba(0,0,0,.3); max-height:280px; overflow:auto; }
+  .drop .grp { font-size:12px; color:#6f6f6f; padding:.5rem .75rem .25rem; }
+  .drop .opt { padding:.5rem .75rem; cursor:pointer; display:flex; gap:6px; align-items:center; font-size:14px; }
+  .drop .opt:hover { background:#e8e8e8; }
+  .drop .opt .sub { margin-left:auto; font-size:12px; color:#6f6f6f; }
+  .reads { background:#f4f4f4; padding:.75rem 1rem; font-size:13px; }
+  .reads .r { display:flex; gap:1rem; flex-wrap:wrap; padding:.35rem 0; border-bottom:1px solid #e0e0e0; }
+  .reads .r:last-child { border:none; }
+  .reads a { color:#0f62fe; margin-left:auto; }
+  .muted { color:#6f6f6f; font-style:italic; }
+  .note { font-size:12px; color:#525252; margin-top:6px; }
+  .caution { font-size:13px; background:#fcf4d6; border-left:3px solid #f1c21b; padding:.5rem .75rem; margin-top:.5rem; }
+  .footer { display:flex; align-items:center; gap:.5rem; padding:1rem 1.25rem; position:sticky; bottom:0; background:#fff; border-top:1px solid #e0e0e0; }
+  .footer .hist { margin-left:auto; color:#0f62fe; font-size:14px; cursor:pointer; }
+  .segmented { display:inline-flex; border:1px solid #8d8d8d; }
+  .segmented button { border:none; background:#fff; padding:.5rem 1rem; cursor:pointer; font-family:inherit; font-size:14px; }
+  .segmented button.sel { background:#393939; color:#fff; }
+  .chips { display:flex; flex-wrap:wrap; gap:4px; padding:6px; background:#f4f4f4; border-bottom:1px solid #8d8d8d; min-height:40px; align-items:center; }
+  .chip { background:#393939; color:#fff; border-radius:12px; padding:2px 6px 2px 10px; font-size:12px; display:inline-flex; gap:4px; align-items:center; }
+  .chip button { background:none; border:none; color:#fff; cursor:pointer; }
+  .toast { position:fixed; right:1.5rem; bottom:1.5rem; background:#393939; color:#fff; padding:1rem; width:380px; border-left:3px solid #42be65; font-size:14px; box-shadow:0 2px 6px rgba(0,0,0,.3); }
+  .toast .act { color:#78a9ff; cursor:pointer; margin-left:.5rem; }
+  .showing { font-size:13px; color:#525252; padding:.5rem .75rem; background:#fff; border-bottom:1px solid #e0e0e0; }
+  .showing a { color:#0f62fe; cursor:pointer; }
+  .hlist { font-size:13px; padding:0 1.25rem 1rem; }
+  .hlist div { padding:.35rem 0; border-bottom:1px solid #e0e0e0; }
+  .switchline { display:flex; gap:.5rem; align-items:center; font-size:13px; margin-top:.5rem; }
+  .edgrid { display:grid; grid-template-columns:minmax(0,9fr) minmax(0,7fr); }
+  .edgrid .left { border-right:1px solid #e0e0e0; }
+  .example { padding:1rem 1.25rem; position:sticky; top:0; align-self:start; }
+  .example .lbl { font-size:12px; text-transform:uppercase; color:#525252; letter-spacing:.32px; margin-bottom:.5rem; }
+  .sw { display:inline-flex; align-items:center; gap:8px; font-size:14px; cursor:pointer; background:none; border:none; font-family:inherit; padding:0; }
+  .status { display:inline-flex; height:24px; align-items:center; padding:0 8px; border-radius:12px; font-size:12px; }
+  .status.on { background:#a7f0ba; color:#0e6027; } .status.off { background:#e0e0e0; color:#525252; }
+  .overlay { position:fixed; inset:0; background:rgba(22,22,22,.5); display:flex; align-items:center; justify-content:center; z-index:50; }
+  .modal { background:#fff; width:560px; max-width:92vw; }
+  .modal .mh { padding:1rem 1rem 0; } .modal .mh .k { font-size:12px; color:#525252; } .modal h2 { font-size:20px; font-weight:400; margin:.25rem 0 1rem; }
+  .modal .mb { padding:0 1rem 2rem; font-size:14px; line-height:1.5; }
+  .modal .mf { display:grid; grid-template-columns:1fr 1fr; } .modal .mf .btn { height:64px; align-items:flex-start; padding-top:1rem; }
+  .btn.danger { background:#da1e28; color:#fff; }
+  .pane-note { font-size:12px; color:#6f6f6f; padding:.5rem 0 0; }
+</style>
+</head>
+<body>
+<div class="banner">Visual Preview: Reflex Rules v2 &nbsp;|&nbsp; Route: /MasterListsPage/reflex &nbsp;|&nbsp; SideNav: Admin › Resources › Test Catalog › Reflex Rules &nbsp;|&nbsp; Not a live application</div>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useMemo, useRef, useEffect } = React;
+
+// ---------- Catalog (realistic sample) ----------
+const TESTS = [
+  { id:'tsh', name:'TSH', code:'TSH', loinc:'3016-3', type:'N', unit:'mIU/L', sampleTypes:['Serum'], normal:'0.4 to 4.0 mIU/L', critical:null, lo:0.4, hi:4.0 },
+  { id:'ft4', name:'Free T4', code:'FT4', loinc:'3024-7', type:'N', unit:'ng/dL', sampleTypes:['Serum'], normal:'0.8 to 1.8 ng/dL', critical:null, lo:0.8, hi:1.8 },
+  { id:'k', name:'Potassium', code:'K', loinc:'2823-3', type:'N', unit:'mmol/L', sampleTypes:['Serum','Plasma'], normal:'3.5 to 5.1 mmol/L', critical:'below 2.8, above 6.2', lo:3.5, hi:5.1, clo:2.8, chi:6.2 },
+  { id:'hivs', name:'HIV 1/2 screen', code:'HIVRDT', loinc:'75622-1', type:'D', sampleTypes:['Whole blood','Serum'], answers:['Reactive','Weakly reactive','Non-reactive','Invalid'] },
+  { id:'hivc', name:'HIV confirmatory (Geenius)', code:'HIVCONF', loinc:'89365-1', type:'D', sampleTypes:['Serum'], answers:['Positive HIV-1','Positive HIV-2','Indeterminate','Negative'] },
+  { id:'bc', name:'Blood culture', code:'BCUL', loinc:'600-7', type:'D', sampleTypes:['Blood culture bottle'], answers:['Positive','No growth at 5 days'] },
+  { id:'gram', name:'Gram stain', code:'GRAM', loinc:'664-3', type:'D', sampleTypes:['Blood culture bottle','Swab','Urine'], answers:['Gram-positive cocci','Gram-negative rods','No organisms seen'] },
+  { id:'xpert', name:'Xpert MTB/RIF Ultra', code:'XPERT', loinc:'88874-7', type:'D', sampleTypes:['Sputum'], answers:['MTB detected','MTB not detected','Invalid'],
+    components:[ { id:'mtb', name:'MTB call', type:'D', answers:['Detected','Not detected','Trace'] }, { id:'rif', name:'RIF resistance', type:'D', answers:['Detected','Not detected','Indeterminate'] }, { id:'ct', name:'Probe A Ct', type:'N', unit:'cycles', normal:null } ] },
+  { id:'cxr', name:'TB culture (MGIT)', code:'MGIT', loinc:'543-9', type:'D', sampleTypes:['Sputum'], answers:['Positive','Negative'] },
+  { id:'xdr', name:'Xpert MTB/XDR', code:'XDR', loinc:'', type:'D', sampleTypes:['Sputum'], answers:[] },
+  { id:'cim', name:'Carbapenem inactivation method', code:'CIM', loinc:'', type:'D', sampleTypes:['Isolate'], answers:[] },
+  { id:'mg', name:'Magnesium', code:'MG', loinc:'19123-9', type:'N', unit:'mmol/L', sampleTypes:['Serum'], normal:'0.7 to 1.0 mmol/L', critical:null, lo:0.7, hi:1.0 },
+];
+const PANELS = [ { id:'tap', name:'Thyroid antibody panel', code:'TPOAB+TGAB', members:'Anti-TPO, Anti-thyroglobulin', sampleTypes:['Serum'] } ];
+const ANTIBIOTICS = ['Meropenem','Imipenem','Ceftazidime','Ciprofloxacin','Vancomycin','Cefoxitin'];
+const LISTS = ['Infection control team','TB programme officers','Lab manager on call'];
+const tById = id => TESTS.find(t=>t.id===id);
+
+const Q = {
+  N:[ ['aboveNormal','is above the normal range','range'],['belowNormal','is below the normal range','range'],['outsideNormal','is outside the normal range','range'],['insideNormal','is inside the normal range','range'],
+      ['criticalHigh','is critically high','crit'],['criticalLow','is critically low','crit'],['critical','is critical (high or low)','crit'],
+      ['gt','is greater than','num'],['gte','is at least','num'],['lt','is less than','num'],['lte','is at most','num'],['eq','is equal to','num'],['ne','is not equal to','num'],['between','is between','num2'] ],
+  D:[ ['anyOf','is any of','multi'],['noneOf','is none of','multi'] ],
+  A:[ ['anyOf','is any of','sir'],['noneOf','is none of','sir'],['allOthersR','and every other antibiotic tested is R','none'] ],
+};
+
+// ---------- Rules ----------
+const RULES0 = [
+  { id:1, name:'HIV screen reactive: confirm', active:true, all:false,
+    conds:[{ input:{kind:'result', test:'hivs', sample:'Serum'}, q:'anyOf', vals:['Reactive','Weakly reactive'] }],
+    actions:[{ type:'add', target:{kind:'test', id:'hivc'}, msg:true }, { type:'external', text:'Confirmatory testing added per national algorithm.' }] },
+  { id:2, name:'TSH abnormal: add free T4', active:true, all:true,
+    conds:[{ input:{kind:'result', test:'tsh', sample:'Serum'}, q:'outsideNormal' }],
+    actions:[{ type:'add', target:{kind:'test', id:'ft4'}, msg:true }] },
+  { id:3, name:'Thyroid antibodies when TSH high and FT4 low', active:true, all:true,
+    conds:[{ input:{kind:'result', test:'tsh', sample:'Serum'}, q:'aboveNormal' }, { input:{kind:'result', test:'ft4', sample:'Serum'}, q:'lt', v1:'0.7' }],
+    actions:[{ type:'add', target:{kind:'panel', id:'tap'}, msg:true }, { type:'internal', text:'Check for recent amiodarone or lithium use.' }] },
+  { id:4, name:'Positive blood culture: Gram stain', active:true, all:true,
+    conds:[{ input:{kind:'result', test:'bc', sample:'Blood culture bottle'}, q:'anyOf', vals:['Positive'] }],
+    actions:[{ type:'add', target:{kind:'test', id:'gram'}, msg:true }] },
+  { id:5, name:'Xpert RIF detected: XDR and culture', active:true, all:true,
+    conds:[{ input:{kind:'component', test:'xpert', comp:'rif', sample:'Sputum'}, q:'anyOf', vals:['Detected'] }],
+    actions:[{ type:'add', target:{kind:'test', id:'xdr'}, msg:true }, { type:'add', target:{kind:'test', id:'cxr'}, msg:false }, { type:'notify', lists:['TB programme officers'] }] },
+  { id:6, name:'Critical potassium: add magnesium', active:true, all:true,
+    conds:[{ input:{kind:'result', test:'k', sample:'Serum'}, q:'critical' }],
+    actions:[{ type:'add', target:{kind:'test', id:'mg'}, msg:true, msgText:'Run on the same tube; do not recollect' }] },
+  { id:7, name:'Pseudomonas meropenem R: CIM', active:true, all:true,
+    conds:[{ input:{kind:'ast', ab:'Meropenem', org:'Pseudomonas aeruginosa', samples:[]}, q:'anyOf', vals:['R'] }],
+    actions:[{ type:'suggest', target:{kind:'test', id:'cim'} }, { type:'external', text:'Refer to CPHL' }, { type:'notify', lists:['Infection control team'], own:true, subject:'Possible carbapenemase producer: {organism} on {labNumber}', body:'Meropenem R on {organism}, lab number {labNumber}. Isolate referred to CPHL for confirmation. Start contact precautions while waiting.', sms:'CPE suspected: {organism}, lab no. {labNumber}. Contact precautions.' }] },
+  { id:8, name:'Old malaria RDT rule', active:false, all:true,
+    conds:[{ input:{kind:'result', test:'hivs', sample:'Whole blood'}, q:'anyOf', vals:['Invalid'] }],
+    actions:[{ type:'internal', text:'Repeat with a new kit.' }] },
+];
+
+// ---------- Sentence builder (TR-20) ----------
+function inputLabel(inp){
+  if(!inp) return null;
+  if(inp.kind==='ast') return <><b>{inp.ab}</b> on <i>{inp.org||'any organism'}</i></>;
+  const t = tById(inp.test); if(!t) return null;
+  if(inp.kind==='component'){ const c=t.components.find(c=>c.id===inp.comp); return <b>{t.name} › {c.name}</b>; }
+  return <b>{t.name}</b>;
+}
+function inputMeta(inp){
+  if(!inp) return {};
+  if(inp.kind==='ast') return { type:'A' };
+  const t=tById(inp.test); if(inp.kind==='component'){ const c=t.components.find(c=>c.id===inp.comp); return { type:c.type, unit:c.unit, answers:c.answers, normal:c.normal, critical:null }; }
+  return { type:t.type, unit:t.unit, answers:t.answers, normal:t.normal, critical:t.critical };
+}
+function condSentence(c, i){
+  const m=inputMeta(c.input); const qs=Q[m.type]||[]; const q=qs.find(x=>x[0]===c.q);
+  if(!c.input || !q) return <span key={i} className="muted">an unfinished condition</span>;
+  let v=null;
+  if(q[2]==='num') v=c.v1 ? <> {c.v1} {m.unit}</> : <span className="muted"> …</span>;
+  if(q[2]==='num2') v=<> {c.v1||'…'} and {c.v2||'…'} {m.unit}</>;
+  if(q[2]==='multi'||q[2]==='sir') v=(c.vals&&c.vals.length)? <> {c.vals.join(' or ')}</> : <span className="muted"> …</span>;
+  const qtext = c.q==='anyOf' ? 'is' : c.q==='noneOf' ? 'is not' : q[1];
+  return <span key={i}>{inputLabel(c.input)} {qtext}{v}</span>;
+}
+function targetName(tg){ if(!tg) return null; const x = tg.kind==='panel'? PANELS.find(p=>p.id===tg.id) : tById(tg.id); return x? x.name : null; }
+function actionSentence(a,i){
+  if(a.type==='add') return <span key={i}>add <b>{targetName(a.target)||'…'}</b>{a.msg? (a.msgText? <> and show the technician "{a.msgText}"</> : ' and show the technician a message') : ''}</span>;
+  if(a.type==='suggest') return <span key={i}>suggest <b>{targetName(a.target)||'…'}</b></span>;
+  if(a.type==='internal'||a.type==='external') return <span key={i}>add the {a.type} note "{(a.text||'…').replace(/[.]$/,'')}"</span>;
+  if(a.type==='notify') return <span key={i}>notify {(a.lists&&a.lists.length)? a.lists.join(' and ') : '…'} once validated</span>;
+}
+function joinNodes(nodes, word){ return nodes.flatMap((n,i)=> i===0? [n] : [<span key={'j'+i}> {word} </span>, n]); }
+function Sentence({rule}){
+  return <span>When {joinNodes(rule.conds.map(condSentence), rule.all?'and':'or')}, {joinNodes(rule.actions.map(actionSentence), 'and')}.</span>;
+}
+function sampleTags(rule){
+  const s=new Set(); rule.conds.forEach(c=>{ if(c.input?.kind==='ast') s.add('Isolate'); else if(c.input?.sample) s.add(c.input.sample); }); return [...s];
+}
+
+// ---------- Pickers ----------
+function InputPicker({value, onChange}){
+  const [open,setOpen]=useState(false); const [q,setQ]=useState('');
+  const ql=q.toLowerCase();
+  const results = TESTS.filter(t=> !ql || [t.name,t.code,t.loinc].join(' ').toLowerCase().includes(ql) || (t.components||[]).some(c=>c.name.toLowerCase().includes(ql)));
+  const abs = ANTIBIOTICS.filter(a=> !ql || a.toLowerCase().includes(ql));
+  if(value && !open) return <div className="picked"><span className={'tag '+(value.kind==='ast'?'purple':value.kind==='component'?'teal':'blue')}>{value.kind==='ast'?'Antibiotic':value.kind==='component'?'Component':'Result'}</span>{inputLabel(value)}{value.kind!=='ast' && <span className="mono">{value.sample}</span>}<button className="x" aria-label="Clear input" onClick={()=>{onChange(null);setOpen(true);}}>×</button></div>;
+  return <div className="picker">
+    <input className="input" style={{width:'100%'}} autoFocus={open} placeholder="Search tests, components or antibiotics" value={q} onFocus={()=>setOpen(true)} onChange={e=>{setQ(e.target.value);setOpen(true);}} />
+    {open && <div className="drop" role="listbox">
+      <div className="grp">Test results</div>
+      {results.map(t=> <React.Fragment key={t.id}>
+        <div className="opt" onMouseDown={()=>{onChange({kind:'result', test:t.id, sample:t.sampleTypes[0]});setOpen(false);setQ('');}}><span className="tag blue">Result</span>{t.name}<span className="sub">{t.code} · {t.sampleTypes.join(', ')}</span></div>
+        {(t.components||[]).map(c=> <div key={c.id} className="opt" style={{paddingLeft:'2rem'}} onMouseDown={()=>{onChange({kind:'component', test:t.id, comp:c.id, sample:t.sampleTypes[0]});setOpen(false);setQ('');}}><span className="tag teal">Component</span>{t.name} › {c.name}<span className="sub">{c.type==='N'?c.unit:'coded'}</span></div>)}
+      </React.Fragment>)}
+      <div className="grp">Antibiotic on an isolate</div>
+      {abs.map(a=> <div key={a} className="opt" onMouseDown={()=>{onChange({kind:'ast', ab:a, org:'', samples:[]});setOpen(false);setQ('');}}><span className="tag purple">Antibiotic</span>{a}<span className="sub">interpretation on matching isolates</span></div>)}
+    </div>}
+  </div>;
+}
+function TargetPicker({value, onChange, sample}){
+  const [open,setOpen]=useState(false); const [q,setQ]=useState('');
+  const ql=q.toLowerCase();
+  const match = x => !ql || [x.name,x.code].join(' ').toLowerCase().includes(ql);
+  const same = TESTS.filter(t=>match(t) && t.sampleTypes.includes(sample)); const other = TESTS.filter(t=>match(t) && !t.sampleTypes.includes(sample));
+  const panels = PANELS.filter(match);
+  if(value && !open) return <div className="picked"><span className={'tag '+(value.kind==='panel'?'gray':'blue')}>{value.kind==='panel'?'Panel':'Test'}</span>{targetName(value)}<button className="x" aria-label="Clear test" onClick={()=>{onChange(null);setOpen(true);}}>×</button></div>;
+  return <div className="picker">
+    <input className="input" style={{width:'100%', background:'#fff'}} placeholder="Search tests and panels" value={q} onFocus={()=>setOpen(true)} onChange={e=>{setQ(e.target.value);setOpen(true);}} />
+    {open && <div className="drop">
+      <div className="grp">On {sample||'the same sample type'}</div>
+      {same.map(t=> <div key={t.id} className="opt" onMouseDown={()=>{onChange({kind:'test',id:t.id});setOpen(false);setQ('');}}><span className="tag blue">Test</span>{t.name}<span className="sub">{t.code}</span></div>)}
+      {panels.map(p=> <div key={p.id} className="opt" onMouseDown={()=>{onChange({kind:'panel',id:p.id});setOpen(false);setQ('');}}><span className="tag gray">Panel</span>{p.name}<span className="sub">{p.members}</span></div>)}
+      <div className="grp">On another sample type</div>
+      {other.map(t=> <div key={t.id} className="opt" onMouseDown={()=>{onChange({kind:'test',id:t.id});setOpen(false);setQ('');}}><span className="tag blue">Test</span>{t.name}<span className="sub">{t.sampleTypes.join(', ')}</span></div>)}
+    </div>}
+  </div>;
+}
+function MultiSelect({options, value, onChange, placeholder}){
+  const left = options.filter(o=>!value.includes(o));
+  return <div className="chips">
+    {value.map(v=> <span key={v} className="chip">{v}<button aria-label={'Remove '+v} onClick={()=>onChange(value.filter(x=>x!==v))}>×</button></span>)}
+    {left.length>0 && <select className="input" style={{height:28, background:'transparent', border:'none', flex:1, minWidth:120}} value="" onChange={e=>e.target.value && onChange([...value, e.target.value])}><option value="">{value.length? 'Add…' : placeholder}</option>{left.map(o=> <option key={o}>{o}</option>)}</select>}
+  </div>;
+}
+
+// ---------- Condition row ----------
+function ConditionRow({c, onChange, onRemove}){
+  const m=inputMeta(c.input); const qs=Q[m.type]||[]; const q=qs.find(x=>x[0]===c.q);
+  const t = c.input && c.input.kind!=='ast' ? tById(c.input.test) : null;
+  return <div>
+    <div className="crow">
+      <div className="field" style={{gridColumn:'1 / span 2'}}><label>Input</label><InputPicker value={c.input} onChange={inp=>onChange({input:inp, q:'', vals:[], v1:'', v2:''})} /></div>
+      <button className="btn ghost sm" onClick={onRemove}>Remove</button>
+      <div className="field"><label>Question</label>
+        <select className="input" style={{width:'100%'}} disabled={!c.input} value={c.q||''} onChange={e=>onChange({...c, q:e.target.value})}>
+          <option value="">{c.input? 'Choose a question':'Pick an input first'}</option>
+          {qs.map(([k,label,kind])=>{ const noRange = kind==='range' && !m.normal; const noCrit = kind==='crit' && !m.critical;
+            return <option key={k} value={k} disabled={noRange||noCrit}>{label}{noRange?' (no normal range in the test catalog)':''}{noCrit?' (no critical limits in the test catalog)':''}</option>; })}
+        </select></div>
+      <div className="field"><label>Value</label>
+        {!q && <div className="input" style={{display:'flex',alignItems:'center',color:'#a8a8a8'}}>Not needed</div>}
+        {q && (q[2]==='range'||q[2]==='crit'||q[2]==='none') && <div className="input" style={{display:'flex',alignItems:'center',color:'#6f6f6f'}}>From the test catalog</div>}
+        {q && q[2]==='num' && <div style={{display:'flex',alignItems:'center',gap:6}}><input className="input" style={{width:'100%'}} value={c.v1||''} onChange={e=>onChange({...c,v1:e.target.value})} inputMode="decimal"/><span className="mono">{m.unit}</span></div>}
+        {q && q[2]==='num2' && <div style={{display:'flex',alignItems:'center',gap:6}}><input className="input" style={{width:70}} value={c.v1||''} onChange={e=>onChange({...c,v1:e.target.value})}/>and<input className="input" style={{width:70}} value={c.v2||''} onChange={e=>onChange({...c,v2:e.target.value})}/><span className="mono">{m.unit}</span></div>}
+        {q && q[2]==='multi' && <MultiSelect options={m.answers||[]} value={c.vals||[]} onChange={vals=>onChange({...c, vals})} placeholder="Choose answers" />}
+        {q && q[2]==='sir' && <MultiSelect options={['S','SDD','I','R','WT','NWT']} value={c.vals||[]} onChange={vals=>onChange({...c, vals})} placeholder="Choose interpretations" />}
+      </div>
+      <span/>
+    </div>
+    {t && t.sampleTypes.length>1 && <div className="switchline" style={{marginTop:-2, marginBottom:8}}><span>Sample type</span>
+      <select className="input" style={{height:32}} value={c.input.sample} onChange={e=>onChange({...c, input:{...c.input, sample:e.target.value}})}>{t.sampleTypes.map(s=> <option key={s}>{s}</option>)}<option>Any sample type</option></select></div>}
+    {c.input?.kind==='ast' && <div className="crow" style={{gridTemplateColumns:'1fr 1.2fr auto'}}>
+      <div className="field"><label>Organism</label><select className="input" style={{width:'100%'}} value={c.input.org} onChange={e=>onChange({...c, input:{...c.input, org:e.target.value}})}><option value="">Any organism</option><option>Pseudomonas aeruginosa</option><option>Enterobacterales (order)</option><option>Klebsiella pneumoniae</option><option>Staphylococcus aureus</option></select></div>
+      <div className="field"><label>Sample types</label><MultiSelect options={['Blood','Urine','Wound swab','Sputum','CSF']} value={c.input.samples||[]} onChange={samples=>onChange({...c, input:{...c.input, samples}})} placeholder="Any sample type" /></div><span/></div>}
+  </div>;
+}
+
+// ---------- Action row ----------
+function ActionRow({a, onChange, onRemove, sample, hasAst}){
+  const tgt = a.target && a.target.kind==='test' ? tById(a.target.id) : a.target ? PANELS.find(p=>p.id===a.target.id) : null;
+  const otherSample = tgt && sample && !tgt.sampleTypes.includes(sample);
+  return <div className="arow">
+    <select className="input" value={a.type} onChange={e=>onChange({type:e.target.value, msg:true, lists:[], text:''})}>
+      <option value="add">Add test</option>
+      <option value="suggest" disabled={!hasAst}>Suggest test{hasAst?'':' (rules on an antibiotic only)'}</option>
+      <option value="internal">Internal note</option><option value="external">External note</option><option value="notify">Notify</option>
+    </select>
+    <div>
+      {(a.type==='add'||a.type==='suggest') && <>
+        <TargetPicker value={a.target} sample={sample} onChange={target=>onChange({...a, target})} />
+        {a.type==='add' && <div className="switchline"><button className={'toggle'+(a.msg?' on':'')} aria-pressed={a.msg} onClick={()=>onChange({...a, msg:!a.msg})}/> Show the technician a message when the test is added</div>}
+        {a.type==='add' && a.msg && <div className="field" style={{marginTop:'.5rem'}}><label>Message to the technician <span className="mono">English</span></label><input className="input" style={{width:'100%', background:'#fff'}} maxLength={250} value={a.msgText||''} placeholder="Leave blank to show the standard message" onChange={e=>onChange({...a, msgText:e.target.value})}/><div className="note">Optional. Shown in the pop-up when the test is added. One box per active language; French: <a href="#" style={{color:'#0f62fe'}} onClick={e=>e.preventDefault()}>add</a></div></div>}
+        {a.type==='suggest' && <div className="note">The test goes on the isolate's suggestion strip; a technician adds it with one click or dismisses it.</div>}
+        {otherSample && <div className="caution">Needs a {tgt.sampleTypes[0]} sample. The test is added to the order as today and waits until that sample is collected.</div>}
+      </>}
+      {(a.type==='internal'||a.type==='external') && <>
+        <textarea className="input" style={{width:'100%', height:56, padding:'.5rem .75rem', background:'#fff'}} value={a.text||''} onChange={e=>onChange({...a, text:e.target.value})} placeholder={a.type==='internal'?'Seen by laboratory staff only':'Printed on the report'} />
+        <div className="note">Added to the result that made the rule run. Notes on results are never removed.</div></>}
+      {a.type==='notify' && <>
+        <MultiSelect options={LISTS} value={a.lists||[]} onChange={lists=>onChange({...a, lists})} placeholder="Choose distribution lists" />
+        <div className="note">Sent once the results that made this rule run are validated.</div>
+        <div className="switchline"><button className={'toggle'+(a.own?' on':'')} aria-pressed={!!a.own} onClick={()=>onChange({...a, own:!a.own, subject: a.subject ?? 'Rule {ruleName}: {testName} on {labNumber}', body: a.body ?? 'The rule {ruleName} ran on lab number {labNumber}.\n{testName}: {result}\nValidated {validatedAt} by {validatedBy}.'})}/> Use different text for this rule</div>
+        {!a.own && <div className="note">Uses the Rule notification template from Notifications › Templates.</div>}
+        {a.own && <div style={{marginTop:'.5rem'}}><div className="note" style={{marginTop:0, marginBottom:'.5rem'}}>Replaces the Templates text for this rule only. Merge fields: {'{labNumber} {ruleName} {testName} {result} {organism} {validatedAt} {validatedBy}'}</div>
+          <div className="field"><label>Email subject</label><input className="input" style={{width:'100%', background:'#fff'}} value={a.subject} onChange={e=>onChange({...a, subject:e.target.value})}/></div>
+          <div className="field" style={{marginTop:'.5rem'}}><label>Email body</label><textarea className="input" style={{width:'100%', height:84, padding:'.5rem .75rem', background:'#fff'}} value={a.body} onChange={e=>onChange({...a, body:e.target.value})}/></div>
+          <div className="field" style={{marginTop:'.5rem'}}><label>SMS text</label><input className="input" style={{width:'100%', background:'#fff'}} value={a.sms ?? '{ruleName}: {testName} {result}, lab no. {labNumber}'} onChange={e=>onChange({...a, sms:e.target.value})}/></div></div>}</>}
+    </div>
+    <button className="btn ghost sm" onClick={onRemove}>Remove</button>
+  </div>;
+}
+
+
+function condMeta(c){ if(c.input?.kind==='ast') return {label:c.input.ab+' on '+(c.input.org||'any organism'), type:'A'}; const t=tById(c.input?.test); if(!t) return null; if(c.input.kind==='component'){ const cp=t.components.find(x=>x.id===c.input.comp); return {label:t.name+' › '+cp.name, type:cp.type, unit:cp.unit, answers:cp.answers}; } return {label:t.name, type:t.type, unit:t.unit, answers:t.answers, t}; }
+function TryIt({rule}){
+  const conds=rule.conds.filter(c=>c.input && c.q);
+  const [v,setV]=useState({}); const [res,setRes]=useState(null);
+  function check(){
+    const fails=[];
+    const met=conds.map((c,i)=>{ const m=condMeta(c); const x=v[i];
+      if(x===undefined||x===''){ fails.push(m.label+' has no result'); return false; }
+      let ok=false;
+      if(m.type==='N'){ const n=parseFloat(x), t=m.t||{};
+        const qmap={aboveNormal:n>t.hi, belowNormal:n<t.lo, outsideNormal:n<t.lo||n>t.hi, insideNormal:n>=t.lo&&n<=t.hi, criticalHigh:n>t.chi, criticalLow:n<t.clo, critical:n<t.clo||n>t.chi, gt:n>+c.v1, gte:n>=+c.v1, lt:n<+c.v1, lte:n<=+c.v1, eq:n==+c.v1, ne:n!=+c.v1, between:n>=+c.v1&&n<=+c.v2};
+        ok=qmap[c.q]; if(!ok) fails.push(`${m.label} ${n} ${m.unit||''} ${['aboveNormal','belowNormal','outsideNormal','insideNormal'].includes(c.q)? 'is not '+Q.N.find(q=>q[0]===c.q)[1].replace(/^is /,'')+' ('+t.lo+' to '+t.hi+' '+m.unit+')' : 'does not meet "'+Q.N.find(q=>q[0]===c.q)[1]+' '+(c.v1||'')+'"'}`);
+      } else { ok = c.q==='noneOf'? !(c.vals||[]).includes(x) : (c.vals||[]).includes(x); if(!ok) fails.push(`${m.label} is ${x}`); }
+      return ok; });
+    const fires = rule.all? met.every(Boolean) : met.some(Boolean);
+    setRes(fires? {ok:true} : {ok:false, why: rule.all? fails[0] : fails.join(', and ')});
+  }
+  if(!conds.length) return null;
+  return <div style={{background:'#f4f4f4', padding:'1rem', marginTop:'1rem'}}>
+    <h4 style={{margin:'0 0 .25rem', fontSize:14}}>Try it</h4><div className="note" style={{marginTop:0, marginBottom:'.75rem'}}>Nothing is saved or added to any order.</div>
+    {conds.map((c,i)=>{ const m=condMeta(c); return <div key={i} style={{display:'flex', alignItems:'center', gap:8, marginBottom:8, fontSize:14}}><label style={{flex:1}}>{m.label}</label>
+      {m.type==='N' ? <><input className="input" style={{width:90, background:'#fff'}} inputMode="decimal" value={v[i]??''} onChange={e=>setV({...v,[i]:e.target.value})}/><span className="mono" style={{width:54}}>{m.unit}</span></>
+       : <select className="input" style={{background:'#fff'}} value={v[i]??''} onChange={e=>setV({...v,[i]:e.target.value})}><option value="">No result</option>{(m.type==='A'?['S','SDD','I','R','WT','NWT']:m.answers||[]).map(a=> <option key={a}>{a}</option>)}</select>}</div>; })}
+    <button className="btn tertiary sm" style={{background:'#fff', border:'1px solid #0f62fe', color:'#0f62fe'}} onClick={check}>Check</button>
+    {res && <div style={{marginTop:'.75rem', padding:'.75rem 1rem', background: res.ok? '#defbe6':'#fff', borderLeft:'3px solid '+(res.ok?'#24a148':'#8d8d8d'), fontSize:14}} aria-live="polite">
+      {res.ok ? <><b>This rule would:</b> {joinNodes(rule.actions.map(actionSentence),'and')}.</> : <>Nothing happens: {res.why}.</>}</div>}
+  </div>;
+}
+
+// ---------- Editor ----------
+function Editor({rule, onSave, onCancel, existingNames, onDuplicate}){
+  const [r,setR]=useState(JSON.parse(JSON.stringify(rule)));
+  const [errors,setErrors]=useState([]); const [saving,setSaving]=useState(false); const [hist,setHist]=useState(false);
+  const firstSample = r.conds.find(c=>c.input && c.input.kind!=='ast')?.input.sample || (r.conds.some(c=>c.input?.kind==='ast')?'Isolate':null);
+  const hasAst = r.conds.some(c=>c.input?.kind==='ast');
+  const inputs = [...new Set(r.conds.filter(c=>c.input && c.input.kind!=='ast').map(c=>c.input.test))].map(tById);
+  const upd = (k,i,v) => setR({...r, [k]: r[k].map((x,j)=> j===i? v : x)});
+  function save(){
+    const e=[];
+    if(!r.name.trim()) e.push('Give the rule a name.');
+    if(existingNames.includes(r.name.trim().toLowerCase())) e.push(`A rule named "${r.name.trim()}" already exists. Choose another name.`);
+    r.conds.forEach((c,i)=>{ if(!c.input) e.push(`Condition ${i+1}: pick an input.`); else if(!c.q) e.push(`Condition ${i+1}: pick a question.`); });
+    if(!r.actions.length) e.push('Add at least one thing for the rule to do.');
+    r.actions.forEach((a,i)=>{ if((a.type==='add'||a.type==='suggest') && !a.target) e.push(`Action ${i+1}: pick a test or panel.`); if(a.type==='notify' && !(a.lists||[]).length) e.push(`Action ${i+1}: choose a distribution list.`); });
+    setErrors(e); if(e.length) return;
+    setSaving(true); setTimeout(()=>{ setSaving(false); onSave(r); }, 600);
+  }
+  return <div className="editor"><div className="edgrid"><div className="left">
+    <div className="block"><h3>Rule details</h3>
+      <div className="field" style={{maxWidth:480}}><label>Rule name</label><input className="input" style={{width:'100%'}} value={r.name} onChange={e=>setR({...r, name:e.target.value})} /></div></div>
+    <div className="block"><h3>When</h3>
+      <div className="segmented" style={{marginBottom:'.75rem'}} role="radiogroup"><button className={r.all?'sel':''} onClick={()=>setR({...r, all:true})}>When all of these are true</button><button className={!r.all?'sel':''} onClick={()=>setR({...r, all:false})}>When any of these is true</button></div>
+      {r.conds.map((c,i)=> <ConditionRow key={i} c={c} onChange={v=>upd('conds',i,v)} onRemove={()=>setR({...r, conds:r.conds.filter((_,j)=>j!==i)})} />)}
+      <button className="btn ghost sm" onClick={()=>setR({...r, conds:[...r.conds, {input:null,q:''}]})}>+ Add condition</button>
+    </div>
+    <div className="block"><h3>What this rule reads</h3>
+      <div className="reads">{inputs.length===0 && !hasAst && <div className="muted">Pick an input to see what the test catalog holds for it.</div>}
+        {inputs.map(t=> <div className="r" key={t.id}><b>{t.name}</b>{t.type==='N' ? <><span>Unit: {t.unit}</span><span>Normal range: {t.normal}</span>{t.critical? <span>Critical: {t.critical} {t.unit}</span> : <span className="muted">No critical limits set</span>}</> : <span>Answers: {(t.components? t.components.map(c=>c.name+' ('+(c.answers||[c.unit]).join(', ')+')').join('; ') : t.answers.join(', '))}</span>}<a href="#" onClick={e=>e.preventDefault()}>Open in Test Catalog ↗</a></div>)}
+        {hasAst && <div className="r"><b>Antibiotic interpretations</b><span>Read from the isolate's AST readings, using the lab's breakpoint standard</span><a href="#" onClick={e=>e.preventDefault()}>Open AST panels ↗</a></div>}
+      </div>
+      <div className="pane-note">Ranges and critical limits are read when the rule runs, for the patient's age and sex. Change them in the Test Catalog, not here.</div>
+    </div>
+    <div className="block"><h3>Then</h3>
+      {r.actions.map((a,i)=> <ActionRow key={i} a={a} sample={firstSample} hasAst={hasAst} onChange={v=>upd('actions',i,v)} onRemove={()=>setR({...r, actions:r.actions.filter((_,j)=>j!==i)})} />)}
+      <button className="btn ghost sm" onClick={()=>setR({...r, actions:[...r.actions, {type:'add', msg:true}]})}>+ Add action</button>
+    </div></div>
+    <div className="example"><div className="lbl">Example</div><div className="reads-as" aria-live="polite"><span className="lbl" style={{textTransform:'none'}}>This rule reads</span><Sentence rule={r} /></div>
+      <p className="pane-note">This sentence is what shows in the list. Check it reads the way your procedure does.</p><TryIt rule={r}/></div></div>
+    {errors.length>0 && <div className="cds--inline-notification cds--inline-notification--error" role="alert" style={{margin:'1rem 1.25rem 0', maxWidth:'none'}}><div className="cds--inline-notification__details" style={{padding:'.75rem 1rem'}}><div><b>This rule can't be saved yet</b><ul style={{margin:'.25rem 0 0 1rem', listStyle:'disc'}}>{errors.map(e=> <li key={e}>{e}</li>)}</ul></div></div></div>}
+    {hist && <div className="hlist"><h3 style={{fontSize:14, margin:'1rem 0 .5rem'}}>History</h3>
+      <div>2026-11-02 09:14 · Karen T. · Then: added "Notify TB programme officers"</div>
+      <div>2026-10-21 16:40 · Import (reflex-rules.csv, Piotr M.) · rule created</div></div>}
+    <div className="footer"><button className="btn primary" onClick={save} disabled={saving} aria-busy={saving}>{saving?'Saving…':'Save'}</button><button className="btn ghost" onClick={onCancel} disabled={saving}>Cancel</button><span style={{flex:1}}/><button className="btn ghost" onClick={()=>onDuplicate(r)}>Duplicate</button><span className="hist" style={{marginLeft:'1rem'}} onClick={()=>setHist(!hist)}>History</span></div>
+  </div>;
+}
+
+// ---------- Page ----------
+function App(){
+  const [rules,setRules]=useState(RULES0); const [open,setOpen]=useState(3); const [q,setQ]=useState(''); const [test,setTest]=useState(''); const [sample,setSample]=useState(''); const [status,setStatus]=useState('active');
+  const [toast,setToast]=useState(null); const [sel,setSel]=useState([]); const [confirm,setConfirm]=useState(null);
+  const timer=useRef();
+  function showToast(t){ clearTimeout(timer.current); setToast(t); timer.current=setTimeout(()=>setToast(null), 10000); }
+  const text = r => [r.name, ...r.conds.map(c=> c.input?.kind==='ast'? c.input.ab : tById(c.input?.test)?.name+' '+tById(c.input?.test)?.code), ...r.actions.map(a=>targetName(a.target)||a.text||'')].join(' ').toLowerCase();
+  const reads = (r,id) => r.conds.some(c=>c.input?.test===id) || r.actions.some(a=>a.target?.id===id);
+  const shown = rules.filter(r=> (status==='all' || (status==='active')===r.active) && (!q || text(r).includes(q.toLowerCase())) && (!test || reads(r,test)) && (!sample || sampleTags(r).includes(sample))).sort((a,b)=>a.name.localeCompare(b.name));
+  const filtered = q||test||sample||status!=='active';
+  const COUNTS={1:412, 2:1290, 3:37, 4:88, 5:14, 6:203, 7:3};
+  function reactivate(rs){ const ids=rs.map(r=>r.id); setRules(rules.map(x=>ids.includes(x.id)?{...x,active:true}:x)); showToast({msg: rs.length===1? `${rs[0].name} reactivated. It runs on new results from now on.` : `${rs.length} rules reactivated.`}); }
+  function deactivate(rs){ const ids=rs.map(r=>r.id); setRules(rules.map(x=>ids.includes(x.id)?{...x,active:false}:x)); setConfirm(null); setSel([]); showToast({msg: rs.length===1? `${rs[0].name} deactivated.` : `${rs.length} rules deactivated.`}); }
+  function add(){ const id=Date.now(); setRules([{id, name:'', active:true, all:true, conds:[{input:null,q:''}], actions:[{type:'add',msg:true}], isNew:true}, ...rules]); setOpen(id); }
+  function dup(r){ const id=Date.now(); setRules(rs=>[{...JSON.parse(JSON.stringify(r)), id, name:'Copy of '+r.name, active:true, isNew:true}, ...rs.map(x=>x.id===r.id && x.isNew? x : x)]); setOpen(id); }
+  return <div className="shell">
+    <nav className="sidenav" aria-label="Admin">
+      <div className="back">← Back to main menu</div>
+      <div className="sec">Config</div><div className="sec">Organization</div>
+      <div className="sec">Resources</div>
+      <div className="item">Test Catalog</div>
+      {['Tests','Panels','Sample Types','Lab Units','Import Catalog (CSV)'].map(x=> <div key={x} className="child">{x}</div>)}
+      <div className="child active">Reflex Rules</div><div className="child">Calculated Values</div>
+      <div className="item">Microbiology Reference</div><div className="item">Dictionary</div>
+      <div className="sec">Automation</div><div className="sec">Compliance</div>
+    </nav>
+    <main className="main">
+      <div className="crumbs"><a href="#">Home</a> / <a href="#">Admin Management</a> / Test Catalog / Reflex Rules</div>
+      <h1>Reflex Rules</h1>
+      <p className="sub">Rules that add follow-on tests, suggest them or send a message when a result meets a condition.</p>
+      <div className="toolbar">
+        <div className="field grow"><label>Search</label><input className="input" style={{width:'100%'}} placeholder="Search rules, tests, codes or answers" value={q} onChange={e=>setQ(e.target.value)} /></div>
+        <div className="field"><label>Reads or writes</label><select className="input" value={test} onChange={e=>setTest(e.target.value)}><option value="">Any test</option>{TESTS.map(t=> <option key={t.id} value={t.id}>{t.name}</option>)}</select></div>
+        <div className="field"><label>Sample type</label><select className="input" value={sample} onChange={e=>setSample(e.target.value)}><option value="">Any</option>{['Serum','Whole blood','Blood culture bottle','Sputum','Isolate'].map(s=> <option key={s}>{s}</option>)}</select></div>
+        <div className="field"><label>Status</label><select className="input" value={status} onChange={e=>setStatus(e.target.value)}><option value="active">Active</option><option value="inactive">Inactive</option><option value="all">All</option></select></div>
+        <button className="btn ghost">Export</button>
+        <button className="btn primary" onClick={add}>Add rule +</button>
+      </div>
+      {sel.length>0 && <div style={{background:'#0f62fe', color:'#fff', display:'flex', alignItems:'center', gap:'.5rem', padding:'0 0 0 1rem', minHeight:48, fontSize:14}}>
+        <span>{sel.length} selected: {rules.filter(r=>sel.includes(r.id)).map(r=>r.name).join(', ')}</span>
+        <span style={{marginLeft:'auto'}}/>
+        <button className="btn primary" onClick={()=>setConfirm(rules.filter(r=>sel.includes(r.id) && r.active))}>Deactivate</button>
+        <button className="btn primary" onClick={()=>{reactivate(rules.filter(r=>sel.includes(r.id))); setSel([]);}}>Reactivate</button>
+        <button className="btn primary">Export selected</button>
+        <button className="btn primary" onClick={()=>setSel([])}>Cancel</button></div>}
+      {filtered && <div className="showing">Showing {shown.length} of {rules.length} · <a onClick={()=>{setQ('');setTest('');setSample('');setStatus('active');}}>Clear filters</a></div>}
+      <table className="dt">
+        <thead><tr><th style={{width:32}}><input type="checkbox" aria-label="Select all" checked={sel.length>0 && sel.length===shown.length} onChange={e=>setSel(e.target.checked? shown.map(r=>r.id) : [])}/></th><th>Rule</th><th style={{width:170}}>Sample type</th><th style={{width:150}}>Active</th><th style={{width:80}}></th></tr></thead>
+        <tbody>
+          {shown.length===0 && <tr><td colSpan={5} style={{padding:'2rem', textAlign:'center', color:'#525252'}}>No rules match these filters. <a style={{color:'#0f62fe', cursor:'pointer'}} onClick={()=>{setQ('');setTest('');setSample('');}}>Clear filters</a></td></tr>}
+          {shown.map(r=> <React.Fragment key={r.id}>
+            <tr className={open===r.id?'open':''}>
+              <td><input type="checkbox" aria-label={'Select '+r.name} checked={sel.includes(r.id)} onChange={e=>setSel(e.target.checked? [...sel, r.id] : sel.filter(x=>x!==r.id))}/></td>
+              <td><div className="rname">{r.name || <span className="muted">New rule</span>} {r.actions.some(a=>a.type==='notify') && <span className="tag blue">Notifies</span>}</div><div className="sentence"><Sentence rule={r}/></div><div style={{fontSize:12, color:'#6f6f6f', marginTop:2}}>{LASTRAN[r.id]? 'Last ran '+LASTRAN[r.id] : 'Not run yet'}</div></td>
+              <td>{sampleTags(r).map(s=> <span key={s} className="tag gray">{s}</span>)}</td>
+              <td>{!r.isNew && <button className="sw" role="switch" aria-checked={r.active} aria-label={'Active: '+r.name} onClick={()=> r.active? setConfirm([r]) : reactivate([r])}><span className={'toggle'+(r.active?' on':'')}/>{r.active?'Active':'Inactive'}</button>}</td>
+              <td><div className="rowactions"><button className="btn ghost sm" aria-expanded={open===r.id} onClick={()=>setOpen(open===r.id?null:r.id)}>Edit</button></div></td>
+            </tr>
+            {open===r.id && <tr className="open"><td colSpan={5} style={{paddingTop:0}}>
+              <Editor rule={r} onDuplicate={x=>dup({...x, id:r.id})} existingNames={rules.filter(x=>x.id!==r.id).map(x=>x.name.toLowerCase())}
+                onCancel={()=>{ if(r.isNew) setRules(rules.filter(x=>x.id!==r.id)); setOpen(null); }}
+                onSave={nr=>{ setRules(rules.map(x=>x.id===r.id? {...nr, isNew:false, active: r.isNew? true : nr.active} : x)); setOpen(null); showToast({msg:`Saved rule ${nr.name}. It applies to results saved from now on.`}); }} />
+            </td></tr>}
+          </React.Fragment>)}
+        </tbody>
+      </table>
+      <p className="note" style={{marginTop:'1rem'}}>Rules can also be loaded from a file on <a href="#" style={{color:'#0f62fe'}}>Import Catalog (CSV)</a>. Export writes the same format.</p>
+    </main>
+    {confirm && confirm.length>0 && <div className="overlay" role="dialog" aria-modal="true" aria-labelledby="dh"><div className="modal">
+      <div className="mh"><div className="k">Reflex Rules</div><h2 id="dh">{confirm.length===1? 'Deactivate this rule?' : `Deactivate ${confirm.length} rules?`}</h2></div>
+      <div className="mb">{confirm.length===1 ? <p>"{confirm[0].name}" will stop adding tests, notes and messages for new results. Tests it already added stay on their orders. {COUNTS[confirm[0].id]!=null && <>It has added tests to {COUNTS[confirm[0].id].toLocaleString()} orders. </>}You can reactivate it at any time from this list.</p>
+        : <><p>These rules will stop adding tests, notes and messages for new results. Tests they already added stay on their orders. You can reactivate them at any time from this list.</p><ul style={{listStyle:'disc', marginLeft:'1.25rem'}}>{confirm.map(r=> <li key={r.id}>{r.name}</li>)}</ul></>}</div>
+      <div className="mf"><button className="btn secondary" autoFocus onClick={()=>setConfirm(null)}>Cancel</button><button className="btn danger" onClick={()=>deactivate(confirm)}>Deactivate</button></div>
+    </div></div>}
+    {toast && <div className="toast" role="status">{toast.msg}{toast.undo && <span className="act" onClick={toast.undo}>Undo</span>}</div>}
+  </div>;
+}
+const LASTRAN={1:'8 Dec 2026',2:'9 Dec 2026',3:'2 Dec 2026',4:'9 Dec 2026',5:'27 Nov 2026',6:'9 Dec 2026',7:'14 Nov 2026',8:'9 Dec 2026'};
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>

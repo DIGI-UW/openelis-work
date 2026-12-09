@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculated Values, OpenELIS Preview</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@carbon/styles@1/css/styles.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js" crossorigin></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js" crossorigin></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+<style>
+  body { background:#f4f4f4; margin:0; font-family:'IBM Plex Sans','Helvetica Neue',Arial,sans-serif; color:#161616; }
+  .banner { background:#0f62fe; color:#fff; padding:6px 1rem; font:12px/1.4 'IBM Plex Mono',monospace; }
+  .shell { display:flex; min-height:calc(100vh - 26px); }
+  .sidenav { width:256px; background:#fff; border-right:1px solid #e0e0e0; padding:1rem 0; font-size:14px; flex-shrink:0; }
+  .sidenav .back { padding:.5rem 1rem; color:#0f62fe; }
+  .sidenav .sec { padding:1rem 1rem .25rem; font-size:12px; color:#6f6f6f; }
+  .sidenav .item { padding:.5rem 1rem; }
+  .sidenav .child { padding:.4rem 1rem .4rem 2rem; color:#525252; }
+  .sidenav .child.active { background:#e8e8e8; border-left:3px solid #0f62fe; padding-left:calc(2rem - 3px); color:#161616; font-weight:600; }
+  .main { flex:1; padding:1.5rem 2rem 4rem; max-width:1280px; }
+  .crumbs { font-size:14px; color:#525252; margin-bottom:.5rem; } .crumbs a { color:#0f62fe; text-decoration:none; }
+  h1 { font-size:28px; font-weight:400; margin:.25rem 0; } .sub { color:#525252; margin:0 0 1rem; font-size:14px; }
+  .toolbar { display:flex; gap:.5rem; align-items:flex-end; background:#fff; padding:.75rem; border-bottom:1px solid #e0e0e0; flex-wrap:wrap; }
+  .field label { display:block; font-size:12px; color:#525252; margin-bottom:4px; }
+  .input, select.input { height:40px; border:none; border-bottom:1px solid #8d8d8d; background:#f4f4f4; padding:0 .75rem; font-size:14px; font-family:inherit; }
+  .input:focus { outline:2px solid #0f62fe; outline-offset:-2px; }
+  .grow { flex:1; min-width:220px; }
+  table.dt { width:100%; border-collapse:collapse; background:#fff; font-size:14px; }
+  table.dt th { text-align:left; background:#e0e0e0; padding:.75rem 1rem; font-weight:600; }
+  table.dt td { padding:.75rem 1rem; border-bottom:1px solid #e0e0e0; vertical-align:top; }
+  table.dt tr.open > td { background:#f4f4f4; border-bottom:none; }
+  .rname { font-weight:600; } td .sentence { display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; } .sentence { color:#393939; margin-top:4px; line-height:1.45; } .sentence b { font-weight:600; }
+  .tag { display:inline-flex; align-items:center; height:24px; padding:0 8px; border-radius:12px; font-size:12px; margin:0 4px 4px 0; background:#e0e0e0; white-space:nowrap; }
+  .tag.blue { background:#d0e2ff; color:#0043ce; } .tag.purple { background:#e8daff; color:#6929c4; } .tag.teal { background:#9ef0f0; color:#005d5d; } .tag.green { background:#a7f0ba; color:#0e6027; } .tag.gray { background:#e0e0e0; color:#393939; }
+  .btn { height:40px; padding:0 1rem; border:none; font-size:14px; font-family:inherit; cursor:pointer; display:inline-flex; align-items:center; gap:.5rem; }
+  .btn.primary { background:#0f62fe; color:#fff; } .btn.secondary { background:#393939; color:#fff; } .btn.tertiary { background:#fff; color:#0f62fe; border:1px solid #0f62fe; }
+  .btn.ghost { background:transparent; color:#0f62fe; } .btn.ghost:hover { background:#e5e5e5; } .btn.sm { height:32px; padding:0 .75rem; }
+  .btn:disabled { background:#c6c6c6; color:#8d8d8d; cursor:not-allowed; border:none; }
+  .toggle { width:48px; height:24px; border-radius:12px; background:#8d8d8d; position:relative; border:none; cursor:pointer; flex-shrink:0; }
+  .toggle::after { content:''; position:absolute; top:3px; left:3px; width:18px; height:18px; border-radius:50%; background:#fff; transition:left .1s; }
+  .toggle.on { background:#24a148; } .toggle.on::after { left:27px; }
+  .rowactions { display:flex; gap:.25rem; align-items:center; justify-content:flex-end; }
+  .editor { background:#fff; border-left:3px solid #0f62fe; }
+  .reads-as { background:#edf5ff; border-left:3px solid #0f62fe; padding:.75rem 1rem; font-size:15px; line-height:1.5; }
+  .reads-as .lbl { font-size:12px; color:#0043ce; display:block; margin-bottom:2px; }
+  .block { padding:1rem 1.25rem; border-bottom:1px solid #e0e0e0; } .block h3 { font-size:16px; font-weight:600; margin:0 0 .75rem; }
+  .two { display:grid; grid-template-columns:minmax(0,1.7fr) minmax(280px,1fr); gap:1.25rem; }
+  .picked { height:40px; display:flex; align-items:center; gap:6px; background:#f4f4f4; border-bottom:1px solid #8d8d8d; padding:0 .75rem; font-size:14px; }
+  .mono { font-family:'IBM Plex Mono',monospace; font-size:12px; color:#6f6f6f; }
+  textarea.formula { width:100%; min-height:96px; font:14px/1.6 'IBM Plex Mono',monospace; border:none; border-bottom:1px solid #8d8d8d; background:#f4f4f4; padding:.5rem .75rem; resize:vertical; box-sizing:border-box; }
+  textarea.formula.err { border-bottom:2px solid #da1e28; }
+  .help { font-size:12px; color:#525252; margin-top:4px; }
+  .errline { font-size:12px; color:#da1e28; margin-top:4px; }
+  .readback { background:#f4f4f4; padding:.75rem; margin-top:.75rem; font-size:14px; line-height:1.7; }
+  .readback .tok { background:#d0e2ff; color:#0043ce; border-radius:3px; padding:1px 5px; white-space:nowrap; }
+  .readback .fn { color:#6929c4; font-weight:600; }
+  .ac { position:absolute; background:#fff; box-shadow:0 2px 6px rgba(0,0,0,.3); width:320px; z-index:10; }
+  .ac div { padding:.5rem .75rem; cursor:pointer; font-size:14px; display:flex; gap:6px; } .ac div:hover, .ac div.hi { background:#e8e8e8; }
+  .ac .s { margin-left:auto; font-size:12px; color:#6f6f6f; }
+  .try { background:#f4f4f4; padding:1rem; }
+  .try h4 { margin:0 0 .25rem; font-size:14px; } .try .note { font-size:12px; color:#525252; margin-bottom:.75rem; }
+  .try .row { display:flex; align-items:center; gap:.5rem; margin-bottom:.5rem; font-size:14px; }
+  .try .row label { flex:1; } .try .row .input { width:110px; background:#fff; }
+  .result { background:#defbe6; border-left:3px solid #24a148; padding:.75rem 1rem; margin-top:.75rem; }
+  .result .v { font-size:28px; font-weight:300; } .result.err { background:#fff1f1; border-left-color:#da1e28; }
+  .outcome { border:1px solid #e0e0e0; margin-bottom:.75rem; }
+  .outcome .hd { display:flex; align-items:center; gap:.5rem; padding:.5rem .75rem; background:#f4f4f4; font-size:14px; font-weight:600; }
+  .outcome .hd .sp { flex:1; } .outcome .bd { padding:.75rem; }
+  .crow { display:grid; grid-template-columns:2fr 1.3fr 1.8fr auto; gap:.5rem; align-items:end; margin-bottom:.5rem; }
+  .chips { display:flex; flex-wrap:wrap; gap:4px; padding:6px; background:#f4f4f4; border-bottom:1px solid #8d8d8d; min-height:40px; align-items:center; box-sizing:border-box; }
+  .chip { background:#393939; color:#fff; border-radius:12px; padding:2px 6px 2px 10px; font-size:12px; display:inline-flex; gap:4px; align-items:center; }
+  .chip button { background:none; border:none; color:#fff; cursor:pointer; }
+  .then { display:flex; align-items:center; gap:.5rem; margin-top:.5rem; font-size:14px; }
+  .otherwise { border:2px solid #393939; padding:.75rem; display:flex; align-items:center; gap:.75rem; font-size:14px; }
+  .footer { display:flex; align-items:center; gap:.5rem; padding:1rem 1.25rem; position:sticky; bottom:0; background:#fff; border-top:1px solid #e0e0e0; }
+  .footer .hist { margin-left:auto; color:#0f62fe; font-size:14px; cursor:pointer; }
+  .toast { position:fixed; right:1.5rem; bottom:1.5rem; background:#393939; color:#fff; padding:1rem; width:380px; border-left:3px solid #42be65; font-size:14px; }
+  .toast .act { color:#78a9ff; cursor:pointer; margin-left:.5rem; }
+  .info { background:#edf5ff; border-left:3px solid #0043ce; padding:.75rem 1rem; font-size:14px; margin-bottom:1rem; display:flex; gap:1rem; }
+  .info a { color:#0f62fe; cursor:pointer; }
+  .sw { display:inline-flex; align-items:center; gap:8px; font-size:14px; cursor:pointer; background:none; border:none; font-family:inherit; padding:0; }
+  .status { display:inline-flex; height:24px; align-items:center; padding:0 8px; border-radius:12px; font-size:12px; }
+  .status.on { background:#a7f0ba; color:#0e6027; } .status.off { background:#e0e0e0; color:#525252; }
+  .overlay { position:fixed; inset:0; background:rgba(22,22,22,.5); display:flex; align-items:center; justify-content:center; z-index:50; }
+  .modal { background:#fff; width:560px; max-width:92vw; } .modal .mh { padding:1rem 1rem 0; } .modal .mh .k { font-size:12px; color:#525252; } .modal h2 { font-size:20px; font-weight:400; margin:.25rem 0 1rem; }
+  .modal .mb { padding:0 1rem 2rem; font-size:14px; line-height:1.5; } .modal .mf { display:grid; grid-template-columns:1fr 1fr; } .modal .mf .btn { height:64px; align-items:flex-start; padding-top:1rem; }
+  .btn.danger { background:#da1e28; color:#fff; }
+  .try .reads-as { margin:-1rem -1rem 1rem; }
+  .muted { color:#6f6f6f; font-style:italic; }
+  .reads { background:#f4f4f4; padding:.75rem 1rem; font-size:13px; } .reads .r { display:flex; gap:1rem; flex-wrap:wrap; padding:.35rem 0; border-bottom:1px solid #e0e0e0; } .reads .r:last-child { border:none; } .reads a { color:#0f62fe; margin-left:auto; }
+</style>
+</head>
+<body>
+<div class="banner">Visual Preview: Calculated Values v2 &nbsp;|&nbsp; Route: /MasterListsPage/calculatedValue &nbsp;|&nbsp; SideNav: Admin › Resources › Test Catalog › Calculated Values &nbsp;|&nbsp; Not a live application. Try it runs on the server in OpenELIS; this preview imitates it.</div>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useRef, useMemo } = React;
+
+// ---------- Inputs that can appear in formulas ----------
+const INPUTS = [
+  { key:'Creatinine', label:'Creatinine', unit:'mg/dL', normal:'0.6 to 1.2 mg/dL (F 0.5 to 1.1)', sample:'Serum', sample2:'Serum' },
+  { key:'Age', label:'Patient age', unit:'years', patient:true },
+  { key:'Sex', label:'Patient sex', unit:'', patient:true, sex:true },
+  { key:'Weight', label:'Weight', unit:'kg', q:'Order', askedBy:null },
+  { key:'Height', label:'Height', unit:'cm', q:'Patient', askedBy:'any test (patient screen)' },
+  { key:'TotalCholesterol', label:'Total cholesterol', unit:'mmol/L', normal:'below 5.2 mmol/L', sample:'Serum' },
+  { key:'HDL', label:'HDL cholesterol', unit:'mmol/L', normal:'above 1.0 mmol/L', sample:'Serum' },
+  { key:'Triglycerides', label:'Triglycerides', unit:'mmol/L', normal:'below 1.7 mmol/L', sample:'Serum' },
+  { key:'Albumin', label:'Albumin', unit:'g/L', normal:'35 to 50 g/L', sample:'Serum' },
+  { key:'TotalProtein', label:'Total protein', unit:'g/L', normal:'60 to 80 g/L', sample:'Serum' },
+  { key:'Calcium', label:'Calcium', unit:'mmol/L', normal:'2.15 to 2.55 mmol/L', sample:'Serum' },
+  { key:'Sodium', label:'Sodium', unit:'mmol/L', normal:'135 to 145 mmol/L', sample:'Serum' },
+  { key:'Chloride', label:'Chloride', unit:'mmol/L', normal:'98 to 107 mmol/L', sample:'Serum' },
+  { key:'Bicarbonate', label:'Bicarbonate', unit:'mmol/L', normal:'22 to 29 mmol/L', sample:'Serum' },
+];
+const FUNCS = ['min','max','if'];
+const inp = k => INPUTS.find(i=>i.key===k);
+
+// ---------- Tiny formula engine (stands in for the server engine, N-7) ----------
+function tokenize(s){
+  const out=[]; let i=0;
+  while(i<s.length){ const c=s[i];
+    if(/\s/.test(c)){ i++; continue; }
+    if(c==='@'){ let j=i+1; while(j<s.length && /[A-Za-z0-9_]/.test(s[j])) j++; out.push({t:'var', v:s.slice(i+1,j), pos:i}); i=j; continue; }
+    if(/[0-9.]/.test(c)){ let j=i; while(j<s.length && /[0-9.]/.test(s[j])) j++; out.push({t:'num', v:parseFloat(s.slice(i,j)), pos:i}); i=j; continue; }
+    if(/[A-Za-z]/.test(c)){ let j=i; while(j<s.length && /[A-Za-z]/.test(s[j])) j++; out.push({t:'word', v:s.slice(i,j), pos:i}); i=j; continue; }
+    const two=s.slice(i,i+2); if(['>=','<=','!='].includes(two)){ out.push({t:'op',v:two,pos:i}); i+=2; continue; }
+    if('+-*/^(),=<>'.includes(c)){ out.push({t:'op',v:c,pos:i}); i++; continue; }
+    throw {msg:`"${c}" is not allowed in a formula (character ${i+1}).`, pos:i};
+  } return out;
+}
+function parse(src){
+  const T=tokenize(src); let p=0; const opens=[];
+  const peek=()=>T[p], next=()=>T[p++];
+  const expect=v=>{ const t=next(); if(!t||t.v!==v) throw {msg: v===')' ? `Bracket opened at character ${(opens[opens.length-1]??0)+1} is never closed.` : `Expected "${v}" at character ${t? t.pos+1 : src.length+1}.`}; return t; };
+  function orE(){ let l=andE(); while(peek()&&peek().t==='word'&&peek().v==='or'){ next(); const r=andE(); const L=l; l=e=>L(e)||r(e);} return l; }
+  function andE(){ let l=cmp(); while(peek()&&peek().t==='word'&&peek().v==='and'){ next(); const r=cmp(); const L=l; l=e=>L(e)&&r(e);} return l; }
+  function cmp(){ let l=add(); const t=peek(); if(t&&t.t==='op'&&['=','!=','>','<','>=','<='].includes(t.v)){ next(); const r=add(); const L=l, o=t.v;
+      return e=>{ const a=L(e), b=r(e); return o==='='?a===b: o==='!='?a!==b: o==='>'?a>b: o==='<'?a<b: o==='>='?a>=b: a<=b; }; } return l; }
+  function add(){ let l=mul(); while(peek()&&peek().t==='op'&&'+-'.includes(peek().v)){ const o=next().v; const r=mul(); const L=l; l= o==='+'? e=>L(e)+r(e) : e=>L(e)-r(e);} return l; }
+  function mul(){ let l=pow(); while(peek()&&peek().t==='op'&&'*/'.includes(peek().v)){ const o=next().v; const r=pow(); const L=l; l= o==='*'? e=>L(e)*r(e) : e=>{ const d=r(e); if(d===0) throw {msg:'it divides by zero', run:true}; return L(e)/d; }; } return l; }
+  function pow(){ const b=unary(); if(peek()&&peek().v==='^'){ next(); const x=pow(); return e=>Math.pow(b(e), x(e)); } return b; }
+  function unary(){ if(peek()&&peek().v==='-'){ next(); const u=unary(); return e=>-u(e); } return prim(); }
+  function prim(){ const t=next(); if(!t) throw {msg:'The formula ends too early.'};
+    if(t.t==='num') return ()=>t.v;
+    if(t.t==='var'){ const i=inp(t.v); if(!i) throw {msg:`"@${t.v}" is not a test, component or function.`, pos:t.pos}; return e=>e[t.v]; }
+    if(t.t==='word'){
+      if(['Female','Male','Unknown'].includes(t.v)) return ()=>t.v;
+      if(FUNCS.includes(t.v)){ opens.push(peek()?.pos??t.pos); expect('('); const args=[orE()]; while(peek()&&peek().v===','){ next(); args.push(orE()); } expect(')'); opens.pop();
+        if(t.v==='if'){ if(args.length!==3) throw {msg:'if needs three parts: if(condition, then, otherwise).'}; return e=> args[0](e)? args[1](e) : args[2](e); }
+        return e=> Math[t.v](...args.map(a=>a(e))); }
+      throw {msg:`"${t.v}" is not a test, component or function.`, pos:t.pos}; }
+    if(t.v==='('){ opens.push(t.pos); const x=orE(); expect(')'); opens.pop(); return x; }
+    throw {msg:`Unexpected "${t.v}" at character ${t.pos+1}.`};
+  }
+  const f=orE(); if(p<T.length) throw {msg:`Unexpected "${T[p].v}" at character ${T[p].pos+1}.`}; return {f, T};
+}
+function parseAst(src){
+  const T=tokenize(src); let p=0; const opens=[];
+  const peek=()=>T[p], next=()=>T[p++];
+  const expect=v=>{ const t=next(); if(!t||t.v!==v) throw {msg: v===')' ? `Bracket opened at character ${(opens[opens.length-1]??0)+1} is never closed.` : `Expected "${v}" at character ${t? t.pos+1 : src.length+1}.`}; };
+  function orE(){ let l=andE(); while(peek()&&peek().t==='word'&&peek().v==='or'){ next(); l={t:'or',a:l,b:andE()}; } return l; }
+  function andE(){ let l=cmp(); while(peek()&&peek().t==='word'&&peek().v==='and'){ next(); l={t:'and',a:l,b:cmp()}; } return l; }
+  function cmp(){ const l=add(); const t=peek(); if(t&&t.t==='op'&&['=','!=','>','<','>=','<='].includes(t.v)){ next(); return {t:'cmp',op:t.v,a:l,b:add()}; } return l; }
+  function add(){ let l=mul(); while(peek()&&peek().t==='op'&&'+-'.includes(peek().v)){ const o=next().v; l={t:'op',op:o,a:l,b:mul()}; } return l; }
+  function mul(){ let l=pw(); while(peek()&&peek().t==='op'&&'*/'.includes(peek().v)){ const o=next().v; l={t:'op',op:o,a:l,b:pw()}; } return l; }
+  function pw(){ const b=un(); if(peek()&&peek().v==='^'){ next(); return {t:'op',op:'^',a:b,b:pw()}; } return b; }
+  function un(){ if(peek()&&peek().v==='-'){ next(); const u=un(); return u.t==='num'? {t:'num',v:-u.v} : {t:'op',op:'*',a:{t:'num',v:-1},b:u}; } return prim(); }
+  function prim(){ const t=next(); if(!t) throw {msg:'The formula ends too early.'};
+    if(t.t==='num') return {t:'num',v:t.v};
+    if(t.t==='var'){ if(!inp(t.v)) throw {msg:`"@${t.v}" is not a test, component, question or function.`}; return {t:'in',k:t.v}; }
+    if(t.t==='word'){
+      if(['Female','Male','Unknown'].includes(t.v)) return {t:'lit',v:t.v};
+      if(FUNCS.includes(t.v)){ opens.push(peek()?.pos??t.pos); expect('('); const args=[orE()]; while(peek()&&peek().v===','){ next(); args.push(orE()); } expect(')'); opens.pop();
+        if(t.v==='if'){ if(args.length!==3) throw {msg:'if needs three parts: if(condition, then, otherwise).'}; return {t:'if',c:args[0],a:args[1],b:args[2]}; }
+        return {t:t.v, items:args}; }
+      throw {msg:`"${t.v}" is not a test, component, question or function.`}; }
+    if(t.v==='('){ opens.push(t.pos); const x=orE(); expect(')'); opens.pop(); return x; }
+    throw {msg:`Unexpected "${t.v}" at character ${t.pos+1}.`};
+  }
+  const f=orE(); if(p<T.length) throw {msg:`Unexpected "${T[p].v}" at character ${T[p].pos+1}.`}; return f;
+}
+function evalAst(n,e){
+  if(!n) throw {msg:'a part of the formula is still empty'};
+  switch(n.t){
+    case 'num': return n.v; case 'lit': return n.v;
+    case 'in': { const v=e[n.k]; if(v===undefined||v===''||(typeof v==='number'&&isNaN(v))) throw {msg: inp(n.k).sex? "the patient's sex is not recorded" : inp(n.k).label+' was not answered'}; return v; }
+    case 'op': { const a=evalAst(n.a,e), b=evalAst(n.b,e); if(n.op==='/'&&b===0) throw {msg:'it divides by zero'}; return n.op==='+'?a+b:n.op==='-'?a-b:n.op==='*'?a*b:n.op==='/'?a/b:Math.pow(a,b); }
+    case 'min': return Math.min(...n.items.map(x=>evalAst(x,e)));
+    case 'max': return Math.max(...n.items.map(x=>evalAst(x,e)));
+    case 'if': return evalAst(n.c,e)? evalAst(n.a,e) : evalAst(n.b,e);
+    case 'and': return evalAst(n.a,e)&&evalAst(n.b,e);
+    case 'or': return evalAst(n.a,e)||evalAst(n.b,e);
+    case 'cmp': { const a=evalAst(n.a,e), b=evalAst(n.b,e); return n.op==='='?a===b:n.op==='!='?a!==b:n.op==='>'?a>b:n.op==='<'?a<b:n.op==='>='?a>=b:a<=b; }
+  } }
+const PREC={'+':1,'-':1,'*':2,'/':2,'^':3};
+function toText(n,parent){
+  if(!n) return '?';
+  switch(n.t){
+    case 'num': return String(n.v); case 'lit': return n.v; case 'in': return '@'+n.k;
+    case 'op': { const s=toText(n.a,n.op)+' '+n.op+' '+toText(n.b,n.op); return parent && PREC[parent]!==undefined && PREC[parent]>=PREC[n.op] && !(parent===n.op&&(n.op==='+'||n.op==='*')) ? '('+s+')' : s; }
+    case 'min': case 'max': return n.t+'('+n.items.map(x=>toText(x)).join(', ')+')';
+    case 'if': return 'if('+toText(n.c)+', '+toText(n.a)+', '+toText(n.b)+')';
+    case 'and': case 'or': return toText(n.a)+' '+n.t+' '+toText(n.b);
+    case 'cmp': return toText(n.a)+' '+n.op+' '+toText(n.b);
+  } }
+function astVars(n,acc=new Set()){ if(!n) return acc; if(n.t==='in') acc.add(n.k); ['a','b','c'].forEach(k=>n[k]&&astVars(n[k],acc)); (n.items||[]).forEach(x=>astVars(x,acc)); return acc; }
+function astComplete(n){ if(!n) return false; if(['num','lit','in'].includes(n.t)) return true; if(n.items) return n.items.every(astComplete); return ['a','b'].every(k=>astComplete(n[k])) && (n.t!=='if'||astComplete(n.c)); }
+
+function usedVars(src){ try{ return [...new Set(tokenize(src).filter(t=>t.t==='var').map(t=>t.v))].filter(inp); }catch(e){ return []; } }
+
+const EGFR = '142 * min(@Creatinine / if(@Sex = Female, 0.7, 0.9), 1) ^ if(@Sex = Female, -0.241, -0.302)\n  * max(@Creatinine / if(@Sex = Female, 0.7, 0.9), 1) ^ -1.200\n  * 0.9938 ^ @Age * if(@Sex = Female, 1.012, 1)';
+
+// ---------- Coded outcomes (Ebola PCR) ----------
+const PCR = { name:'Ebola PCR', comps:{ call:{label:'Target call', answers:['Detected','Not detected']}, ic:{label:'Internal control', answers:['IC present','IC absent']}, ct:{label:'Ct', unit:'cycles', numeric:true} }, interp:['Positive','Negative','Invalid'] };
+
+const RULES0 = [
+  { id:1, name:'eGFR (CKD-EPI 2021)', active:true, kind:'number', dest:'eGFR', unit:'mL/min/1.73m²', sample:'Serum', formula:EGFR, flags:{low:60, label:'Low (below 60)'} },
+  { id:8, name:'Creatinine clearance (Cockcroft-Gault)', active:true, kind:'number', dest:'Creatinine clearance (estimated)', unit:'mL/min', sample:'Serum', formula:'(140 - @Age) * @Weight / (72 * @Creatinine) * if(@Sex = Female, 0.85, 1)' },
+  { id:2, name:'LDL cholesterol (Friedewald)', active:true, kind:'number', dest:'LDL cholesterol (calculated)', unit:'mmol/L', sample:'Serum', formula:'@TotalCholesterol - @HDL - @Triglycerides / 2.2' },
+  { id:3, name:'Albumin / globulin ratio', active:true, kind:'number', dest:'A/G ratio', unit:'', sample:'Serum', formula:'@Albumin / (@TotalProtein - @Albumin)' },
+  { id:4, name:'Anion gap', active:true, kind:'number', dest:'Anion gap', unit:'mmol/L', sample:'Serum', formula:'@Sodium - (@Chloride + @Bicarbonate)' },
+  { id:5, name:'Corrected calcium', active:true, kind:'number', dest:'Calcium (albumin corrected)', unit:'mmol/L', sample:'Serum', formula:'@Calcium + 0.02 * (40 - @Albumin)' },
+  { id:6, name:'Ebola PCR interpretation', active:true, kind:'answer', dest:'Ebola PCR › Interpretation', sample:'Whole blood (EDTA)', merged:true,
+    outcomes:[ { all:true, conds:[{c:'call', q:'anyOf', vals:['Detected']}, {c:'ic', q:'anyOf', vals:['IC present']}], ans:'Positive' },
+               { all:true, conds:[{c:'call', q:'anyOf', vals:['Not detected']}, {c:'ic', q:'anyOf', vals:['IC present']}], ans:'Negative' },
+               { all:true, conds:[{c:'call', q:'anyOf', vals:['Detected']}, {c:'ct', q:'gt', v1:'38'}], ans:'Invalid' } ],
+    otherwise:'Invalid' },
+  { id:7, name:'Ebola PCR: Negative', active:false, kind:'answer', dest:'Ebola PCR › Interpretation', sample:'Whole blood (EDTA)', mergedInto:'Ebola PCR interpretation',
+    outcomes:[ { all:true, conds:[{c:'call', q:'anyOf', vals:['Not detected']}, {c:'ic', q:'anyOf', vals:['IC present']}], ans:'Negative' } ], otherwise:'' },
+];
+
+// ---------- Rendering helpers ----------
+function Readback({src}){
+  let T; try{ T=tokenize(src); }catch(e){ return <span className="muted">Fix the formula to see it read back.</span>; }
+  return <span>{T.map((t,i)=>{
+    if(t.t==='var'){ const x=inp(t.v); return <span key={i}> <span className="tok">{x? x.label+(x.unit&&!x.patient?' ('+x.unit+')':'') : '@'+t.v}</span> </span>; }
+    if(t.t==='word') return <span key={i} className={FUNCS.includes(t.v)?'fn':''}> {t.v==='and'||t.v==='or'?t.v:t.v} </span>;
+    if(t.t==='op') return <span key={i}>{{'*':' × ','/':' ÷ ','-':' − ','+':' + ','^':'^',',':', '}[t.v]??t.v}</span>;
+    return <span key={i}>{t.v}</span>; })}</span>;
+}
+const condText = cd => { const c=PCR.comps[cd.c]; if(c.numeric) return <><b>{c.label}</b> is greater than {cd.v1} {c.unit}</>; return <><b>{c.label}</b> {cd.q==='noneOf'?'is not':'is'} {cd.vals.join(' or ')}</>; };
+function RuleSentence({r}){
+  if(r.kind==='number') return <span>Write <b>{r.dest}</b> = <Readback src={r.formula}/>.</span>;
+  return <span>{r.outcomes.map((o,i)=> <span key={i}>{i>0?'; when ':'When '}{o.conds.map((cd,j)=> <span key={j}>{j>0?(o.all?' and ':' or '):''}{condText(cd)}</span>)}, write {o.ans}</span>)}; otherwise {r.otherwise? 'write '+r.otherwise : 'leave it for the technician'}.</span>;
+}
+function MultiSelect({options, value, onChange, placeholder}){
+  const left=options.filter(o=>!value.includes(o));
+  return <div className="chips">{value.map(v=> <span key={v} className="chip">{v}<button aria-label={'Remove '+v} onClick={()=>onChange(value.filter(x=>x!==v))}>×</button></span>)}
+    {left.length>0 && <select className="input" style={{height:28, background:'transparent', border:'none', flex:1, minWidth:110}} value="" onChange={e=>e.target.value&&onChange([...value,e.target.value])}><option value="">{value.length?'Add…':placeholder}</option>{left.map(o=> <option key={o}>{o}</option>)}</select>}</div>;
+}
+
+// ---------- Formula editor ----------
+const OPS=[['+','Add'],['-','Subtract'],['*','Multiply'],['/','Divide by'],['^','To the power of']];
+const BLOCKBG=['#ffffff','#f4f4f4'];
+function Slot({node, onChange, depth}){
+  const [choosing,setChoosing]=useState(false);
+  if(!node) return <select className="input" style={{background:'#fff', border:'1px dashed #8d8d8d', minWidth:160}} value="" onChange={e=>{ const v=e.target.value; if(!v) return;
+      if(v.startsWith('in:')) onChange({t:'in',k:v.slice(3)}); else if(v==='num') onChange({t:'num',v:0}); else if(v==='op') onChange({t:'op',op:'*',a:null,b:null}); else if(v==='min'||v==='max') onChange({t:v,items:[null,null]}); else if(v==='if') onChange({t:'if',c:{t:'cmp',op:'=',a:{t:'in',k:'Sex'},b:{t:'lit',v:'Female'}},a:null,b:null}); }}>
+    <option value="">Choose…</option>
+    <optgroup label="Test result">{INPUTS.filter(i=>!i.patient&&!i.q).map(i=> <option key={i.key} value={'in:'+i.key}>{i.label} ({i.unit})</option>)}</optgroup>
+    <optgroup label="Patient and order information">{INPUTS.filter(i=>(i.patient&&!i.sex)||i.q).map(i=> <option key={i.key} value={'in:'+i.key}>{i.label}{i.unit?' ('+i.unit+')':''}{i.q?' · '+i.q:''}</option>)}</optgroup>
+    <optgroup label="Build"><option value="num">Number</option><option value="op">Calculation (add, subtract, multiply, divide, power)</option><option value="min">Smallest of</option><option value="max">Largest of</option><option value="if">If</option></optgroup>
+  </select>;
+  return <Block node={node} onChange={onChange} depth={depth}/>;
+}
+function Wrap({node,onChange}){
+  return <select className="input" style={{height:28, fontSize:12, background:'transparent', border:'none', color:'#0f62fe'}} value="" onChange={e=>{ const v=e.target.value; if(!v) return;
+    if(v==='op') onChange({t:'op',op:'*',a:node,b:null}); else if(v==='min'||v==='max') onChange({t:v,items:[node,null]}); else onChange({t:'if',c:{t:'cmp',op:'=',a:{t:'in',k:'Sex'},b:{t:'lit',v:'Female'}},a:node,b:null}); }}>
+    <option value="">Wrap in…</option><option value="op">Calculation</option><option value="min">Smallest of</option><option value="max">Largest of</option><option value="if">If</option></select>;
+}
+function CondEdit({c,onChange}){
+  // condition: cmp on an input; keep to one comparison for the preview
+  const k=c.a&&c.a.k; const isSex=k==='Sex';
+  return <div style={{display:'flex', gap:6, alignItems:'center', flexWrap:'wrap'}}>
+    <select className="input" style={{background:'#fff'}} value={k} onChange={e=>{ const nk=e.target.value; onChange(nk==='Sex'? {t:'cmp',op:'=',a:{t:'in',k:'Sex'},b:{t:'lit',v:'Female'}} : {t:'cmp',op:'>',a:{t:'in',k:nk},b:{t:'num',v:0}}); }}>
+      <option value="Sex">Patient sex</option>{INPUTS.filter(i=>!i.sex).map(i=> <option key={i.key} value={i.key}>{i.label}</option>)}</select>
+    {isSex ? <><span>is</span><select className="input" style={{background:'#fff'}} value={c.b.v} onChange={e=>onChange({...c, b:{t:'lit',v:e.target.value}})}><option>Female</option><option>Male</option><option>Unknown</option></select></>
+      : <><select className="input" style={{background:'#fff'}} value={c.op} onChange={e=>onChange({...c, op:e.target.value})}>{[['>','is greater than'],['>=','is at least'],['<','is less than'],['<=','is at most'],['=','is equal to']].map(([o,l])=> <option key={o} value={o}>{l}</option>)}</select>
+        <input className="input" style={{width:80, background:'#fff'}} value={c.b.v} onChange={e=>onChange({...c, b:{t:'num',v:parseFloat(e.target.value)||0}})}/><span className="mono">{inp(k)?.unit}</span></>}
+  </div>;
+}
+function Block({node,onChange,depth}){
+  const bg=BLOCKBG[depth%2]; const head=(label,extra)=> <div style={{display:'flex', alignItems:'center', gap:6, marginBottom:6}}><b style={{fontSize:13}}>{label}</b>{extra}<span style={{flex:1}}/><Wrap node={node} onChange={onChange}/><button className="btn ghost sm" style={{height:28}} onClick={()=>onChange(null)}>Remove</button></div>;
+  const box={border:'1px solid #c6c6c6', borderLeft:'3px solid #8a3ffc', background:bg, padding:'.5rem .75rem', margin:'4px 0'};
+  if(node.t==='num') return <div style={{display:'inline-flex', alignItems:'center', gap:6, margin:'4px 0'}}><input className="input" style={{width:100, background:'#fff'}} value={node.v} onChange={e=>onChange({...node, v: e.target.value===''||e.target.value==='-'? e.target.value : parseFloat(e.target.value)})}/><span className="mono">number</span><Wrap node={node} onChange={onChange}/><button className="btn ghost sm" style={{height:28}} onClick={()=>onChange(null)}>Remove</button></div>;
+  if(node.t==='in'){ const i=inp(node.k); return <div style={{display:'inline-flex', alignItems:'center', gap:6, margin:'4px 0'}}><span className={'tag '+(i.patient?'purple':i.q?'teal':'blue')}>{i.patient?'Patient':i.q?i.q:'Result'}</span><b>{i.label}</b><span className="mono">{i.unit}</span><Wrap node={node} onChange={onChange}/><button className="btn ghost sm" style={{height:28}} onClick={()=>onChange(null)}>Remove</button></div>; }
+  if(node.t==='op' && (node.op==='*'||node.op==='+')){
+    const flat=[]; (function walk(n){ if(n && n.t==='op' && n.op===node.op){ walk(n.a); walk(n.b); } else flat.push(n); })(node);
+    const rebuild=items=>{ const it=items.length? items : [null,null]; return it.slice(1).reduce((acc,x)=>({t:'op',op:node.op,a:acc,b:x}), it[0]); };
+    return <div style={box}>{head(node.op==='*'?'Multiply together':'Add together', <select className="input" style={{height:28, fontSize:12, background:'#fff'}} value={node.op} onChange={e=>onChange({t:'op',op:e.target.value,a:node.a,b:node.b})}>{OPS.map(([o,l])=> <option key={o} value={o}>{l}</option>)}</select>)}
+      {flat.map((x,i)=> <div key={i}><Slot node={x} depth={depth+1} onChange={v=>onChange(rebuild(flat.map((y,j)=>j===i?v:y)))}/></div>)}
+      <button className="btn ghost sm" onClick={()=>onChange(rebuild([...flat,null]))}>+ Add another</button></div>;
+  }
+  if(node.t==='op') return <div style={box}>{head(({'-':'Subtract','/':'Divide','^':'Power'})[node.op])}<Slot node={node.a} depth={depth+1} onChange={a=>onChange({...node,a})}/>
+    <div style={{margin:'4px 0'}}><select className="input" style={{background:'#fff', height:32}} value={node.op} onChange={e=>onChange({...node, op:e.target.value})}>{OPS.map(([o,l])=> <option key={o} value={o}>{l}</option>)}</select></div>
+    <Slot node={node.b} depth={depth+1} onChange={b=>onChange({...node,b})}/></div>;
+  if(node.t==='min'||node.t==='max') return <div style={box}>{head(node.t==='min'?'Smallest of':'Largest of')}{node.items.map((x,i)=> <div key={i}><Slot node={x} depth={depth+1} onChange={v=>onChange({...node, items:node.items.map((y,j)=>j===i?v:y)})}/></div>)}<button className="btn ghost sm" onClick={()=>onChange({...node, items:[...node.items,null]})}>+ Add another</button></div>;
+  if(node.t==='if') return <div style={box}>{head('If')}<CondEdit c={node.c} onChange={c=>onChange({...node,c})}/>
+    <div style={{marginTop:6, fontSize:13}}><b>Then</b></div><Slot node={node.a} depth={depth+1} onChange={a=>onChange({...node,a})}/>
+    <div style={{marginTop:6, fontSize:13}}><b>Otherwise</b></div><Slot node={node.b} depth={depth+1} onChange={b=>onChange({...node,b})}/></div>;
+  return <div className="mono">{toText(node)}</div>;
+}
+
+function FormulaEditor({r, setR}){
+  const ta=useRef(); const [ac,setAc]=useState(null); const [mode,setMode]=useState('builder');
+  const [vals,setVals]=useState({Creatinine:'1.2', Age:'60', Sex:'Female', Weight:'58', Height:'160', TotalCholesterol:'5.6', HDL:'1.1', Triglycerides:'1.8', Albumin:'32', TotalProtein:'70', Calcium:'2.10', Sodium:'140', Chloride:'104', Bicarbonate:'24'});
+  const [out,setOut]=useState(null);
+  const [ast,setAst]=useState(()=>{ try{ return parseAst(r.formula); }catch(e){ return null; } });
+  let err=null; if(mode==='text'){ try{ parseAst(r.formula); }catch(e){ err=e.msg; } }
+  const vars=[...astVars(mode==='text'? (err? null : parseAst(r.formula)) : ast)].filter(inp);
+  function setAstAndText(a){ setAst(a); setR({...r, formula: a? toText(a) : ''}); setOut(null); }
+  function onText(e){ const v=e.target.value, pos=e.target.selectionStart; setR({...r, formula:v}); setOut(null); const m=v.slice(0,pos).match(/@([A-Za-z]*)$/); setAc(m? {q:m[1].toLowerCase(), start:pos-m[0].length, end:pos} : null); }
+  function pick(k){ const v=r.formula.slice(0,ac.start)+'@'+k+r.formula.slice(ac.end); setR({...r, formula:v}); setAc(null); setTimeout(()=>ta.current.focus(),0); }
+  function toBuilder(){ try{ setAst(parseAst(r.formula)); setMode('builder'); }catch(e){} }
+  function calc(){ try{ const a = mode==='text'? parseAst(r.formula) : ast; if(!astComplete(a)) throw {msg:'a part of the formula is still empty'}; const env={}; vars.forEach(k=>{ const i=inp(k); env[k]= i.sex? (vals[k]==='Unknown'?undefined:vals[k]) : (vals[k]===''? undefined : parseFloat(vals[k])); }); const v=evalAst(a,env); if(!isFinite(v)) throw {msg:'the number is too large to store'}; setOut({v}); }catch(e){ setOut({err:e.msg}); } }
+  const matches = ac? INPUTS.filter(i=>i.label.toLowerCase().includes(ac.q)||i.key.toLowerCase().includes(ac.q)) : [];
+  const questionVars = vars.filter(k=>inp(k).q);
+  return <div className="two">
+    <div>
+      <div style={{display:'flex', alignItems:'center', marginBottom:6}}><span className="mono" style={{flex:1}}>Formula</span>
+        {mode==='builder' ? <button className="btn ghost sm" onClick={()=>setMode('text')}>Type the formula instead</button>
+          : <button className="btn ghost sm" disabled={!!err} onClick={toBuilder}>{err? 'Fix the formula to see it in the builder' : 'Use the builder'}</button>}</div>
+      {mode==='builder' && <div style={{background:'#f4f4f4', padding:'.75rem'}}><div style={{fontSize:13, marginBottom:4}}><b>{r.dest}</b> =</div><Slot node={ast} depth={0} onChange={setAstAndText}/></div>}
+      {mode==='text' && <div className="field" style={{position:'relative'}}>
+        <textarea ref={ta} className={'formula'+(err?' err':'')} value={r.formula} onChange={onText} onKeyDown={e=>{ if(e.key==='Escape') setAc(null); if(ac&&(e.key==='Enter'||e.key==='Tab')&&matches[0]){ e.preventDefault(); pick(matches[0].key);} }} spellCheck={false} />
+        {ac && matches.length>0 && <div className="ac" role="listbox">{matches.map((m,i)=> <div key={m.key} className={i===0?'hi':''} onMouseDown={e=>{e.preventDefault();pick(m.key);}}><span className={'tag '+(m.patient?'purple':m.q?'teal':'blue')}>{m.patient?'Patient':m.q?m.q:'Result'}</span>{m.label}<span className="s">{m.unit}</span></div>)}</div>}
+        <div className="help">Type @ to insert a test, a component, a patient or order value. Functions: min, max, if. Operators: + − * / ^, = != &gt; &gt;= &lt; &lt;=, and, or.</div>
+        {err && <div className="errline" role="alert">{err}</div>}</div>}
+      <div className="readback" aria-live="polite"><div className="mono" style={{marginBottom:4}}>Reads as</div><Readback src={r.formula}/></div>
+      <div style={{marginTop:'1rem'}}><div className="mono" style={{marginBottom:4}}>What this rule reads</div>
+        <div className="reads">{vars.filter(k=>!inp(k).patient&&!inp(k).q).map(k=> <div key={k} className="r"><b>{inp(k).label}</b><span>Unit: {inp(k).unit}</span><span>Normal range: {inp(k).normal}</span><a href="#" onClick={e=>e.preventDefault()}>Open in Test Catalog ↗</a></div>)}
+          {vars.some(k=>inp(k).patient) && <div className="r"><b>Patient</b><span>{vars.filter(k=>inp(k).patient).map(k=>inp(k).label).join(', ')} from the patient record. If one is not recorded, the rule writes nothing.</span></div>}
+          {questionVars.map(k=>{ const i=inp(k); return <div key={k} className="r"><b>{i.label} ({i.unit})</b><span>{i.q} question</span>
+            {i.askedBy? <span>Asked when {i.askedBy} is ordered (required)</span> : <><span style={{color:'#8e6a00'}}>No test asks this, so the rule will usually have nothing to work with.</span><a href="#" onClick={e=>e.preventDefault()}>Ask it when {r.dest} is ordered ↗</a></>}</div>; })}</div></div>
+    </div>
+    <div className="try"><div className="reads-as" aria-live="polite"><span className="lbl">Example · This rule reads</span><RuleSentence r={r}/></div><h4>Try it</h4><div className="note">Nothing is saved or written to any result. Leave a field empty to see what happens when it was not recorded.</div>
+      {vars.map(k=> <div key={k} className="row"><label>{inp(k).label}</label>{inp(k).sex? <select className="input" value={vals[k]} onChange={e=>setVals({...vals,[k]:e.target.value})}><option>Female</option><option>Male</option><option>Unknown</option></select> : <><input className="input" inputMode="decimal" value={vals[k]??''} onChange={e=>setVals({...vals,[k]:e.target.value})}/><span className="mono" style={{width:54}}>{inp(k).unit}</span></>}</div>)}
+      <button className="btn tertiary sm" disabled={mode==='text'&&!!err} onClick={calc}>Calculate</button>
+      {out && !out.err && <div className="result" aria-live="polite"><div className="mono">{r.dest}</div><div className="v">{out.v.toFixed(1)} <span style={{fontSize:14}}>{r.unit}</span></div>
+        {r.flags && out.v < r.flags.low && <span className="tag" style={{background:'#ffd7d9', color:'#a2191f'}}>{r.flags.label}</span>}
+        <div className="help">Shown to 1 decimal place here; the stored value is not rounded.</div></div>}
+      {out && out.err && <div className="result err">Writes nothing: {out.err}.</div>}
+    </div>
+  </div>;
+}
+
+// ---------- Outcomes editor ----------
+function OutcomesEditor({r, setR}){
+  const [tv,setTv]=useState({call:'Detected', ic:'IC absent', ct:'30'}); const [res,setRes]=useState(null);
+  const setO=(i,o)=>setR({...r, outcomes:r.outcomes.map((x,j)=>j===i?o:x)});
+  const move=(i,d)=>{ const o=[...r.outcomes]; const [x]=o.splice(i,1); o.splice(i+d,0,x); setR({...r, outcomes:o}); };
+  function check(){ const hit = r.outcomes.findIndex(o=>{ const t=o.conds.map(cd=>{ const c=PCR.comps[cd.c]; if(c.numeric) return parseFloat(tv[cd.c]) > parseFloat(cd.v1); const m=cd.vals.includes(tv[cd.c]); return cd.q==='noneOf'? !m : m; }); return o.all? t.every(Boolean) : t.some(Boolean); });
+    setRes(hit>=0? {label:`Outcome ${hit+1}: ${r.outcomes[hit].ans}`} : {label: r.otherwise? `Otherwise: ${r.otherwise}` : 'Otherwise: left empty for the technician'}); }
+  return <div className="two"><div>
+    <div style={{marginBottom:'.75rem', fontSize:14}}>Writes one of: {PCR.interp.map(a=> <span key={a} className="tag green">{a}</span>)}</div>
+    <h3 style={{fontSize:14, margin:'0 0 .25rem'}}>Outcomes</h3><div className="help" style={{marginBottom:'.75rem'}}>Checked from the top. The first match writes its answer.</div>
+    {r.outcomes.map((o,i)=> <div className="outcome" key={i}>
+      <div className="hd">Outcome {i+1}<span className="sp"/><button className="btn ghost sm" disabled={i===0} onClick={()=>move(i,-1)}>Move up</button><button className="btn ghost sm" disabled={i===r.outcomes.length-1} onClick={()=>move(i,1)}>Move down</button><button className="btn ghost sm" onClick={()=>setR({...r, outcomes:r.outcomes.filter((_,j)=>j!==i)})}>Remove</button></div>
+      <div className="bd">
+        <select className="input" style={{marginBottom:'.5rem'}} value={o.all?'all':'any'} onChange={e=>setO(i,{...o, all:e.target.value==='all'})}><option value="all">When all of these are true</option><option value="any">When any of these is true</option></select>
+        {o.conds.map((cd,j)=>{ const c=PCR.comps[cd.c]; const setC=v=>setO(i,{...o, conds:o.conds.map((x,k)=>k===j?v:x)});
+          return <div className="crow" key={j}>
+            <div className="field"><label>Input</label><select className="input" style={{width:'100%'}} value={cd.c} onChange={e=>setC(PCR.comps[e.target.value].numeric? {c:e.target.value, q:'gt', v1:''} : {c:e.target.value, q:'anyOf', vals:[]})}>{Object.entries(PCR.comps).map(([k,v])=> <option key={k} value={k}>Ebola PCR › {v.label}</option>)}</select></div>
+            <div className="field"><label>Question</label><select className="input" style={{width:'100%'}} value={cd.q} onChange={e=>setC({...cd, q:e.target.value})}>{c.numeric? <><option value="gt">is greater than</option><option value="lt">is less than</option></> : <><option value="anyOf">is any of</option><option value="noneOf">is none of</option></>}</select></div>
+            <div className="field"><label>Value</label>{c.numeric? <div style={{display:'flex',gap:6,alignItems:'center'}}><input className="input" style={{width:'100%'}} value={cd.v1} onChange={e=>setC({...cd, v1:e.target.value})}/><span className="mono">{c.unit}</span></div> : <MultiSelect options={c.answers} value={cd.vals} onChange={vals=>setC({...cd, vals})} placeholder="Choose answers"/>}</div>
+            <button className="btn ghost sm" onClick={()=>setO(i,{...o, conds:o.conds.filter((_,k)=>k!==j)})}>Remove</button></div>; })}
+        <button className="btn ghost sm" onClick={()=>setO(i,{...o, conds:[...o.conds, {c:'call', q:'anyOf', vals:[]}]})}>+ Add condition</button>
+        <div className="then"><b>Then write</b><select className="input" value={o.ans} onChange={e=>setO(i,{...o, ans:e.target.value})}>{PCR.interp.map(a=> <option key={a}>{a}</option>)}</select></div>
+      </div></div>)}
+    <button className="btn ghost sm" style={{marginBottom:'.75rem'}} onClick={()=>setR({...r, outcomes:[...r.outcomes, {all:true, conds:[{c:'call', q:'anyOf', vals:[]}], ans:'Positive'}]})}>+ Add outcome</button>
+    <div className="otherwise"><b>Otherwise</b><select className="input" value={r.otherwise} onChange={e=>setR({...r, otherwise:e.target.value})}><option value="">Leave empty for the technician</option>{PCR.interp.map(a=> <option key={a}>{a}</option>)}</select></div>
+  </div>
+  <div className="try"><div className="reads-as" aria-live="polite"><span className="lbl">Example · This rule reads</span><RuleSentence r={r}/></div><h4>Try it</h4><div className="note">Nothing is saved or written to any result.</div>
+    {Object.entries(PCR.comps).map(([k,c])=> <div key={k} className="row"><label>{c.label}</label>{c.numeric? <><input className="input" value={tv[k]} onChange={e=>setTv({...tv,[k]:e.target.value})}/><span className="mono" style={{width:54}}>{c.unit}</span></> : <select className="input" value={tv[k]} onChange={e=>setTv({...tv,[k]:e.target.value})}>{c.answers.map(a=> <option key={a}>{a}</option>)}</select>}</div>)}
+    <button className="btn tertiary sm" onClick={check}>Check</button>
+    {res && <div className="result" aria-live="polite"><div className="mono">Ebola PCR › Interpretation</div><div className="v" style={{fontSize:22}}>{res.label}</div></div>}
+  </div></div>;
+}
+
+// ---------- Editor shell ----------
+function Editor({rule, onSave, onCancel, onDuplicate}){
+  const [r,setR]=useState(JSON.parse(JSON.stringify(rule))); const [saving,setSaving]=useState(false); const [errs,setErrs]=useState([]); const [hist,setHist]=useState(false);
+  function save(){ const e=[]; if(!r.name.trim()) e.push('Give the rule a name.');
+    if(r.kind==='number'){ try{ parse(r.formula); }catch(x){ e.push(x.msg); } }
+    if(r.kind==='answer' && r.otherwise===undefined) e.push('Choose what to write when no outcome matches.');
+    setErrs(e); if(e.length) return; setSaving(true); setTimeout(()=>{ setSaving(false); onSave(r); },600); }
+  return <div className="editor">
+    <div className="block"><h3>Rule details</h3><div className="field" style={{maxWidth:480}}><label>Rule name</label><input className="input" style={{width:'100%'}} value={r.name} onChange={e=>setR({...r,name:e.target.value})}/></div></div>
+    <div className="block"><h3>Result</h3>
+      <div style={{display:'grid', gridTemplateColumns:'2fr 1fr', gap:'.5rem', maxWidth:760, marginBottom:'1rem'}}>
+        <div className="field"><label>Writes to</label><div className="picked"><span className={'tag '+(r.kind==='answer'?'teal':'blue')}>{r.kind==='answer'?'Component':'Result'}</span>{r.dest}<span className="mono" style={{marginLeft:'auto'}}>{r.kind==='answer'?'coded':'numeric · '+r.unit}</span></div></div>
+        <div className="field"><label>Sample type</label><select className="input" style={{width:'100%'}} defaultValue={r.sample}><option>{r.sample}</option><option>Any sample type</option></select></div>
+      </div>
+      {r.kind==='number' ? <FormulaEditor r={r} setR={setR}/> : <OutcomesEditor r={r} setR={setR}/>}
+    </div>
+    {errs.length>0 && <div className="cds--inline-notification cds--inline-notification--error" role="alert" style={{margin:'1rem 1.25rem 0', maxWidth:'none'}}><div className="cds--inline-notification__details" style={{padding:'.75rem 1rem'}}><div><b>This rule can't be saved yet</b><ul style={{margin:'.25rem 0 0 1rem', listStyle:'disc'}}>{errs.map(x=> <li key={x}>{x}</li>)}</ul></div></div></div>}
+    {hist && <div style={{padding:'0 1.25rem 1rem', fontSize:13}}><h3 style={{fontSize:14}}>History</h3>
+      {r.merged ? <><div>2026-12-15 02:10 · Upgrade · Merged in "Ebola PCR: Negative" as outcome 2; Otherwise set to Leave empty for the technician</div><div>2026-12-16 10:22 · Herbert K. · Otherwise changed from Leave empty for the technician to Invalid</div></> : <div>2026-11-04 14:03 · Karen T. · Formula changed to the CKD-EPI 2021 equation</div>}</div>}
+    <div className="footer"><button className="btn primary" onClick={save} disabled={saving} aria-busy={saving}>{saving?'Saving…':'Save'}</button><button className="btn ghost" onClick={onCancel} disabled={saving}>Cancel</button><span style={{flex:1}}/><button className="btn ghost" onClick={()=>onDuplicate(r)}>Duplicate</button><span className="hist" style={{marginLeft:'1rem'}} onClick={()=>setHist(!hist)}>History</span></div>
+  </div>;
+}
+
+function App(){
+  const [rules,setRules]=useState(RULES0); const [open,setOpen]=useState(1); const [q,setQ]=useState(''); const [output,setOutput]=useState(''); const [status,setStatus]=useState('active'); const [toast,setToast]=useState(null); const [info,setInfo]=useState(true); const [confirm,setConfirm]=useState(null);
+  const t=useRef(); const show=x=>{ clearTimeout(t.current); setToast(x); t.current=setTimeout(()=>setToast(null),10000); };
+  const shown=rules.filter(r=>(status==='all'||(status==='active')===r.active)&&(!output||r.kind===output)&&(!q||(r.name+' '+r.dest+' '+(r.formula||'')).toLowerCase().includes(q.toLowerCase()))).sort((a,b)=>a.name.localeCompare(b.name));
+  const filtered=q||output||status!=='active';
+  const COUNTS={8:1204, 1:18342, 2:6120, 3:4410, 4:9030, 5:2875, 6:611};
+  function reactivate(r){ setRules(rules.map(x=>x.id===r.id?{...x,active:true}:x)); show({msg:`${r.name} reactivated. It runs on new results from now on.`}); }
+  function deactivate(r){ setRules(rules.map(x=>x.id===r.id?{...x,active:false}:x)); setConfirm(null); show({msg:`${r.name} deactivated.`}); }
+  function dup(r){ const id=Date.now(); setRules(rs=>[{...JSON.parse(JSON.stringify(r)), id, name:'Copy of '+r.name, active:true, merged:false, mergedInto:null}, ...rs]); setOpen(id); }
+  return <div className="shell">
+    <nav className="sidenav"><div className="back">← Back to main menu</div><div className="sec">Config</div><div className="sec">Organization</div><div className="sec">Resources</div><div className="item">Test Catalog</div>
+      {['Tests','Panels','Sample Types','Lab Units','Import Catalog (CSV)','Reflex Rules'].map(x=> <div key={x} className="child">{x}</div>)}<div className="child active">Calculated Values</div><div className="item">Microbiology Reference</div><div className="item">Dictionary</div><div className="sec">Automation</div><div className="sec">Compliance</div></nav>
+    <main className="main">
+      <div className="crumbs"><a href="#">Home</a> / <a href="#">Admin Management</a> / Test Catalog / Calculated Values</div>
+      <h1>Calculated Values</h1><p className="sub">Rules that work a result out from other results.</p>
+      {info && <div className="info" role="status"><span>1 coded rule was merged. Check the order of their outcomes. <a onClick={()=>{setOpen(6);}}>Open Ebola PCR interpretation</a></span><a style={{marginLeft:'auto'}} onClick={()=>setInfo(false)}>Dismiss</a></div>}
+      <div className="toolbar">
+        <div className="field grow"><label>Search</label><input className="input" style={{width:'100%'}} placeholder="Search rules, tests, codes or answers" value={q} onChange={e=>setQ(e.target.value)}/></div>
+        <div className="field"><label>Reads or writes</label><select className="input"><option>Any test</option>{INPUTS.filter(i=>!i.patient).map(i=> <option key={i.key}>{i.label}</option>)}</select></div>
+        <div className="field"><label>Output</label><select className="input" value={output} onChange={e=>setOutput(e.target.value)}><option value="">Any</option><option value="number">Number</option><option value="answer">Answer</option></select></div>
+        <div className="field"><label>Status</label><select className="input" value={status} onChange={e=>setStatus(e.target.value)}><option value="active">Active</option><option value="inactive">Inactive</option><option value="all">All</option></select></div>
+        <button className="btn ghost">Export</button><button className="btn primary">Add rule +</button>
+      </div>
+      {filtered && <div style={{fontSize:13, padding:'.5rem .75rem', background:'#fff', borderBottom:'1px solid #e0e0e0'}}>Showing {shown.length} of {rules.length} · <a style={{color:'#0f62fe', cursor:'pointer'}} onClick={()=>{setQ('');setOutput('');setStatus('active');}}>Clear filters</a></div>}
+      <table className="dt"><thead><tr><th style={{width:32}}><input type="checkbox" aria-label="Select all"/></th><th>Rule</th><th style={{width:230}}>Writes</th><th style={{width:90}}>Output</th><th style={{width:150}}>Active</th><th style={{width:80}}></th></tr></thead>
+        <tbody>{shown.map(r=> <React.Fragment key={r.id}>
+          <tr className={open===r.id?'open':''}><td><input type="checkbox" aria-label={'Select '+r.name}/></td>
+            <td><div className="rname">{r.name} {r.mergedInto && <span className="tag gray">Merged into {r.mergedInto}</span>}</div><div className="sentence"><RuleSentence r={r}/></div><div style={{fontSize:12, color:'#6f6f6f', marginTop:2}}>{LASTRAN[r.id]? 'Last ran '+LASTRAN[r.id] : 'Not run yet'}</div></td>
+            <td>{r.dest}<div className="mono">{r.sample}</div></td><td><span className={'tag '+(r.kind==='answer'?'teal':'blue')}>{r.kind==='answer'?'Answer':'Number'}</span></td>
+            <td><button className="sw" role="switch" aria-checked={r.active} aria-label={'Active: '+r.name} onClick={()=> r.active? setConfirm(r) : reactivate(r)}><span className={'toggle'+(r.active?' on':'')}/>{r.active?'Active':'Inactive'}</button></td>
+            <td><div className="rowactions"><button className="btn ghost sm" aria-expanded={open===r.id} onClick={()=>setOpen(open===r.id?null:r.id)}>Edit</button></div></td></tr>
+          {open===r.id && <tr className="open"><td colSpan={6} style={{paddingTop:0}}><Editor rule={r} onDuplicate={dup} onCancel={()=>setOpen(null)} onSave={nr=>{ setRules(rules.map(x=>x.id===r.id?nr:x)); setOpen(null); show({msg:`Saved rule ${nr.name}. It applies to results saved from now on.`}); }}/></td></tr>}
+        </React.Fragment>)}</tbody></table>
+    </main>
+    {confirm && <div className="overlay" role="dialog" aria-modal="true" aria-labelledby="dh"><div className="modal">
+      <div className="mh"><div className="k">Calculated Values</div><h2 id="dh">Deactivate this rule?</h2></div>
+      <div className="mb"><p>"{confirm.name}" will stop writing {confirm.dest} for new results. Values it already wrote stay. {COUNTS[confirm.id]!=null && <>It has written {COUNTS[confirm.id].toLocaleString()} results. </>}You can reactivate it at any time from this list.</p></div>
+      <div className="mf"><button className="btn secondary" autoFocus onClick={()=>setConfirm(null)}>Cancel</button><button className="btn danger" onClick={()=>deactivate(confirm)}>Deactivate</button></div></div></div>}
+    {toast && <div className="toast" role="status">{toast.msg}{toast.undo && <span className="act" onClick={toast.undo}>Undo</span>}</div>}
+  </div>;
+}
+const LASTRAN={1:'8 Dec 2026',2:'9 Dec 2026',3:'2 Dec 2026',4:'9 Dec 2026',5:'27 Nov 2026',6:'9 Dec 2026',7:'14 Nov 2026',8:'9 Dec 2026'};
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
