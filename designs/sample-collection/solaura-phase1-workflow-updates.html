@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SolAura Phase 1 previews</title>
+<meta name="claude:search" content="Design previews of OpenELIS Global screens for a clinical laboratory's Phase 1 changes. Each screen copies the current app's layout and labels, with new fields outlined and existing ones dimmed. Covers the patient form, insurance coverage, organization record, Enter Order, result entry, validation, test catalog editor, provider management, patient screen layout and settings pages. A Carbon-style mock-up gallery with a left list of screens.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: clinical, quiet, a shipped OpenELIS screen (Carbon g10 / g100)
+   IDEA: the real app shell, header + side nav, one screen per spec section
+   PICTURE: each screen is the working mock-up itself, at the top, matching today's app (develop a8058699)
+   COLOUR and TYPE: Carbon grays, interactive blue #0f62fe, IBM Plex Sans
+   LAYOUT: left list of screens, mock-up right, notes under each */
+:root{color-scheme:light dark;--bg:light-dark(#f4f4f4,#161616);--ui:light-dark(#fff,#262626);--ui2:light-dark(#f4f4f4,#393939);--ink:light-dark(#161616,#f4f4f4);--muted:light-dark(#525252,#c6c6c6);--line:light-dark(#e0e0e0,#525252);--blue:light-dark(#0f62fe,#4589ff);--red:light-dark(#da1e28,#fa4d56);--green:light-dark(#24a148,#42be65);--yellow:#f1c21b;--purple:light-dark(#8a3ffc,#a56eff);--hdr:#161616}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--hdr);color:#f4f4f4;height:48px;display:flex;align-items:center;padding:0 16px;gap:16px;position:sticky;top:0;z-index:5}
+header b{font-weight:600}header span{color:#c6c6c6;font-size:13px}
+.wrap{display:grid;grid-template-columns:260px minmax(0,1fr);min-height:calc(100vh - 48px)}
+nav{background:var(--ui);border-right:1px solid var(--line);padding:12px 0}
+nav h2{font-size:12px;color:var(--muted);font-weight:500;margin:16px 16px 6px}
+nav a{display:block;padding:10px 16px;color:var(--ink);text-decoration:none;border-left:3px solid transparent;min-height:40px}
+nav a:hover{background:var(--ui2)}nav a[aria-current]{border-left-color:var(--blue);background:var(--ui2);font-weight:500}
+main{padding:24px clamp(16px,3vw,40px);max-width:1100px}
+.crumb{font-size:12px;color:var(--muted);margin-bottom:4px}
+h1{font-size:28px;font-weight:400;margin:0 0 4px;line-height:1.15}
+.sub{color:var(--muted);margin:0 0 20px;max-width:70ch}
+.tile{background:var(--ui);border:1px solid var(--line);padding:16px;margin-bottom:16px}
+.tile h3{font-size:16px;font-weight:500;margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
+.f{display:block;width:100%;background:var(--ui2);border:0;border-bottom:1px solid var(--muted);height:40px;padding:0 12px;font:inherit;color:var(--ink)}
+.f:focus{outline:2px solid var(--blue);outline-offset:-2px}
+.btn{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border:0;font:inherit;cursor:pointer;background:var(--blue);color:#fff}
+.btn.g{background:transparent;color:var(--blue);border:1px solid var(--blue)}.btn.t{background:transparent;color:var(--blue);padding:0 8px}
+.btn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:12px;background:var(--ui2);white-space:nowrap}
+.tag.red{background:light-dark(#ffd7d9,#750e13);color:light-dark(#750e13,#ffd7d9)}.tag.blue{background:light-dark(#d0e2ff,#002d9c);color:light-dark(#002d9c,#d0e2ff)}.tag.green{background:light-dark(#a7f0ba,#044317);color:light-dark(#044317,#a7f0ba)}.tag.purple{background:light-dark(#e8daff,#491d8b);color:light-dark(#491d8b,#e8daff)}.tag.gray{background:light-dark(#e0e0e0,#525252)}.tag.yellow{background:#fcf4d6;color:#483700}.tag.teal{background:light-dark(#9ef0f0,#004144);color:light-dark(#004144,#9ef0f0)}
+table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;font-weight:600;background:var(--ui2);padding:10px 12px}td{padding:10px 12px;border-top:1px solid var(--line);vertical-align:top}
+.num{text-align:right;white-space:nowrap}
+.note{border-left:3px solid var(--blue);background:light-dark(#edf5ff,#001d6c);padding:10px 12px;margin:12px 0;font-size:13px}
+.warn{border-left-color:var(--yellow);background:light-dark(#fcf4d6,#3d3200)}
+.err{border-left-color:var(--red);background:light-dark(#fff1f1,#520408)}
+.why{font-size:13px;color:var(--muted);border-top:1px dashed var(--line);margin-top:24px;padding-top:12px}
+.why b{color:var(--ink)}
+.card{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.slot{border:1px dashed var(--muted);height:110px;display:grid;place-items:center;text-align:center;color:var(--muted);font-size:13px;background:var(--ui2)}
+.slot.has{border-style:solid;background:linear-gradient(135deg,light-dark(#d0e2ff,#002d9c),light-dark(#a6c8ff,#0043ce));color:light-dark(#001d6c,#d0e2ff)}
+.search{position:relative}.menu{position:absolute;left:0;right:0;top:100%;background:var(--ui);border:1px solid var(--line);box-shadow:0 2px 6px #0003;z-index:2}
+.menu div{padding:10px 12px;border-top:1px solid var(--line);cursor:pointer}.menu div:hover,.menu div.on{background:var(--ui2)}
+.menu .add{color:var(--blue)}
+.rows .r{display:flex;align-items:center;gap:12px;padding:10px 12px;background:var(--ui2);margin-top:4px}
+.rows .r .n{width:22px;color:var(--muted)}.rows .r .x{margin-left:auto}
+.seg{display:inline-flex;border:1px solid var(--muted);flex-wrap:wrap}.seg button{border:0;background:transparent;padding:0 14px;height:36px;font:inherit;color:var(--ink);cursor:pointer}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.tog{display:flex;align-items:center;gap:10px;margin:10px 0}.tog input{width:40px;height:22px;accent-color:var(--blue)}
+.sw{display:inline-flex;gap:6px}
+.banner{background:var(--ui2);padding:8px 12px;display:flex;gap:16px;flex-wrap:wrap;font-size:13px;margin-bottom:16px}
+.step{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--blue);color:#fff;font-size:11px;margin-right:4px}
+.dim .old{opacity:.35;filter:grayscale(1)}.new{outline:2px solid var(--blue);outline-offset:4px;position:relative}.new::after{content:"New";position:absolute;top:-10px;right:-6px;background:var(--blue);color:#fff;font-size:11px;padding:1px 6px}
+.acc{border-top:1px solid var(--line)}.acc>summary{padding:14px 0;cursor:pointer;font-size:15px;list-style:none;display:flex;justify-content:space-between}.acc>summary::after{content:"▾";color:var(--muted)}.acc[open]>summary::after{content:"▴"}
+.ms{display:flex;flex-wrap:wrap;gap:6px;background:var(--ui2);border-bottom:1px solid var(--muted);min-height:40px;padding:6px 8px;align-items:center}
+.chk{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:4px 16px;margin-top:8px;font-size:14px}.chk label{display:flex;gap:8px;align-items:center;color:var(--ink);font-size:14px;margin:0;min-height:32px}
+.ai{display:grid;grid-template-columns:200px minmax(0,1fr);gap:16px}.ai .sn{background:var(--ui);border:1px solid var(--line);padding:8px 0;align-self:start;font-size:13px}.ai .sn div{padding:8px 12px}.ai .sn .on{border-left:3px solid var(--blue);background:var(--ui2);font-weight:500}.ai .sn .h{color:var(--muted);font-size:12px}.ai .sn .nw{color:var(--blue)}
+.sec{background:var(--ui);border:1px solid var(--line);margin-bottom:12px}.sec>header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border-bottom:1px solid var(--line);background:var(--ui2);position:static;height:auto;color:var(--ink)}.sec>header b{font-weight:600}
+.q{display:grid;grid-template-columns:20px 44px minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:8px 12px;border-top:1px solid var(--line);font-size:13px}.q:first-of-type{border-top:0}.q .dh{color:var(--muted);cursor:grab}.q .sw{width:36px;height:20px;border-radius:10px;background:var(--muted);position:relative}.q .sw.on{background:var(--green)}.q .sw::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff}.q .sw.on::after{left:18px}.q .lock{font-size:11px;color:var(--muted)}
+.cfg{grid-column:1/-1;background:var(--ui2);padding:12px;margin-top:6px;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.savebar{position:sticky;bottom:0;background:var(--ink);color:var(--bg);padding:10px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.prog{display:flex;gap:0;margin:0 0 16px;flex-wrap:wrap}.prog span{flex:1;min-width:120px;border-top:3px solid var(--line);padding:6px 8px 0 0;font-size:13px;color:var(--muted)}.prog span.on{border-top-color:var(--blue);color:var(--ink);font-weight:500}
+.radio{width:16px;height:16px;border-radius:50%;border:1px solid var(--muted);display:inline-block}
+@media(max-width:800px){.ai{grid-template-columns:1fr}}
+@media(max-width:800px){.wrap{grid-template-columns:1fr}nav{display:flex;overflow-x:auto;padding:0;border-right:0;border-bottom:1px solid var(--line)}nav h2{display:none}nav a{flex:none;border-left:0;border-bottom:3px solid transparent}nav a[aria-current]{border-bottom-color:var(--blue)}}
+@media(max-width:600px){table{font-size:13px}.card{grid-template-columns:1fr}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--muted)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header><b>OpenELIS Global</b><span>SolAura Clinical Laboratory · Phase 1 design previews (draft, sample data) · layouts and labels from develop, 2026-12-08</span></header>
+<div class="wrap">
+<nav id="nav" aria-label="Screens"></nav>
+<main id="main"></main>
+</div>
+<script>
+{
+const S={};
+const scr=[
+ ["Insurance module",[["insurance","Patient form: new fields in place (W-01, W-09, W-10, W-12, W-22)"],["coverage","Add coverage with card scan (W-01)"],["orgbilling","Organization: identifiers and billing (W-02)"]]],
+ ["Enter Order",[["order","Enter Order: new fields in place (W-01, W-03 to W-06, W-24)"],["dx","Diagnoses: search states (W-03)"],["flow","Keyboard-only entry (W-07)"]]],
+ ["Results",[["delta","Result entry: Previous and Delta (W-08)"],["critical","Validation: critical call before release (W-21)"],["deltarule","Test catalog: delta rule (W-08)"],["valid","Validation: Delta in Needs review (W-08)"]]],
+ ["Admin and patient",[["catalog","Test catalog: CPT, disclaimer, order questions (W-19, W-20, W-24)"],["provider","Provider Management: NPI (W-04)"],["patientform","Admin: Patient screen layout (OGC-1144)"],["settings","Settings: configuration pages"]]]
+];
+const ids=scr.flatMap(g=>g[1].map(x=>x[0]));
+const nav=document.getElementById('nav'),main=document.getElementById('main');
+nav.innerHTML=scr.map(g=>`<h2>${g[0]}</h2>`+g[1].map(([id,t])=>`<a href="#${id}" data-id="${id}">${t}</a>`).join('')).join('');
+const why=(t)=>`<div class="why">${t}</div>`;
+const dimT=(d)=>`<div class="tog"><input type="checkbox" id="dimt" ${d?'checked':''}><label for="dimt" style="margin:0;font-size:14px;color:var(--ink)">Dim existing fields</label></div>`;
+const V={
+insurance:()=>{const d=S.dim!==false;return `<div class="crumb">Home / Patient / Add/Edit Patient</div><h1>Patient form: new fields in place</h1><p class="sub">Today's patient form (CreatePatientForm): the Patient Information grid, then the Emergency Contact Info, Additional Information and Identification Documents accordions, with SolAura's new fields placed in it. Existing fields are dimmed.</p>
+${dimT(d)}
+<div class="tile ${d?'dim':''}"><h3 class="old">Patient Information</h3>
+<div class="grid">
+<div class="old"><label>Unique Health ID number</label><input class="f" value="SA-000412"></div>
+<div class="old"><label>SSN <small>(National ID, labelled in en_US)</small></label><input class="f" value="***-**-4417"></div>
+<div class="old"><label>Last Name</label><input class="f" value="Alvarez"></div>
+<div class="old"><label>First Name</label><input class="f" value="Jordan"></div>
+<div class="new"><label>Middle name</label><input class="f" value="Luis"><small style="color:var(--muted)">W-22</small></div>
+<div class="new"><label>Client chart number</label><input class="f" value="FUA-118302"><small style="color:var(--muted)">Searchable (W-22)</small></div>
+<div class="old"><label>Primary phone</label><input class="f" value="559-555-0102"></div>
+<div class="old"><label>Email</label><input class="f" value="jalvarez@example.com"></div>
+<div class="old"><label>Sex</label><div class="seg"><button aria-pressed="true">Male</button><button aria-pressed="false">Female</button></div></div>
+<div class="old"><label>Date of Birth</label><input class="f" value="04/12/1971"></div>
+<div class="old"><label>Age/Years</label><input class="f" value="55"></div>
+<div class="old"><label>Months</label><input class="f" value="7"></div>
+<div class="old"><label>Days</label><input class="f" value="20"></div>
+<div class="new"><label>Date of death</label><input class="f" placeholder="Only if deceased"><small style="color:var(--muted)">Field only (OGC-1144 item)</small></div>
+</div>
+<div class="new" style="margin-top:20px"><label>Race and ethnicity (select all that apply)</label>
+<div class="ms"><span class="tag">Hispanic or Latino ×</span><span class="tag">White ×</span><input style="border:0;background:transparent;font:inherit;color:var(--ink);flex:1;min-width:120px" placeholder="Search or pick below" aria-label="Add race or ethnicity"></div>
+<div class="chk">${['American Indian or Alaska Native','Asian','Black or African American','Hispanic or Latino','Middle Eastern or North African','Native Hawaiian or Pacific Islander','White','Unknown','Declined to answer'].map(x=>`<label><input type="checkbox" ${x=='Hispanic or Latino'||x=='White'?'checked':''}> ${x}</label>`).join('')}</div>
+<small style="color:var(--muted)">One combined question, as the 2024 federal standard asks. Saved to the race and ethnicity columns, so state reporting keeps separate race and ethnicity.</small></div>
+<details class="acc old" style="margin-top:20px"><summary>Emergency Contact Info</summary><p>Last name, first name, email, phone (unchanged)</p></details>
+<details class="acc" open><summary>Additional Information</summary>
+<div class="grid"><div class="old"><label>Town</label><input class="f" value="Fresno"></div><div class="old"><label>Street</label><input class="f" value="1250 E Herndon Ave"></div><div class="new"><label>State</label><input class="f" value="CA"><small style="color:var(--muted)">W-22</small></div><div class="new"><label>ZIP code</label><input class="f" value="93720"><small style="color:var(--muted)">W-22</small></div><div class="old"><label>Nationality</label><input class="f" value="United States"></div><div class="old"><label>Occupation</label><input class="f"></div><div class="old"><label>Custom Notes</label><input class="f"></div></div>
+<p class="old" style="font-size:12px;color:var(--muted)">Hidden for SolAura in the layout: Camp/Commune, Health Region and District, GPS latitude and longitude, Education, Marital Status, Target Disease Programme.</p></details>
+<details class="acc new" open><summary>Insurance</summary>
+<table class="stack"><thead><tr><th>Priority</th><th>Payer</th><th>Member ID</th><th>Group</th><th>Card</th><th></th></tr></thead><tbody>
+<tr><td><span class="tag blue">Primary</span></td><td>Blue Shield of California</td><td>XYZ884120345</td><td>G-20817</td><td><span class="tag green">Front</span> <span class="tag green">Back</span></td><td><button class="btn t">Edit</button></td></tr>
+<tr><td><span class="tag purple">Secondary</span></td><td>Medi-Cal</td><td>9014432871</td><td></td><td><span class="tag gray">No card</span></td><td><button class="btn t">Edit</button></td></tr></tbody></table>
+<a class="btn g" href="#coverage" style="margin-top:8px">Add coverage</a>
+<h3 style="margin-top:20px;font-size:14px">Guarantor</h3><div class="seg"><button aria-pressed="true">Self</button><button aria-pressed="false">Another person</button></div>
+<details style="margin-top:8px"><summary style="font-size:13px">Ended coverages (1)</summary><p style="font-size:13px">Aetna, Primary, ended 2025-12-31</p></details></details>
+<details class="acc old"><summary>Identification Documents</summary><p>National ID, Other (insurance card images live on the coverage above)</p></details>
+<div class="old" style="display:flex;gap:8px;margin-top:16px"><button class="btn">Save</button><button class="btn g">Clear</button></div>
+</div>
+${why('<b>Placement.</b> Race and ethnicity sit in the Patient Information grid with the other demographics because state reporting needs them, not in Additional Information. Date of death sits after age. State and ZIP code join Town and Street in Additional Information (shown when the address hierarchy is off). Insurance is its own accordion after Additional Information, with the guarantor inside it, since both are about who pays. Card images show on the coverage, though they are stored as identification documents.')}`},
+coverage:()=>`<div class="crumb">Home / Patient / Jordan Alvarez / Insurance</div><h1>Add coverage</h1><p class="sub">A side panel over the patient record (new). Card images are optional: they help staff check the member ID, and never go on a claim.</p>
+<div class="tile"><div class="grid">
+<div><label for="pr">Priority</label><select id="pr" class="f"><option>Primary</option><option selected>Secondary</option><option>Tertiary</option></select></div>
+<div class="search"><label for="py">Payer</label><input id="py" class="f" value="medi"><div class="menu"><div class="on">Medi-Cal · Payer ID 610442</div><div>Medicare Part B (Noridian) · 01182</div><div class="add">No match? Add payer in Locations &amp; Organizations</div></div></div>
+<div><label for="mi">Member ID</label><input id="mi" class="f" value="9014432871"></div>
+<div><label for="gr">Group number</label><input id="gr" class="f" placeholder="Optional"></div>
+<div><label for="pl">Plan name</label><input id="pl" class="f" placeholder="Optional"></div>
+<div><label for="rl">Subscriber relationship</label><select id="rl" class="f"><option>Self</option><option>Spouse</option><option>Child</option><option>Other</option></select></div>
+<div><label for="ef">Effective date</label><input id="ef" class="f" value="2025-07-01"></div>
+<div><label for="en">End date</label><input id="en" class="f" placeholder="Open"></div>
+</div>
+<h3 style="margin-top:20px">Insurance card</h3>
+<div class="card"><div class="slot has">Card front<br><small>Uploaded 2026-12-01 · Replace · View</small></div><div class="slot">Card back<br><button class="btn g" style="margin-top:8px">Upload</button> <button class="btn t">Take photo</button></div></div>
+<div class="note">Subscriber name and date of birth appear when relationship is not Self.</div>
+<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px"><button class="btn g">Cancel</button><button class="btn">Save coverage</button></div></div>
+${why('<b>Reuse.</b> Card front and back are patient identity documents with category Insurance card (<code>IdentificationDocuments.tsx</code> already has the category, upload and camera), linked to this coverage. Adding a second Primary asks to end the current one.')}`,
+orgbilling:()=>{const d=S.dim!==false;return `<div class="crumb">Home / Admin / Locations &amp; Organizations / Organizations / Fresno Urology Associates</div><h1>Organization: new items in place</h1><p class="sub">Today's organization record (RecordForm) with its sections Identity, Identifiers, Location and Contact, plus what SolAura needs. Group NPI, CLIA, Tax ID and client account are rows in the existing Identifiers table. Result delivery and Billing are new sections.</p>
+${dimT(d)}
+<div class="tile ${d?'dim':''}">
+<h3 class="old">Identity</h3><div class="grid old"><div><label>Name</label><input class="f" value="Fresno Urology Associates"></div><div><label>Short name</label><input class="f" value="FUA"></div><div><label>Organization type(s)</label><input class="f" value="Referring clinic"></div></div>
+<h3 style="margin-top:20px" class="old">Identifiers</h3>
+<table><thead><tr><th>Label</th><th>Value</th><th>Reporting code</th></tr></thead><tbody>
+<tr class="old"><td>Code</td><td>FUA-01</td><td>Yes</td></tr>
+<tr class="new"><td>NPI (group)</td><td>1497758544</td><td>No</td></tr>
+<tr class="new"><td>CLIA</td><td>05D2091174</td><td>No</td></tr>
+<tr class="new"><td>Tax ID</td><td>77-0412233</td><td>No</td></tr>
+<tr class="new"><td>Client account</td><td>SOL-0042</td><td>No</td></tr></tbody></table>
+<p style="font-size:12px;color:var(--muted)" class="old">Labels loaded by the SolAura distro; no new fields.</p>
+<h3 style="margin-top:20px" class="old">Location</h3><div class="grid old"><div><label>Street address</label><input class="f" value="1250 E Herndon Ave"></div><div><label>City</label><input class="f" value="Fresno"></div><div><label>State / Province</label><input class="f" value="CA"></div><div><label>Postal code</label><input class="f" value="93720"></div></div>
+<h3 style="margin-top:20px" class="old">Contact</h3><div class="grid old"><div><label>Contact name</label><input class="f" value="Maria Chen"></div><div><label>Phone</label><input class="f" value="559-555-0140"></div><div><label>Email</label><input class="f" value="office@fua.example"></div><div><label>Website</label><input class="f"></div></div>
+<div class="new" style="margin-top:20px"><h3>Result delivery</h3><div class="grid"><div><label>Report email addresses</label><input class="f" value="results@fua.example"></div></div><label style="margin-top:12px">Deliver by <span style="font-weight:400">(overrides the lab-wide channels, FR-RD.7)</span></label><div class="seg"><button aria-pressed="false">Lab default</button><button aria-pressed="false">Provider portal</button><button aria-pressed="false">Email</button><button aria-pressed="true">Fax</button><button aria-pressed="false">Print queue</button></div><small style="color:var(--muted)">Fax goes as email to SolAura's e-fax service at 559-555-0199 (FR-RD.8)</small></div>
+<div class="new" style="margin-top:20px"><h3>Billing</h3><div class="grid"><div><label>Billing contact</label><input class="f" value="Maria Chen, office manager"></div><div><label>Billing address</label><input class="f" placeholder="Same as location address"></div></div><small style="color:var(--muted)">Shown when the Insurance module is on</small></div>
+</div>
+${why('<b>Reuse.</b> The Identifiers table already holds labelled codes per organization with a uniqueness check, so group NPI, CLIA, Tax ID and client account are identifier labels the distro loads. Today\'s record has no result delivery section, so Result delivery is new in full; Billing holds only what identifiers cannot.')}`},
+order:()=>{const d=S.dim!==false;return `<div class="crumb">Home / Order / Clinical / Enter Order</div><h1>Enter Order: new fields in place</h1><p class="sub">Today's clinical Enter Order step (ClinicalOrderEnter): lab number, then Patient, Requester, Program, Clinical Information, samples and tests, Attachments, with SolAura's new fields placed in them. Existing fields are dimmed.</p>
+<div class="prog"><span class="on">Enter Order</span><span>Prepare Samples</span><span>Sample Check</span></div>
+${dimT(d)}
+<div class="${d?'dim':''}">
+<div class="tile old"><label>Lab number</label><input class="f" value="26-004417" style="max-width:280px"><small style="color:var(--muted)">Enter or generate lab number (pre-printed labels work)</small></div>
+<div class="tile"><h3 class="old">Patient</h3><p class="old" style="margin:0 0 12px">Selected: Alvarez, Jordan · DOB 04/12/1971 · Male · SSN ***-**-4417 <button class="btn t">Edit details</button> <button class="btn t">Clear</button></p>
+<div class="new"><label>Race and ethnicity (select all that apply)</label><div class="ms"><span class="tag">Hispanic or Latino ×</span><span class="tag">White ×</span></div><small style="color:var(--muted)">Shown because the item has Show at order entry on in the Patient screen layout. Saved to the patient record, not the order.</small></div></div>
+<div class="tile"><h3 class="old">Requester</h3><div class="grid">
+<div class="old"><label>Site Name</label><input class="f" value="Fresno Urology Associates"></div>
+<div class="old"><label>Department</label><input class="f" value="Clinic"></div>
+<div class="old"><label>Provider Name</label><input class="f" value="Raman, Priya"></div>
+<div class="new"><label>NPI</label><input class="f" value="1265482937"><small style="color:var(--muted)">From the provider record</small></div>
+<div class="old"><label>Provider Phone</label><input class="f" value="559-555-0141"></div>
+<div class="old"><label>Fax</label><input class="f" value="559-555-0142"></div>
+<div class="old"><label>Priority</label><select class="f"><option>ROUTINE</option><option>STAT</option></select></div>
+<div class="old"><label>Required By</label><input class="f"></div>
+<div class="new"><label>Client order number</label><input class="f" value="FUA-55231"><small style="color:var(--muted)">From the requisition or EHR (W-23)</small></div></div>
+<div class="new" style="margin-top:16px"><label>Copy to (up to 3)</label><div class="rows"><div class="r">Okafor, Alan · <span class="tag yellow">NPI missing</span> · Email<button class="btn t x">Remove</button></div></div><button class="btn t">Add copy-to provider</button></div></div>
+<div class="tile old"><h3>Program</h3><p style="margin:0">Routine clinical (no questionnaire)</p></div>
+<div class="tile"><h3 class="old">Clinical Information</h3>
+<div class="new"><label>Diagnoses <span style="font-weight:400">(replaces Provisional Diagnosis, first in the section)</span></label><div class="search"><input class="f" placeholder="Search by code or description"></div>
+<div class="rows"><div class="r"><span class="n">1</span><b>N39.0</b> Urinary tract infection, site not specified <span class="tag blue">Primary</span><button class="btn t x">Remove</button></div><div class="r"><span class="n">2</span><b>R31.9</b> Hematuria, unspecified<button class="btn t x">Remove</button></div></div>
+<small style="color:var(--muted)">2 of 12 · <a href="#dx">See search, no-match and add states</a></small></div>
+<div class="grid" style="margin-top:16px">
+<div class="old"><label>Order Date</label><input class="f" value="12/02/2026"></div>
+<div class="old"><label>Next Visit Date</label><input class="f"></div>
+<div class="old"><label>Sampling Performed At</label><input class="f" value="This lab"></div></div>
+<p class="old" style="font-size:12px;color:var(--muted);margin:8px 0 0">Billing reference and Payment Status move to Billing below while the Insurance module is on; otherwise they stay here, as today.</p></div>
+<div class="tile new"><h3>Billing <span style="font-weight:400;font-size:13px;color:var(--muted)">shown with the Insurance module</span></h3>
+<div class="seg" role="group" aria-label="Bill to"><button aria-pressed="true">Insurance</button><button aria-pressed="false">Self-pay</button><button aria-pressed="false">Client bill</button></div>
+<table class="stack" style="margin-top:12px"><thead><tr><th>Use</th><th>Priority</th><th>Payer</th><th>Member ID</th><th>Card</th></tr></thead><tbody>
+<tr><td><input type="checkbox" checked aria-label="Use Blue Shield"></td><td>Primary</td><td>Blue Shield of California</td><td>XYZ884120345</td><td><button class="btn t">View</button></td></tr>
+<tr><td><input type="checkbox" checked aria-label="Use Medi-Cal"></td><td>Secondary</td><td>Medi-Cal</td><td>9014432871</td><td></td></tr></tbody></table>
+<div class="grid" style="margin-top:16px"><div><label>ABN</label><div class="seg"><button aria-pressed="false">Not required</button><button aria-pressed="true">Signed</button><button aria-pressed="false">Refused</button></div></div>
+<div class="old"><label>Payment Status</label><select class="f"><option>Billed to insurance</option></select></div>
+<div class="old"><label>Billing reference</label><input class="f"></div></div></div>
+<div class="tile"><h3 class="old">Samples and tests</h3><p class="old" style="margin:0 0 12px">Urine, clean catch · UTI panel with resistance &nbsp;|&nbsp; Serum · Order Panels: Lipid panel</p><div class="new"><label>Fasting <b style="color:var(--red)">*</b> <span style="font-weight:400">asked because Lipid panel is ordered (W-24; question from Additional Information, OGC-1144 FR-31)</span></label><div class="seg"><button aria-pressed="true">Yes</button><button aria-pressed="false">No</button><button aria-pressed="false">N/A</button></div></div></div>
+<div class="tile old"><h3>Attachments</h3><p style="margin:0">Requisition.pdf · Signed ABN.pdf</p></div>
+</div>
+${why('<b>Placement.</b> Diagnoses take the Provisional Diagnosis slot at the top of Clinical Information. Payment Status and Billing reference move with the coverage choice and ABN into their own Billing section, shown only when the Insurance module is on. NPI and copy-to join Requester, next to the provider. Test-linked questions render on this step (FR-29, FR-31).')}`},
+dx:()=>{const st=S.dx||'search';return `<div class="crumb">Home / Order / Clinical / Enter Order / Clinical Information</div><h1>Diagnoses</h1><p class="sub">New field. Search first. Pick the state to preview.</p>
+<div class="seg" role="group" aria-label="State">${[['search','Matches'],['none','No match, new off'],['new','No match, new on'],['modal','Add new diagnosis']].map(([k,t])=>`<button data-dx="${k}" aria-pressed="${st==k}">${t}</button>`).join('')}</div>
+<div class="tile" style="margin-top:12px"><label for="dxs">Diagnoses</label><div class="search"><input id="dxs" class="f" value="${st=='search'?'type 2 diab':'hematuria microsc persist'}">
+${st=='search'?`<div class="menu"><div class="on"><b>E11.9</b> Type 2 diabetes mellitus without complications</div><div><b>E11.65</b> Type 2 diabetes mellitus with hyperglycemia</div><div><b>E11.22</b> Type 2 diabetes mellitus with diabetic chronic kidney disease</div></div>`:''}
+${st=='none'?`<div class="menu"><div>No matching diagnosis code for "hematuria microsc persist"<br><small>Check the spelling or search by code</small></div></div>`:''}
+${st=='new'?`<div class="menu"><div>No matching diagnosis code for "hematuria microsc persist"</div><div class="add">+ Add "hematuria microsc persist" as a new diagnosis</div></div>`:''}</div>
+<div class="rows" style="margin-top:${st=='modal'?12:130}px"><div class="r"><span class="n">1</span><b>N39.0</b> Urinary tract infection, site not specified <span class="tag blue">Primary</span><button class="btn t x">Remove</button></div><div class="r"><span class="n">2</span><b>R31.9</b> Hematuria, unspecified<button class="btn t x">Remove</button></div></div>
+<p style="color:var(--muted);font-size:12px">2 of 12. Drag or use Alt+Up and Alt+Down to reorder.</p></div>
+${st=='modal'?`<div class="tile" style="border:2px solid var(--blue)"><h3>Add a new diagnosis</h3><div class="grid"><div><label>Description</label><input class="f" value="Persistent microscopic hematuria"></div><div><label>Code (optional)</label><input class="f" placeholder="If known"></div></div><p style="margin:12px 0 4px"><b>Did you mean one of these?</b></p><div class="rows"><div class="r"><b>R31.21</b> Asymptomatic microscopic hematuria<button class="btn t x">Use this</button></div><div class="r"><b>R31.29</b> Other microscopic hematuria<button class="btn t x">Use this</button></div></div><div class="note">Saved as <span class="tag yellow">Local, not reviewed</span> until a reviewer checks it in Admin › Diagnosis codes.</div><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn g">Cancel</button><button class="btn">Add diagnosis</button></div></div>`:''}
+${why('No Add action until a search has run (FR-03.3). Add needs <code>order.diagnosis.add</code> and the Allow new diagnoses switch. SolAura ships with the switch off.')}`},
+flow:()=>`<div class="crumb">Home / Order / Clinical / Enter Order</div><h1>Keyboard-only entry</h1><p class="sub">Every field in Enter Order is reachable and usable without a mouse. A fix for all labs, always on. Section order and auto-advance were dropped (not in SolAura's SOP).</p>
+<div class="tile"><h3>Keyboard path (walkthrough)</h3><p>Scan or type the lab number <span class="step">1</span> → patient search result, Enter <span class="step">2</span> → site and provider search, Enter <span class="step">3</span> → diagnosis search, Enter, Esc to leave <span class="step">4</span> → coverages, Space to toggle <span class="step">5</span> → sample type and test search <span class="step">6</span> → Save.</p></div>
+${why('Tab order follows the visual order and a scanned barcode lands in the field that has focus. No settings.')}`,
+delta:()=>`<div class="crumb">Home / Results / By Unit / Chemistry</div><h1>Result entry</h1><p class="sub">Today's result table (Test, Method, Analyzer, Sample, Result, Status, Flag, Actions) with Delta checks on: a new Previous column and a Delta tag in the Flag column. The flag sends the result to Needs review in validation; it never blocks saving and never prints.</p>
+<div class="tile" style="padding:0"><table class="stack"><thead><tr><th>Test</th><th>Method</th><th>Analyzer</th><th>Sample</th><th class="num">Result</th><th class="new">Previous</th><th>Status</th><th>Flag</th><th>Actions</th></tr></thead><tbody>
+<tr><td>Creatinine</td><td>Enzymatic</td><td>DxC 700</td><td>26-004812-1 · Alvarez, J</td><td class="num"><b>2.4</b> mg/dL</td><td>1.1 · 2026-11-14 <a href="#">History</a></td><td>Not validated</td><td><span class="tag red">H</span> <span class="tag purple" title="Rose 118% in 17 days; rule: over 50% in 30 days">Delta +118%</span></td><td><button class="btn t">Save</button></td></tr>
+<tr><td>Potassium</td><td>ISE</td><td>DxC 700</td><td>26-004812-1 · Alvarez, J</td><td class="num">4.6 mmol/L</td><td>4.4 · 2026-11-14</td><td>Not validated</td><td></td><td><button class="btn t">Save</button></td></tr>
+<tr><td>UTI panel: E. coli</td><td>PCR</td><td></td><td>26-004830-1 · Nguyen, T</td><td class="num">Detected</td><td>Not detected · 2026-11-28</td><td>Not validated</td><td><span class="tag purple">Delta: changed</span></td><td><button class="btn t">Save</button></td></tr>
+<tr><td>Hemoglobin</td><td></td><td>Sysmex XN</td><td>26-004851-1 · Brooks, K</td><td class="num">13.9 g/dL</td><td>None in window</td><td>Not validated</td><td></td><td><button class="btn t">Save</button></td></tr></tbody></table></div>
+<div class="note">Hover or focus the Delta tag to see the change and the rule. The Previous value comes from released results only; the expanded row's History section keeps the full list.</div>
+${why('Previous = the patient\'s last <b>released</b> result for the same result part. A coded rule fires on a change between named values (Not detected to Detected).')}`,
+deltarule:()=>`<div class="crumb">Home / Admin / Test Catalog / Creatinine / Ranges</div><h1>Delta check: Creatinine (result part)</h1><p class="sub">New, set per result part: each numeric or coded result component of a test or panel has its own rule. Sits in the test editor beside the reference ranges.</p>
+<div class="tile"><div class="tog"><input type="checkbox" checked id="dc"><label for="dc" style="margin:0;font-size:14px;color:var(--ink)">Check against the previous result</label></div>
+<div class="grid"><div><label>Rule</label><select class="f"><option>Percent change</option><option>Absolute change</option><option>Coded change</option></select></div>
+<div><label>More than</label><input class="f" value="50 %"></div><div><label>Within (days)</label><input class="f" value="30"></div><div><label>Direction</label><select class="f"><option>Either</option><option>Rise only</option><option>Fall only</option></select></div></div>
+<div class="note">Coded change: pick the from and to values, for example Not detected → Detected, Negative → Positive.</div></div>
+${why('Rules can also ship in the distro catalog CSV (one column set per test). Labs without the Delta checks setting never see this.')}`,
+valid:()=>`<div class="crumb">Home / Validation / Routine</div><h1>Validation</h1><p class="sub">Today's validation queue already splits results into a <b>Needs review</b> lane and a <b>Clear</b> lane, with Release all clear and a signal filter. Delta adds one more signal, so a delta breach takes a result out of Clear.</p>
+<div class="tile"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><h3 style="margin:0">Needs review <span class="tag red">3</span></h3><span style="font-size:13px;color:var(--muted)">Filter by signal: Critical · QC fail · Modified · <span class="delta">Delta</span></span></div>
+<table class="stack" style="margin-top:12px"><thead><tr><th>Sample Info</th><th>Test Name</th><th>Normal Range</th><th class="num">Result</th><th class="new">Previous</th><th>Check before release</th><th>Accept</th><th>Retest</th></tr></thead><tbody>
+<tr><td>26-004812-1</td><td>Creatinine</td><td>0.7 to 1.3</td><td class="num">2.4 mg/dL</td><td>1.1 · 17 days ago</td><td><span class="tag red">H</span> <span class="tag purple">Delta +118%</span></td><td><input type="checkbox" aria-label="Accept"></td><td><input type="checkbox" aria-label="Retest"></td></tr>
+<tr><td>26-004830-1</td><td>UTI panel: E. coli</td><td>Not detected</td><td class="num">Detected</td><td>Not detected · 3 days ago</td><td><span class="tag purple">Delta: changed</span></td><td><input type="checkbox" aria-label="Accept"></td><td><input type="checkbox" aria-label="Retest"></td></tr>
+<tr><td>26-004851-1</td><td>Hemoglobin</td><td>13.5 to 17.5</td><td class="num">13.9 g/dL</td><td>9.2 · 6 days ago</td><td><span class="tag purple">Delta +51%</span><br><small>In range, but changed</small></td><td><input type="checkbox" aria-label="Accept"></td><td><input type="checkbox" aria-label="Retest"></td></tr></tbody></table></div>
+<div class="tile"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><h3 style="margin:0">Clear <span class="tag green">21</span></h3><button class="btn">Release all clear (21)</button></div><p style="color:var(--muted);margin:8px 0 0">In range, no recorded QC failure, no nonconformity, not modified, not critical, and (new) no delta.</p></div>
+${why('New here: the Delta signal and the Previous column. The lanes, bulk release and other signals exist today. A result in range can still need review: the Hemoglobin above is normal but jumped 51%, the classic sign of a mislabelled tube.')}`,
+critical:()=>`<div class="crumb">Home / Validation / Routine / Chemistry</div><h1>Validation: critical result</h1><p class="sub">With <b>Require a logged call before a critical result is released</b> on (SolAura, new setting), a critical result cannot be accepted until a callback with read-back is logged (W-21, SOP 10.2 step 4). The callback dialog exists today.</p>
+<div class="tile"><table class="stack"><thead><tr><th>Sample Info</th><th>Test Name</th><th>Normal Range</th><th>Result</th><th>Check before release</th><th>Accept</th></tr></thead><tbody>
+<tr><td>26-004417-1</td><td>Potassium</td><td>3.5 to 5.1</td><td><b>6.9 mmol/L</b> <span class="tag red">HH</span></td><td><span class="tag red">Critical</span> <span class="tag yellow new">Call not completed</span><br><small>1 attempt: Unable to reach, 10:42</small></td><td><input type="checkbox" disabled aria-label="Accept"> <button class="btn t">Log callback</button></td></tr></tbody></table></div>
+<div class="tile" style="border:2px solid var(--blue)"><h3>Log critical callback</h3><div class="grid"><div><label>Person notified</label><input class="f" value="Dr. Raman"></div><div><label>Callback outcome</label><select class="f"><option>Confirmed with read-back</option><option>Reached, no read-back</option><option>Unable to reach</option></select></div></div>
+<p style="margin:12px 0 0" class="new"><b>Note and report line (SolAura wording):</b> Critical result verbally given to Dr. Raman on 12/07/2026 at 10:51. Result read back.</p>
+<div style="margin-top:12px;display:flex;gap:8px"><button class="btn g">Cancel</button><button class="btn">Save</button></div></div>
+${why('Uses the existing Log critical callback dialog and record (OGC-714). New: only Confirmed with read-back unlocks Accept; other outcomes keep the result held with every attempt kept. The sentence is a deployment translation override, not code.')}`,
+catalog:()=>{const secs=['Basic Info','Sample & Results','Containers','Methods','Ranges','QC Targets','Sample Storage','Panels','Labels','Terminology','Reagents','Analyzers','Alerts','Accreditation','Reflex & Calc','Localization','Display Order'];const t=S.cat||'Terminology';const all=[...secs.slice(0,15),'Report disclaimer','Order questions',...secs.slice(15)];
+const body={
+'Terminology':`<p style="margin:0 0 12px;color:var(--muted)">Map this test to standard terminology codes for interoperability.</p>
+<table class="stack"><thead><tr><th>Source</th><th>Code</th><th>Display name</th><th>Relationship</th><th>Applies to</th><th>Actions</th></tr></thead><tbody>
+<tr class="old"><td><span class="tag blue">LOINC</span></td><td>77379-6</td><td>HPV 16 and 18 and other high risk DNA panel</td><td>Same as</td><td>Whole test</td><td><button class="btn t">Remove mapping</button></td></tr>
+<tr class="new"><td><span class="tag">CPT</span></td><td>87624</td><td>Infectious agent detection, HPV, high-risk types</td><td>Same as</td><td>Whole test</td><td><button class="btn t">Remove mapping</button></td></tr></tbody></table>
+<div class="grid old" style="margin-top:12px"><div><label>Terminology source</label><input class="f" placeholder="LOINC, SNOMED, CIEL, OCL or your own"></div><div><label>Code</label><input class="f"></div><div><label>Relationship</label><select class="f"><option>Same as</option></select></div></div>
+<div class="old" style="display:flex;gap:8px;margin-top:12px"><button class="btn g">+ Add mapping</button><button class="btn">Save</button></div>`,
+'Report disclaimer':`<textarea class="f" rows="4" style="height:auto;padding:10px 12px">This panel was developed and its performance characteristics were determined by SolAura Clinical Laboratory. It has not been cleared or approved by the U.S. Food and Drug Administration.</textarea><small style="color:var(--muted)">Prints once at the end of this test's section on the patient report. Translatable. 182 of 600 characters.</small><div style="margin-top:12px"><button class="btn">Save</button></div>`,
+'Order questions':`<p style="margin:0 0 8px;color:var(--muted)">Asked at order entry whenever this test is ordered (W-24). Search first: link a question other tests already ask; create one only when nothing fits. Create and Edit open the Programs questionnaire builder in a side panel, without leaving the test.</p><label for="oqs">Add question</label><div class="search"><input id="oqs" class="f" value="fast"><div class="menu"><div class="on"><b>Fasting</b> · Yes/No · <span style="color:var(--muted)">Used by 3 tests (Lipid panel, Glucose, +1)</span></div><div><b>Fasting duration (hours)</b> · Number · <span style="color:var(--muted)">Used by 1 test</span></div><div class="add">+ Create "fast" as a new question</div></div></div><div style="height:150px"></div>
+<table class="stack" style="margin-top:8px"><thead><tr><th>Question</th><th>Type</th><th>Answers</th><th>Required for this test</th><th></th></tr></thead><tbody>
+<tr><td>Pregnant <small style="color:var(--muted)">code: pregnant</small></td><td>Single-select</td><td>Yes, No, Unknown</td><td><input type="checkbox" checked aria-label="Required for this test"></td><td><button class="btn t">Edit</button> <button class="btn t">Remove</button></td></tr></tbody></table>
+<div class="tile new" style="margin-top:16px;border:2px solid var(--blue)"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><h3 style="margin:0">Edit question: Pregnant</h3><span class="tag yellow">Used by: HPV Screening (PCR), Prenatal panel, +2. Edits change it for all of them.</span></div>
+<div class="grid" style="margin-top:12px"><div><label>Question text</label><input class="f" value="Pregnant"></div><div><label>Type</label><select class="f" disabled><option>Single-select</option></select><small style="color:var(--muted)">Locked: already answered (FR-14.3)</small></div><div><label>Help text</label><input class="f" value="Ask the patient or read the requisition"></div></div>
+<div class="note warn" style="margin-top:12px">When creating: <b>Similar questions</b> Pregnancy status (Yes, No, Unknown) · Used by 2 tests <button class="btn t">Use this instead</button></div><label style="margin-top:12px">Answer options</label><div class="rows"><div class="r"><span class="n">1</span>Yes<button class="btn t x">Deactivate</button></div><div class="r"><span class="n">2</span>No<button class="btn t x">Deactivate</button></div><div class="r"><span class="n">3</span>Unknown<button class="btn t x">Deactivate</button></div></div><button class="btn t">+ Add option</button>
+<div class="note">Live preview: <b>Pregnant</b> <span class="seg" style="vertical-align:middle"><button aria-pressed="false">Yes</button><button aria-pressed="false">No</button><button aria-pressed="false">Unknown</button></span></div>
+<small style="color:var(--muted)">Same builder as Programs and Additional Information (OGC-781), opened here as a side panel. Required for this test stays on the row above.</small>
+<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button class="btn g">Cancel</button><button class="btn">Save question</button></div></div>
+<small style="color:var(--muted)">Lipid panel links Fasting the same way. A question linked to several tests is asked once.</small><div style="margin-top:12px"><button class="btn">Save</button></div>`};
+return `<div class="crumb">Home / Admin / Test Catalog / HPV Screening (PCR)</div><h1>HPV Screening (PCR)</h1><p class="sub">Today's test editor: one section at a time, picked from the section list. CPT needs no new field: it is a Terminology mapping row with source CPT. Report disclaimer and Order questions are new sections. All three load from the distro catalog CSV.</p>
+<div class="ai"><nav class="sn" aria-label="Test editor sections">${all.map(s=>`<div class="${s==t?'on':''} ${s=='Report disclaimer'||s=='Order questions'?'nw':''}" data-cat="${s}" role="button" tabindex="0" style="cursor:pointer">${s}${s=='Report disclaimer'||s=='Order questions'?' (new)':''}</div>`).join('')}</nav>
+<div class="tile ${t=='Terminology'?'dim':''} ${t!='Terminology'&&body[t]?'new':''}"><h3>${t}</h3>${body[t]||`<p style="color:var(--muted);margin:0">Unchanged section. Pick Terminology, Report disclaimer or Order questions.</p>`}</div></div>
+${why('CPT is the procedure code (what the lab did), per test; ICD-10 is the diagnosis (why), per order. A claim line pairs them, so Billing reads the CPT mapping row. The disclaimer prints only when this test is on the report, so FDA-cleared tests carry none.')}`},
+provider:()=>`<div class="crumb">Home / Admin / Provider Management</div><h1>Provider Management</h1><p class="sub">Today's provider list and Update Provider dialog, with the provider national ID added (labelled NPI in US English). <code>Provider.npi</code> already exists; no screen shows it today.</p>
+<div class="tile" style="padding:0"><table class="stack"><thead><tr><th></th><th>Provider Lastname</th><th>Provider Firstname</th><th class="new">NPI</th><th>Telephone</th><th>Fax</th><th>Email</th><th>Is Active</th></tr></thead><tbody>
+<tr><td><span class="radio"></span></td><td>Raman</td><td>Priya</td><td>1265482937</td><td>559-555-0141</td><td>559-555-0142</td><td>praman@fua.example</td><td>Yes</td></tr>
+<tr><td><span class="radio"></span></td><td>Okafor</td><td>Alan</td><td><span class="tag yellow">Missing</span></td><td>559-555-0177</td><td></td><td>aokafor@valleymed.example</td><td>Yes</td></tr></tbody></table></div>
+<div class="tile" style="border:2px solid var(--blue)"><h3>Update Provider</h3><div class="grid"><div><label>Title</label><select class="f"><option>Dr.</option></select></div><div><label>Provider Lastname</label><input class="f" value="Okafor"></div><div><label>Provider Firstname</label><input class="f" value="Alan"></div><div><label>Primary phone</label><input class="f" value="559-555-0177"></div><div><label>Email</label><input class="f" value="aokafor@valleymed.example"></div><div><label>Fax</label><input class="f"></div><div class="new"><label>NPI</label><input class="f" value="170098332"><div class="note err" style="margin:6px 0 0">NPI should be 10 digits with a valid check digit. You can still save.</div></div></div><div style="display:flex;gap:8px;margin-top:12px"><button class="btn">Update</button><button class="btn g">Cancel</button></div></div>
+${why('One national ID per provider, labelled by locale (NPI in <code>en_US</code>, the national term elsewhere). Entered once here or at order entry, saved on the provider, never on the order.')}`,
+patientform:()=>{const sw=(on)=>`<span class="sw ${on?'on':''}" role="switch" aria-checked="${on}"></span>`;
+const q=(lbl,type,badges,vis,{req,lock,oe,cfg,newi}={})=>`<div class="q ${newi?'new':''}"><span class="dh">⋮⋮</span>${lock?`<span class="lock" title="${lock}">Locked</span>`:sw(vis)}<span>${lbl}${req?' <b style="color:var(--red)">*</b>':''} ${badges}${oe?' <span class="tag gray" title="Also shown in Enter Order">Order entry</span>':''}</span><span style="color:var(--muted)">${type}</span><button class="btn t">Configure</button>${cfg||''}</div>`;
+const B={ex:'<span class="tag gray" title="Built-in: hide it instead of removing it">existing</span>',add:'<span class="tag blue">added</span>',nw:'<span class="tag green">new built-in</span>'};
+const sec=(name,cls,disp,vis,body,extra='')=>`<div class="sec" style="${vis===false?'opacity:.6':''}"><header>${vis==='lock'?'<span class="lock" title="Identity is always shown; its items stay in this section">Locked</span>':sw(vis)}<b>${name}</b><span class="tag ${cls=='component'||cls=='module'?'purple':'gray'}">${cls}</span><span class="tag">${disp}</span>${extra}<span style="margin-left:auto"><button class="btn t">Rename</button></span></header>${body}</div>`;
+return `<div class="crumb">Home / Admin / Order &amp; Patient Entry Configuration / Additional Information / Patient screen</div><h1>Patient screen</h1><p class="sub">New admin screen (OGC-1144). It lays out the whole patient form above, item by item, in today's order and with today's labels. Shown with SolAura's layout.</p>
+<div class="ai"><nav class="sn" aria-label="Additional Information views"><div class="h">Additional Information</div><div class="on">Patient screen</div><div>Clinical order</div><div>Environmental order</div><div>Vector order</div></nav><div>
+${sec('Patient Information','system','Grid, always open','lock',
+ q('Unique Health ID number','Text',B.ex,true,{oe:1})+q('National ID <small style="color:var(--muted)">(label "SSN" in en_US)</small>','Text',B.ex,true,{oe:1})
+ +q('Last Name','Text',B.ex,true,{req:1,lock:'Always shown: needed to identify the patient',oe:1})+q('First Name','Text',B.ex,true,{req:1,lock:'Always shown',oe:1})
+ +q('Middle name','Text',B.nw,true,{newi:1})+q('Client chart number','Text',B.nw,true,{newi:1,oe:1})
+ +q('Alias','Text',B.ex,false)+q('Primary phone','Text',B.ex,true,{oe:1})+q('Email','Text',B.ex,true,{oe:1})
+ +q('Sex','Single-select',B.ex,true,{req:1,lock:'Always shown',oe:1})+q('Date of Birth or Age','Date',B.ex,true,{req:1,lock:'Always shown',oe:1})
+ +q('Date of death','Date',B.nw,true,{newi:1})
+ +q('Race and ethnicity','Multi-select',B.nw,true,{oe:1,newi:1,cfg:`<div class="cfg"><div><label>Required</label>${sw(false)} <small>Missing is sent to CalREDIE as U</small></div><div><label>Show at order entry</label>${sw(true)}</div><div><label>Section</label><select class="f"><option>Patient Information</option><option>Additional Information</option></select></div><div><label>Answer options</label><small>Dictionary category "Race and ethnicity" (distro): 7 minimum categories, Asian and Pacific Islander details, Unknown, Declined</small></div><div><label>Cannot hide while</label><small>State ELR jurisdiction CA is active</small></div></div>`}))}
+${sec('Emergency Contact Info','system','Accordion',false,`<div class="q"><span></span><span></span><span><small style="color:var(--muted)">Section hidden: not shown on the patient form or at order entry. 1 item and its saved answers are kept and return when you turn it on.</small></span><span></span><span></span></div>`,'<span class="tag gray">Hidden</span>')}
+${sec('Additional Information','system','Accordion',true,
+ q('Town, Street','Text','<span class="tag green">added to catalog</span>',true,{newi:1})+q('State, ZIP code','Text',B.nw,true,{newi:1})+q('Camp/Commune','Text','<span class="tag green">added to catalog</span>',false)+q('Health Region / Health District','Address hierarchy',B.ex,false)+q('GPS latitude and longitude','Number pair','<span class="tag green">added to catalog</span>',false)+q('Education','Single-select',B.ex,false)+q('Marital Status','Single-select',B.ex,false)+q('Nationality','Single-select',B.ex,true)+q('Occupation','Text',B.ex,true)+q('Target Disease Programme','Single-select',B.ex,false)+q('Custom Notes','Text',B.ex,true)
+ +`<div style="padding:8px 12px"><button class="btn t">+ Add question to Additional Information</button></div>`)}
+${sec('Insurance','module','Accordion',true,`<div class="q"><span></span><span></span><span><i>Coverages and card images (Insurance module component)</i></span><span></span><span></span></div>`
+ +q('Guarantor (Self or another person: name, relationship, address, phone, date of birth)','Question group',B.add+' <code style="font-size:11px">code: guarantor</code>',true,{newi:1})
+ +`<div style="padding:8px 12px"><button class="btn t">+ Add question to Insurance</button></div>`,'<small style="color:var(--muted)">Shown while the Insurance module is on</small>')}
+${sec('Identification Documents','component','Accordion',true,`<div class="q"><span></span><span></span><span><i>Identity documents uploader</i></span><span></span><span></span></div>`)}
+<button class="btn g">+ Add section to Patient screen</button>
+<div class="savebar" style="margin-top:16px"><span>6 unsaved changes: Race and ethnicity shown at order entry · Date of death shown · Middle name and chart number shown · Emergency Contact Info hidden · Guarantor added</span><span><button class="btn g" style="color:var(--bg);border-color:var(--bg)">Discard</button> <button class="btn">Save changes</button></span></div>
+</div></div>
+${why('<b>Same tool, wider reach.</b> Sections, existing and added badges, the Visible switch on the row, Required in Configure, drag to reorder and page-level save are from OGC-1144. Items follow today\'s form order and labels (the form has one ID field labelled Unique Health ID number, not separate subject number and health ID fields). Labels such as "SSN" are translation overrides, not stored here.')}`},
+settings:()=>{const tbl=(rows)=>`<table class="stack"><thead><tr><th></th><th>Name</th><th>Description</th><th>Value</th></tr></thead><tbody>${rows.map(([n,dsc,v,nw])=>`<tr class="${nw?'new':''}"><td><span class="radio"></span></td><td>${n}</td><td>${dsc}</td><td>${v}</td></tr>`).join('')}</tbody></table><div style="display:flex;gap:8px;margin-top:8px"><button class="btn g">Modify</button></div>`;
+return `<div class="crumb">Home / Admin / General Configurations</div><h1>Settings</h1><p class="sub">Each setting is a new row on the existing configuration page for the screen it changes (Name, Description, Value, with Search settings and Modify). Every one can also be loaded from the distro; SolAura's values are shown.</p>
+<div class="tile"><h3>Order Entry Configuration</h3>${tbl([
+['Insurance module','Coverages, organization billing, payment waiver','true',1],
+['Payment waiver on orders','ABN in US English (needs Insurance module)','true',1],
+['Coded diagnoses on orders','Search-first Diagnoses field in Clinical Information','true',1],
+['Diagnosis code system','Code list the Diagnoses field searches','ICD-10-CM',1],
+['Maximum diagnoses per order','','12',1],
+['Allow new diagnoses','Only listed codes can be picked when false','false',1],
+['Diagnoses required to save','Never block on billing data by default','false',1],
+['Copy-to providers on orders','Up to 3, in Requester','true',1]])}</div>
+<div class="tile"><h3>Result Entry Configuration</h3>${tbl([['Delta checks','Previous column and Delta flag per result part; rules are set in the test catalog','true',1]])}</div>
+<div class="tile"><h3>Validation Configuration</h3>${tbl([['Require a logged call before a critical result is released','Only a callback confirmed with read-back releases a critical result (W-21)','true',1]])}</div>
+<div class="tile"><h3>Notifications / Delivery Settings</h3>${tbl([['Deliver released reports by','Lab default; an organization can set its own Deliver by, and a test its own Delivery','Portal, Email',1],['Fax gateway address','Fax channel sends the PDF by email to the e-fax service','{fax}@efax provider',1]])}</div>
+${why('Diagnosis settings sit together on Order Entry Configuration and do nothing unless Coded diagnoses is true. Delta checks change result entry and validation, so they live on Result Entry Configuration. Delivery settings go on the existing Notifications › Delivery Settings page.')}`}
+};
+function show(){const id=ids.includes(location.hash.slice(1))?location.hash.slice(1):'insurance';main.innerHTML=V[id]();for(const a of nav.querySelectorAll('a'))a.toggleAttribute('aria-current',a.dataset.id==id);window.scrollTo(0,0)}
+main.addEventListener('change',e=>{if(e.target.id=='dimt'){S.dim=e.target.checked;show()}});
+main.addEventListener('click',e=>{const b=e.target.closest('[data-dx]');if(b){S.dx=b.dataset.dx;show();return}const c=e.target.closest('[data-cat]');if(c){S.cat=c.dataset.cat;show();return}const s=e.target.closest('.seg button');if(s){for(const x of s.parentNode.children)x.setAttribute('aria-pressed',x==s)}});
+main.addEventListener('keydown',e=>{const c=e.target.closest('[data-cat]');if(c&&(e.key=='Enter'||e.key==' ')){e.preventDefault();S.cat=c.dataset.cat;show()}});
+addEventListener('hashchange',show);show();
+}
+</script>
+</body>
+</html>
