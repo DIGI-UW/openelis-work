@@ -82,6 +82,20 @@ export function toSlug(name) {
 }
 
 export const MOCKUP_REGISTRY = [
+  // ─── SolAura Phase 1 (client review) ───
+  {
+    name: 'SolAura Phase 1: Order Entry and Patient Workflow Updates',
+    category: 'sample-collection',
+    component: null,
+    description: 'Phase 1 changes for SolAura Clinical Laboratory, built as configurable OpenELIS features or distro configuration: insurance coverages and billing on the order, coded ICD-10-CM diagnoses, provider NPI and copy-to providers, delta checks at result entry and validation, critical results held until the call is logged, CPT codes, report disclaimers and order questions in the test catalog, the configurable patient form, and orders that need information. Each screen in the preview has its own link.',
+    specPath: 'designs/sample-collection/solaura-phase1-workflow-updates.md',
+    htmlUrl: 'designs/sample-collection/solaura-phase1-workflow-updates.html',
+    added: '2026-12-10',
+    status: 'draft',
+    jira: ['OGC-1687', 'OGC-1683'],
+    project: ['solaura'],
+    tags: ['SolAura', 'US', 'insurance', 'ICD-10-CM', 'NPI', 'delta check', 'critical results', 'CPT', 'order entry'],
+  },
   // ─── Admin & Configuration ───
   {
     name: 'Provider Titles',
@@ -3460,7 +3474,7 @@ export const categoryLabels = {
 // A mockup belongs to a project when its `project` array includes the key.
 // Kept separate from freeform `tags` so customer scope is unambiguous
 // (e.g. a 'PNG' tag meaning the .png image format never leaks in here).
-export const projects = ['png'];
+export const projects = ['png', 'solaura'];
 
 export const projectConfig = {
   png: {
@@ -3468,6 +3482,12 @@ export const projectConfig = {
     short: 'PNG',
     org: 'CPHL — Central Public Health Laboratory, Port Moresby',
     blurb: 'OpenELIS Global designs in progress for the PNG / CPHL deployment. Browse the mockups and specifications below at your own pace.',
+  },
+  solaura: {
+    label: 'SolAura Clinical Laboratory',
+    short: 'SolAura',
+    org: 'SolAura Clinical Laboratory, Fresno, California',
+    blurb: 'OpenELIS Global designs for SolAura Phase 1: order entry, patient, results and test catalog changes. Open a screen from the preview, and read the specification beside it.',
   },
 };
 

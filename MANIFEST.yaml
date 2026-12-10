@@ -4904,3 +4904,16 @@
     github: https://github.com/DIGI-UW/openelis-work/issues/392
     gallery: https://digi-uw.github.io/openelis-work/#/microbiology/pathogen-whole-genome-sequencing
   added: "2026-11-10"
+- id: solaura-phase1-workflow-updates
+  type: mockup
+  path: designs/sample-collection/solaura-phase1-workflow-updates.html
+  spec: designs/sample-collection/solaura-phase1-workflow-updates.md
+  preview: designs/sample-collection/solaura-phase1-workflow-updates.html
+  category: sample-collection
+  description: >
+    SolAura Phase 1 workflow updates FRS v0.19 and screen previews: insurance and billing, coded diagnoses, NPI and copy-to, delta checks, critical call before release, CPT, report disclaimers, order questions, patient form, needs information.
+  links:
+    jira: [OGC-1687, OGC-1683]
+    gallery: https://digi-uw.github.io/openelis-work/#/sample-collection/solaura-phase-1-order-entry-and-patient-workflow-updates
+    preview: https://digi-uw.github.io/openelis-work/designs/sample-collection/solaura-phase1-workflow-updates.html
+  added: "2026-12-10"
