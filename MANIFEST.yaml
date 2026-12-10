@@ -4872,7 +4872,7 @@
   preview: designs/system/ehr-lab-interface.html
   category: system
   description: >
-    EHR Lab Interface FRS v0.2: HL7 v2 orders in from Epic, Oracle Health, athenahealth, eClinicalWorks, NextGen, MEDITECH and OpenEMR, results back per report version with the PDF. One engine with EHR profiles as data, per-client code maps, incoming orders on the order dashboard, CLIA verification records. First deployment SolAura (California).
+    EHR Lab Interface FRS v0.4: orders in from Epic and other US EHRs and results back with the PDF. HL7 v2 is handled by an external HL7 to FHIR mediator; OpenELIS exchanges FHIR only, through an orders door and a results door on the delivery queue. EHR profiles and code maps as data, incoming orders on the order dashboard. SolAura Phase 2 (California).
   links:
     jira: [OGC-1622]
     github: https://github.com/DIGI-UW/openelis-work/issues/390
@@ -4913,7 +4913,7 @@
   description: >
     SolAura Phase 1 workflow updates FRS v0.19 and screen previews: insurance and billing, coded diagnoses, NPI and copy-to, delta checks, critical call before release, CPT, report disclaimers, order questions, patient form, needs information.
   links:
-    jira: [OGC-1687, OGC-1683]
+    jira: [OGC-1687]
     gallery: https://digi-uw.github.io/openelis-work/#/sample-collection/solaura-phase-1-order-entry-and-patient-workflow-updates
     preview: https://digi-uw.github.io/openelis-work/designs/sample-collection/solaura-phase1-workflow-updates.html
   added: "2026-12-10"
