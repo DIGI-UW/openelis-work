@@ -4911,7 +4911,7 @@
   preview: designs/sample-collection/solaura-phase1-workflow-updates.html
   category: sample-collection
   description: >
-    SolAura Phase 1 workflow updates FRS v0.19 and screen previews: insurance and billing, coded diagnoses, NPI and copy-to, delta checks, critical call before release, CPT, report disclaimers, order questions, patient form, needs information.
+    SolAura Phase 1 workflow updates FRS v0.20 and screen previews: insurance and billing, coded diagnoses, NPI and copy-to, delta checks, critical call before release, CPT, report disclaimers, order questions, patient form, needs information.
   links:
     jira: [OGC-1687]
     gallery: https://digi-uw.github.io/openelis-work/#/sample-collection/solaura-phase-1-order-entry-and-patient-workflow-updates
