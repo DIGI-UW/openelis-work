@@ -91,6 +91,7 @@ export const MOCKUP_REGISTRY = [
     specPath: 'designs/sample-collection/solaura-phase1-workflow-updates.md',
     htmlUrl: 'designs/sample-collection/solaura-phase1-workflow-updates.html',
     added: '2026-12-10',
+    updated: '2026-12-11',
     status: 'draft',
     jira: ['OGC-1687'],
     project: ['solaura'],

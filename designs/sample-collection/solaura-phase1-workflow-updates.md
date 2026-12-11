@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Version** | v0.19 (2026-12-08): FR-RD.9 report PDF attached to email and fax (OGC-1768); remaining SOP and gap-analysis items given a home (OGC-1684 comments, OGC-1776 analyzers, OGC-1777 US terminology, OGC-1623 CalREDIE, OGC-1217 downtime prefix); open questions 20 and 21. Earlier: v0.1 to v0.18 (2026-11-30 to 2026-12-07). |
+| **Version** | v0.20 (2026-12-11): SolAura's review of the Phase 1 mockup. Date of death off SolAura's layout (W-12); patient address order Street, City, State, ZIP (FR-22.3); CLIA dropped from organization identifiers and every organization field optional except name and type (FR-02.1, FR-02.4); organization email delivery confirmed as new build (FR-RD.10); W-07 reframed as a check-and-fix pass; result entry by analyzer added as open question 22. v0.19 (2026-12-08): FR-RD.9 report PDF attached to email and fax (OGC-1768); remaining SOP and gap-analysis items given a home (OGC-1684 comments, OGC-1776 analyzers, OGC-1777 US terminology, OGC-1623 CalREDIE, OGC-1217 downtime prefix); open questions 20 and 21. Earlier: v0.1 to v0.18 (2026-11-30 to 2026-12-07). |
 | **Author** | Casey Iiams-Hauser (Director of Product), drafted with Claude |
 | **Status** | Draft for Piotr's technical design (Phase 1 task T6.1) and the Configuration Spec sign-off (T1.7, 15 Dec) |
 | **First deployment** | SolAura Clinical Laboratory (Fresno, California). Nothing here changes how OpenELIS works for other labs unless they turn it on: see Where each item lives |
@@ -20,7 +20,7 @@ Two groups, both in this spec. Group A is in the signed Phase 1 plan (D6, 58 hou
 | ID | Item | Group | Lives in | Size |
 |---|---|---|---|---|
 | W-01 | Insurance on the patient: up to three coverages, optional card front and back | A (D6) | Insurance module (any country, off by default) | Medium |
-| W-02 | Organization identifiers (group NPI, CLIA, Tax ID, client account) and billing contact | A (D6) | Identifier labels in distro; billing contact in the Insurance module | Small |
+| W-02 | Organization identifiers (group NPI, Tax ID, client account) and billing contact | A (D6) | Identifier labels in distro; billing contact in the Insurance module | Small |
 | W-03 | Coded diagnoses on the order, search first, replacing free text (ICD-10-CM for SolAura) | A (D6) | Core field and switches; code list and settings in distro | Medium |
 | W-04 | Provider national ID (NPI in the US) on the provider, in Provider Management and at order entry | A (D6) | Core; US label by localization | Small |
 | W-05 | Copy-to (CC) providers on the order | A (D6) | Core | Small |
@@ -30,7 +30,7 @@ Two groups, both in this spec. Group A is in the signed Phase 1 plan (D6, 58 hou
 | W-09 | Guarantor on the patient | B | Additional Information (OGC-1144) question group, shown in the Insurance accordion, loaded by the distro | Configuration once OGC-1144 is built |
 | W-10 | Race and ethnicity: one combined, select-all-that-apply question | B | Additional Information (OGC-1144) built-in field; code set in distro | Small |
 | W-11 | SSN | B | No build: National ID field, labelled "SSN" in `en_US` (done in Transifex 2026-12-01) | Configuration |
-| W-12 | Date of death field on the patient form (no Deceased tag) | B | Additional Information (OGC-1144) built-in item; configuration only | Configuration |
+| W-12 | Date of death field on the patient form (no Deceased tag). **Not on SolAura's layout** (SolAura, 2026-12-11); stays a core OGC-1144 item other labs can turn on | Dropped for SolAura | Additional Information (OGC-1144) built-in item | None for SolAura |
 | W-13 to W-18 | Dropped (not in the SOP): alert banner, favorites and order sets, printable requisition, standing orders, timed draws, manual differential | | Jira: Won't do | |
 | W-19 | CPT code on each test (SOP 0.9) | B (SOP) | Core: existing test code table given a Test Catalog field; codes in distro catalog | Small |
 | W-20 | Report disclaimer per test or panel, for laboratory-developed tests (SOP 11.1) | B (SOP) | Core: Test Catalog text, printed by the patient report (OGC-1111) | Small to medium |
@@ -89,7 +89,7 @@ SolAura's own SOP for running OpenELIS (LIS-001 v1.0, 2026-12-02) is the basis o
 | 12 | Downtime: back-enter orders under pre-printed accession numbers | Go-live test (open question 18) |
 | 13 | Named logins, screen lock, Reception cannot enter or approve results, audit trail | Built; configuration |
 
-**Not in the SOP, dropped (2026-12-07):** W-07 section reorder and auto-advance (W-07 is in the signed D6 scope; its spare hours can go to an SOP item such as W-21), the W-12 Deceased tag, W-13 alert banner, W-14 favorites and order sets, W-15 printable requisition, W-16 standing orders, W-17 timed draws, W-18 manual differential. **Kept although the SOP is silent:** date of death field (configuration only), add-new diagnoses with review (useful for insurance later), inline NPI at order entry and inline provider add (no stop for an admin), SSN (existing field), organization billing contact (cheap).
+**Not in the SOP, dropped (2026-12-07):** W-07 section reorder and auto-advance (W-07 is in the signed D6 scope; its spare hours can go to an SOP item such as W-21), the W-12 Deceased tag, W-13 alert banner, W-14 favorites and order sets, W-15 printable requisition, W-16 standing orders, W-17 timed draws, W-18 manual differential. **Kept although the SOP is silent:** add-new diagnoses with review (useful for insurance later), inline NPI at order entry and inline provider add (no stop for an admin), SSN (existing field), organization billing contact (cheap). The date of death field was kept on 2026-12-07 and then left off SolAura's layout at SolAura's request (2026-12-11).
 
 ## Where each item lives
 
@@ -108,7 +108,6 @@ Every new field sits in today's layouts; previews show them in place with existi
 | New item | Where | Why |
 |---|---|---|
 | Race and ethnicity (W-10) | Top grid, after sex, date of birth and age | Core demographics that state reporting needs, not an optional extra |
-| Date of death (W-12) | Top grid, beside date of birth | Read with date of birth |
 | Insurance (W-01) | New **Insurance** accordion after Additional information, before Identification documents | Its own subject; shown only when the Insurance module is on |
 | Guarantor (W-09) | Inside the Insurance accordion, under the coverages | Both answer "who pays" |
 | Insurance card images (W-01) | On each coverage row in the Insurance accordion | Stored as identity documents, but read with the coverage |
@@ -167,9 +166,10 @@ Delta rules themselves are set on each result part in the test catalog; the Resu
 
 | ID | Requirement |
 |---|---|
-| FR-02.1 | **Identifiers, not new fields.** Group NPI, CLIA, Tax ID and client account number are rows in the organization's existing **Identifiers** section (Locations & Organizations section I), which already holds labelled codes per organization with a uniqueness check per label. The SolAura distro loads the four identifier labels; no code change. Billing (Phase 2) reads them by label. |
+| FR-02.1 | **Identifiers, not new fields.** Group NPI, Tax ID and client account number are rows in the organization's existing **Identifiers** section (Locations & Organizations section I), which already holds labelled codes per organization with a uniqueness check per label. The SolAura distro loads the three identifier labels; no code change. CLIA is not an identifier for SolAura's client organizations (SolAura, 2026-12-11); the lab's own CLIA number stays in the report header (SOP 0.1). Billing (Phase 2) reads them by label. |
 | FR-02.2 | **Billing section (Insurance module).** With the Insurance module on, organizations of type Referring clinic and Payer show a short **Billing** section: billing contact and billing address (default: same as the location address). This is the Billing FRS organization billing section (OGC-1621 FR-B1), trimmed to what identifiers cannot hold; final field list fixed at discovery session 1 (T1.4). |
-| FR-02.3 | **Delivery is not a billing detail.** How results reach a client is set in the organization's existing Result delivery section (report emails, delivery password, and **Deliver by**, FR-RD.7), not in the Billing section. |
+| FR-02.3 | **Delivery is not a billing detail.** How results reach a client is set in a new Result delivery section on the organization (report email addresses and **Deliver by**, FR-RD.7, FR-RD.10), not in the Billing section. Checked in `develop` 2026-12-11: the organization record has no result delivery section today. |
+| FR-02.4 | **All optional (SolAura, 2026-12-11).** Every organization field SolAura uses is optional: identifiers, location, contact, result delivery and billing. Only what OpenELIS already requires stays required: **Name**, and **Organization type** for a facility (checked in `develop` `RecordForm.jsx`: name, and type when the record is a facility), because the organization must be listed and offered in the right pickers. Nothing in this spec adds a required organization field. |
 
 ### W-03 Coded diagnoses, search first
 
@@ -254,6 +254,7 @@ Search and pick reuse the existing order create and edit privileges.
 | FR-RD.8 | **Fax through the lab's e-fax service.** OpenELIS has no fax engine. With a lab-wide **Fax gateway address** set (for example `{fax}@fax.example-provider.com`, the format the lab's HIPAA e-fax service gives), the Fax channel sends the report PDF by email to that address built from the recipient's fax number (organization fax, or provider fax). The e-fax service adds the cover sheet and sends the fax; its confirmation goes back to the lab's mailbox. The send is listed in Sent Messages like any email. No gateway set: the Fax channel is not offered. |
 | FR-RD.9 | **Report PDF attached (decision 2026-12-08).** The Email and Fax channels send the released report version's PDF from the Report Print Queue archive as an attachment, with the lab-edited subject and body template (Result Delivery FRS report delivery, epic OGC-1506). The patient name never goes in the subject. Today `EmailDeliverySender` sends text only; this is new build in OGC-1768. |
 | FR-RD.6 | **Corrected reports (SOP 12).** An amended report version goes automatically to every recipient who received an earlier version of that report, on the channel they received it by, and is listed in Sent Messages. Confirm against the Result Delivery FRS; add it there if missing. |
+| FR-RD.10 | **What exists and what is new (checked in `develop` 2026-12-11, for SolAura's question).** Exists: the delivery outbox, retries and Sent Messages; an email channel that sends through the lab's SMTP relay with STARTTLS or SSL and a lab-edited subject; the organization as a recipient type (`FACILITY`). New build: the organization's report email address and Deliver by (no result delivery section on the organization today); sending the released report automatically to the organization (the facility recipient is not offered to any trigger today); the report PDF as an attachment (`EmailDeliverySender` sends text only); corrected reports to earlier recipients. **Estimate for email to client organizations only (no fax, no portal):** about 32 to 48 developer hours at the team's measured pace, including acceptance follow-ups; excludes QA and project management. Fax through the e-fax gateway adds about 8 hours. |
 | FR-RD.5 | **Change to sibling specs.** Result Delivery (OGC-439): add the lab-wide channel list and the per-test Delivery setting beside the existing per-test Patient messages setting; drop any per-recipient automatic or manual preference. Locations & Organizations: **Deliver by** in the Result delivery section (FR-RD.7). Provider Portal FRS: the portal is one channel in this list. |
 
 ### W-06 Payment waiver ("ABN" in US English)
@@ -270,6 +271,7 @@ Search and pick reuse the existing order create and edit privileges.
 
 | ID | Requirement |
 |---|---|
+| FR-07.0 | **What this item is now (2026-12-11).** Enter Order is built from Carbon components, which are keyboard-operable by design; a code search of `develop` (2026-12-11) found no mouse-only controls in Enter Order. So W-07 is a **check-and-fix pass**, not a feature: a tester completes orders with the keyboard only and the developer fixes whatever fails, chiefly on the Phase 1 additions (diagnosis search, copy-to, coverage choice). It has not yet been run on a live instance. Proposed: fold the check into the acceptance of OGC-1692, OGC-1693 and OGC-1688, close OGC-1695, and move its D6 hours to W-21 (critical call before release). |
 | FR-07.3 | Keyboard only: every field in Enter Order is reachable and usable without a mouse, including typeaheads, date pickers, the test picker and the copy-to and diagnosis searches. Tab order follows the visual order; a scanned barcode lands in the focused field. Section reorder (FR-07.1) and auto-advance (FR-07.2) were dropped 2026-12-07. |
 
 ### W-08 Prior result and delta check
@@ -328,7 +330,7 @@ Search and pick reuse the existing order create and edit privileges.
 
 | ID | Requirement |
 |---|---|
-| FR-12.1 | Date of death is a built-in item in the Additional Information Patient screen view (OGC-1144 G11), placed beside date of birth in the Identity section, saved to the existing `deathDate` column. Configuration only; no Deceased tag or other screen change (dropped 2026-12-07). |
+| FR-12.1 | Date of death is a built-in item in the Additional Information Patient screen view (OGC-1144 G11), placed beside date of birth in the Identity section, saved to the existing `deathDate` column. Configuration only; no Deceased tag or other screen change (dropped 2026-12-07). **SolAura's layout leaves it off** (SolAura, 2026-12-11), so there is no SolAura story; the item stays available in OGC-1144. |
 
 ### Dropped items (W-13 to W-18)
 
@@ -362,6 +364,7 @@ Not in SolAura's SOP; dropped 2026-12-07 and marked Won't do in Jira: W-13 patie
 | ID | Requirement |
 |---|---|
 | FR-22.1 | Three more built-in items in the OGC-1144 Patient screen view, saving to existing columns: **Middle name** (`Person.middleName`, Identity section), **Client chart number** (`Patient.chartNumber`, Identity section) and, inside G12 Address lines, **State** and **ZIP code** (`Person` state and postal code) when the address hierarchy is off. Default off; the SolAura distro turns them on. |
+| FR-22.3 | **Address order (SolAura, 2026-12-11).** The patient address reads **Street, City, State, ZIP code**, in that order, on the patient form and wherever Enter Order shows or creates a patient (Enter Order uses the same patient form). Today the form shows Town before Street; the order is set in the OGC-1144 Patient screen layout, not in code. `en_US` labels Town as **City** (`patient.address.town`). |
 | FR-22.2 | Patient search accepts the client chart number as a search key alongside patient ID. Search by phone is not added (SolAura: not needed). |
 
 ### W-23 Client order number on the new order screen (SOP 1B step 3)
@@ -452,6 +455,7 @@ US terms are not code and not a module: they are overrides in the `en_US` Transi
 | Province (patient address) | Province | State | Done (`patient.address.province`) |
 | Partial report status | Partial | Preliminary | To do in Transifex: OGC-1777 (SOP 11.1; key used by OGC-1111 FR-A11) |
 | Postal code (patient address) | Postal code | ZIP code | When W-22 shows the field |
+| Town (patient address) | Town | City | To do in Transifex: OGC-1777 (FR-22.3; `patient.address.town`) |
 
 `frontend/src/languages/en_US.json` holds 15,485 keys against 15,492 in `en.json`, with only 7 differing: it is a full copy rather than overrides. A full copy hides later English fixes from US labs; it should be trimmed to the overriding keys only (open question 8).
 
@@ -535,3 +539,4 @@ US terms are not code and not a module: they are overrides in the `en_US` Transi
 19. Middle name (SOP 1A table) is marked mandatory, but many patients have none. Proposed: shown, not required. Confirm with Ko.
 20. Hosting (gap analysis question 6): the analyzer Bridge, FHIR output and the provider portal need the full install, not light mode. Is the full install on AWS the plan?
 21. Comment signatures (SOP 10.2 step 4): result notes carry the user and time in the audit trail but no separate e-signature. Is that enough for SolAura?
+22. **Result entry by analyzer (SolAura, 2026-12-11, call to schedule).** SolAura's staff work by analyzer and ask for: leading columns Test, Analyzer, Patient name, Sample (sample number only); a filter by analyzer; batch save or accept of selected results. Checked in `develop` 2026-12-11: result entry already records the analyzer per result and can batch pending results into a run (OGC-1200), and the Analyzer Results page (results imported from one analyzer) already has Accept all; there is no analyzer filter or column order of this kind in result entry. Not in Phase 1 as signed: to size after the call, as a change request.
