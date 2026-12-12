@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-28T09:42:03.322Z",
+  "generatedAt": "2026-12-12T09:47:15.652Z",
   "sections": [
     {
       "id": "add-patient",
@@ -11,21 +11,21 @@
       "status": "review",
       "missingAnchors": [],
       "routeErrors": [],
-      "checkedAt": "2026-11-28T09:34:21.409Z",
+      "checkedAt": "2026-12-12T09:33:39.801Z",
       "codeChanged": {
-        "count": 23,
+        "count": 24,
         "since": "2026-06-24",
         "paths": [
           "frontend/src/components/patient"
         ],
         "branches": {
-          "develop": 21,
+          "develop": 22,
           "demo-silnas": 2
         },
         "latest": {
-          "sha": "bddc182",
-          "date": "2026-11-17",
-          "msg": "refactor(frontend): exported components read their contexts from contexts.js, not Layout (OGC-1640) (#5104)",
+          "sha": "dbb797a",
+          "date": "2026-12-01",
+          "msg": "chore(frontend): remove unused TypeScript bindings (#3459) (#4738)",
           "branch": "develop"
         }
       }
@@ -39,22 +39,22 @@
       "status": "review",
       "missingAnchors": [],
       "routeErrors": [],
-      "checkedAt": "2026-11-28T09:35:52.455Z",
+      "checkedAt": "2026-12-12T09:36:21.070Z",
       "codeChanged": {
-        "count": 7,
+        "count": 8,
         "since": "2026-06-24",
         "paths": [
           "frontend/src/components/admin/testManagement",
           "frontend/src/components/admin/compliance"
         ],
         "branches": {
-          "develop": 6,
+          "develop": 7,
           "demo-silnas": 1
         },
         "latest": {
-          "sha": "8d94649",
-          "date": "2026-11-04",
-          "msg": "fix(results): separate reporting decimal places from clinical values (OGC-1574) (#4882)",
+          "sha": "9579779",
+          "date": "2026-12-10",
+          "msg": "fix(admin): settings and admin screens read in the user's language (OGC-556) (#5481)",
           "branch": "develop"
         }
       }
@@ -68,7 +68,7 @@
       "status": "review",
       "missingAnchors": [],
       "routeErrors": [],
-      "checkedAt": "2026-11-28T09:35:55.053Z",
+      "checkedAt": "2026-12-12T09:36:25.519Z",
       "codeChanged": {
         "count": 0,
         "since": "2026-10-12",
@@ -91,22 +91,22 @@
       "status": "review",
       "missingAnchors": [],
       "routeErrors": [],
-      "checkedAt": "2026-11-28T09:35:38.146Z",
+      "checkedAt": "2026-12-12T09:35:56.988Z",
       "codeChanged": {
-        "count": 3,
+        "count": 5,
         "since": "2026-06-24",
         "paths": [
           "frontend/src/components/admin/vectorSurveillance",
           "frontend/src/components/admin/sampleType"
         ],
         "branches": {
-          "develop": 2,
+          "develop": 4,
           "demo-silnas": 1
         },
         "latest": {
-          "sha": "9332478",
-          "date": "2026-10-09",
-          "msg": "fix(a11y): required fields are announced; a missing required patient field is named before save (OGC-1240) (#4665)",
+          "sha": "9579779",
+          "date": "2026-12-10",
+          "msg": "fix(admin): settings and admin screens read in the user's language (OGC-556) (#5481)",
           "branch": "develop"
         }
       }
@@ -121,7 +121,7 @@
       "status": "review",
       "missingAnchors": [],
       "routeErrors": [],
-      "checkedAt": "2026-11-28T09:40:16.342Z"
+      "checkedAt": "2026-12-12T09:42:51.241Z"
     },
     {
       "id": "aliquot",
@@ -130,10 +130,12 @@
       "instanceVersion": "3.4.0",
       "capturedVersion": "3.2.2.0",
       "manualDoc": "Confluence 1440940035 (draft)",
-      "status": "review",
-      "missingAnchors": [],
+      "status": "drift",
+      "missingAnchors": [
+        "/Aliquot :: Enter Accession Number"
+      ],
       "routeErrors": [],
-      "checkedAt": "2026-11-28T09:37:33.901Z"
+      "checkedAt": "2026-12-12T09:38:13.082Z"
     },
     {
       "id": "analyzer-bridge-install",
@@ -145,21 +147,21 @@
       "status": "review",
       "missingAnchors": [],
       "routeErrors": [],
-      "checkedAt": "2026-11-28T09:40:13.725Z",
+      "checkedAt": "2026-12-12T09:42:46.990Z",
       "codeChanged": {
-        "count": 25,
+        "count": 28,
         "since": "2026-10-13",
         "paths": [
           "frontend/src/components/analyzers"
         ],
         "branches": {
-          "develop": 25,
+          "develop": 28,
           "demo-silnas": 0
         },
         "latest": {
-          "sha": "d619563",
-          "date": "2026-11-16",
-          "msg": "feat(frontend): download only the active locale instead of every translation on first load (OGC-1636) (#5101)",
+          "sha": "f99e287",
+          "date": "2026-12-12",
+          "msg": "feat(analyzers): redesigned results worklist, setup page, mapping editor, types page and Bridge pairing (#4703)",
           "branch": "develop"
         }
       }
@@ -174,22 +176,22 @@
       "status": "review",
       "missingAnchors": [],
       "routeErrors": [],
-      "checkedAt": "2026-11-28T09:34:24.106Z",
+      "checkedAt": "2026-12-12T09:33:44.300Z",
       "codeChanged": {
-        "count": 39,
+        "count": 42,
         "since": "2026-06-24",
         "paths": [
           "frontend/src/components/analyzers",
           "frontend/src/components/genericSample"
         ],
         "branches": {
-          "develop": 38,
+          "develop": 41,
           "demo-silnas": 1
         },
         "latest": {
-          "sha": "18ee207",
-          "date": "2026-11-25",
-          "msg": "fix(limits): bound the work one request can ask for (#4980)",
+          "sha": "f99e287",
+          "date": "2026-12-12",
+          "msg": "feat(analyzers): redesigned results worklist, setup page, mapping editor, types page and Bridge pairing (#4703)",
           "branch": "develop"
         }
       }
@@ -200,10 +202,13 @@
       "base": "https://testing.openelis-global.org",
       "instanceVersion": "3.4.0",
       "capturedVersion": "3.2.1.10",
-      "status": "review",
-      "missingAnchors": [],
+      "status": "drift",
+      "missingAnchors": [
+        "/analyzers/types :: Duplicate Profile",
+        "/analyzers/types :: Create Profile"
+      ],
       "routeErrors": [],
-      "checkedAt": "2026-11-28T09:34:29.154Z",
+      "checkedAt": "2026-12-12T09:33:52.276Z",
       "codeChanged": {
         "count": 31,
         "since": "2026-06-24",
@@ -215,9 +220,9 @@
           "demo-silnas": 1
         },
         "latest": {
-          "sha": "d619563",
-          "date": "2026-11-16",
-          "msg": "feat(frontend): download only the active locale instead of every translation on first load (OGC-1636) (#5101)",
+          "sha": "f99e287",
+          "date": "2026-12-12",
+          "msg": "feat(analyzers): redesigned results worklist, setup page, mapping editor, types page and Bridge pairing (#4703)",
           "branch": "develop"
         }
       }
@@ -229,25 +234,30 @@
       "instanceVersion": "3.4.0",
       "capturedVersion": "3.4.0-SNAPSHOT",
       "manualDoc": "Confluence 1648590851 (draft under 1189609473)",
-      "status": "review",
-      "missingAnchors": [],
+      "status": "drift",
+      "missingAnchors": [
+        "/analyzers/11/mapping :: Apply mappings and retry held results",
+        "/analyzers/11/mapping :: Tests mapped",
+        "/analyzers/11/mapping :: Results mapped",
+        "/analyzers/11/mapping :: Confirmation"
+      ],
       "routeErrors": [],
-      "checkedAt": "2026-11-28T09:38:15.424Z",
+      "checkedAt": "2026-12-12T09:39:22.943Z",
       "codeChanged": {
-        "count": 2,
+        "count": 7,
         "since": "2026-11-17",
         "paths": [
           "frontend/src/components/qc",
           "frontend/src/components/analyzers"
         ],
         "branches": {
-          "develop": 2,
+          "develop": 7,
           "demo-silnas": 0
         },
         "latest": {
-          "sha": "7909b7f",
-          "date": "2026-11-26",
-          "msg": "feat(runs): a result recorded in a run that carries a lot uses that lot, and the QC dashboard links a control to its run",
+          "sha": "f99e287",
+          "date": "2026-12-12",
+          "msg": "feat(analyzers): redesigned results worklist, setup page, mapping editor, types page and Bridge pairing (#4703)",
           "branch": "develop"
         }
       }
@@ -259,21 +269,29 @@
       "instanceVersion": "3.4.0",
       "capturedVersion": "3.4.0-SNAPSHOT",
       "manualDoc": "Confluence 1648361491 (draft under 1189609473)",
-      "status": "review",
-      "missingAnchors": [],
+      "status": "drift",
+      "missingAnchors": [
+        "/analyzers?setup=instrument :: Instrument",
+        "/analyzers?setup=instrument :: Instrument not listed?"
+      ],
       "routeErrors": [],
-      "checkedAt": "2026-11-28T09:38:12.463Z",
+      "checkedAt": "2026-12-12T09:39:16.835Z",
       "codeChanged": {
-        "count": 0,
+        "count": 3,
         "since": "2026-11-17",
         "paths": [
           "frontend/src/components/analyzers"
         ],
         "branches": {
-          "develop": 0,
+          "develop": 3,
           "demo-silnas": 0
         },
-        "latest": null
+        "latest": {
+          "sha": "f99e287",
+          "date": "2026-12-12",
+          "msg": "feat(analyzers): redesigned results worklist, setup page, mapping editor, types page and Bridge pairing (#4703)",
+          "branch": "develop"
+        }
       }
     },
     {
@@ -286,7 +304,7 @@
       "status": "review",
       "missingAnchors": [],
       "routeErrors": [],
-      "checkedAt": "2026-11-28T09:36:05.413Z"
+      "checkedAt": "2026-12-12T09:36:42.881Z"
     },
     {
       "id": "barcode-labels",
@@ -297,22 +315,22 @@
       "status": "review",
       "missingAnchors": [],
       "routeErrors": [],
-      "checkedAt": "2026-11-28T09:34:31.734Z",
+      "checkedAt": "2026-12-12T09:33:56.718Z",
       "codeChanged": {
-        "count": 11,
+        "count": 13,
         "since": "2026-06-24",
         "paths": [
           "frontend/src/components/printBarcode",
           "frontend/src/components/barcodeWorkflow"
         ],
         "branches": {
-          "develop": 11,
+          "develop": 13,
           "demo-silnas": 0
         },
         "latest": {
-          "sha": "bddc182",
-          "date": "2026-11-17",
-          "msg": "refactor(frontend): exported components read their contexts from contexts.js, not Layout (OGC-1640) (#5104)",
+          "sha": "bd6c719",
+          "date": "2026-12-09",
+          "msg": "feat(orders): retire Add Order; electronic orders, EQA panel receipts and old links open in the order flow (OGC-1239) (#",
           "branch": "develop"
         }
       }
@@ -327,7 +345,7 @@
       "status": "review",
       "missingAnchors": [],
       "routeErrors": [],
-      "checkedAt": "2026-11-28T09:41:41.274Z"
+      "checkedAt": "2026-12-12T09:45:21.592Z"
     },
     {
       "id": "calculated-value-tests",
@@ -339,7 +357,7 @@
       "status": "ok",
       "missingAnchors": [],
       "routeErrors": [],
-      "checkedAt": "2026-11-28T09:37:07.438Z"
+      "checkedAt": "2026-12-12T09:37:29.061Z"
     },
     {
       "id": "calendar-management",
@@ -351,7 +369,7 @@
       "status": "review",
       "missingAnchors": [],
       "routeErrors": [],
-      "checkedAt": "2026-11-28T09:37:23.377Z"
+      "checkedAt": "2026-12-12T09:37:55.833Z"
     },
     {
       "id": "capa-register",
@@ -363,7 +381,7 @@
       "status": "review",
       "missingAnchors": [],
       "routeErrors": [],
-      "checkedAt": "2026-11-28T09:41:09.338Z"
+      "checkedAt": "2026-12-12T09:44:25.418Z"
     },
     {
       "id": "catalog-import-csv",
@@ -375,7 +393,7 @@
       "status": "review",
       "missingAnchors": [],
       "routeErrors": [],
-      "checkedAt": "2026-11-28T09:38:50.852Z",
+      "checkedAt": "2026-12-12T09:40:22.864Z",
       "codeChanged": {
         "count": 2,
         "since": "2026-09-22",
@@ -404,7 +422,7 @@
       "status": "review",
       "missingAnchors": [],
       "routeErrors": [],
-      "checkedAt": "2026-11-28T09:37:50.892Z"
+      "checkedAt": "2026-12-12T09:38:42.352Z"
     },
     {
       "id": "clinical-order-enter",
@@ -416,22 +434,22 @@
       "status": "review",
       "missingAnchors": [],
       "routeErrors": [],
-      "checkedAt": "2026-11-28T09:38:37.631Z",
+      "checkedAt": "2026-12-12T09:40:00.556Z",
       "codeChanged": {
-        "count": 38,
+        "count": 44,
         "since": "2026-10-09",
         "paths": [
           "frontend/src/components/order",
           "frontend/src/components/addOrder"
         ],
         "branches": {
-          "develop": 38,
+          "develop": 44,
           "demo-silnas": 0
         },
         "latest": {
-          "sha": "eded613",
-          "date": "2026-11-24",
-          "msg": "feat(env-orders): regulation-driven environmental orders with a test plan from the selected standards (OGC-768) (#5166)",
+          "sha": "7e3051a",
+          "date": "2026-12-10",
+          "msg": "feat(locations): a facility names its supervising facility (OGC-1753) (#5467)",
           "branch": "develop"
         }
       }
@@ -446,7 +464,7 @@
       "status": "review",
       "missingAnchors": [],
       "routeErrors": [],
-      "checkedAt": "2026-11-28T09:39:46.059Z"
+      "checkedAt": "2026-12-12T09:41:59.730Z"
     },
     {
       "id": "concept-lab-number",
@@ -458,7 +476,7 @@
       "status": "review",
       "missingAnchors": [],
       "routeErrors": [],
-      "checkedAt": "2026-11-28T09:41:55.070Z"
+      "checkedAt": "2026-12-12T09:45:45.583Z"
     },
     {
       "id": "concept-order-lifecycle",
@@ -472,7 +490,7 @@
       "routeErrors": [
         "/order/clinical :: redirected to /order/clinical/collect"
       ],
-      "checkedAt": "2026-11-28T09:41:52.480Z"
+      "checkedAt": "2026-12-12T09:45:40.679Z"
     },
     {
       "id": "concept-results",
@@ -486,7 +504,7 @@
         "/validation :: Release all clear"
       ],
       "routeErrors": [],
-      "checkedAt": "2026-11-28T09:42:00.735Z"
+      "checkedAt": "2026-12-12T09:45:56.027Z"
     },
     {
       "id": "concept-why-different",
@@ -498,7 +516,19 @@
       "status": "review",
       "missingAnchors": [],
       "routeErrors": [],
-      "checkedAt": "2026-11-28T09:42:03.315Z"
+      "checkedAt": "2026-12-12T09:46:00.631Z"
+    },
+    {
+      "id": "container-types",
+      "title": "Admin: Set up container types and the containers each test expects",
+      "base": "https://testing.openelis-global.org",
+      "instanceVersion": "3.4.0",
+      "capturedVersion": "3.4.0-SNAPSHOT",
+      "manualDoc": "Confluence 1808760844",
+      "status": "review",
+      "missingAnchors": [],
+      "routeErrors": [],
+      "checkedAt": "2026-12-12T09:46:51.365Z"
     },
     {
       "id": "custom-data-export",
@@ -510,7 +540,7 @@
       "status": "review",
       "missingAnchors": [],
       "routeErrors": [],
-      "checkedAt": "2026-11-28T09:40:08.749Z"
+      "checkedAt": "2026-12-12T09:42:39.839Z"
     },
     {
       "id": "dictionary-menu",
@@ -522,7 +552,7 @@
       "status": "review",
       "missingAnchors": [],
       "routeErrors": [],
-      "checkedAt": "2026-11-28T09:36:33.457Z"
+      "checkedAt": "2026-12-12T09:37:18.219Z"
     },
     {
       "id": "domains-concept",
@@ -536,22 +566,22 @@
         "/order/environmental/enter :: Applicable Compliance Standards"
       ],
       "routeErrors": [],
-      "checkedAt": "2026-11-28T09:41:33.008Z",
+      "checkedAt": "2026-12-12T09:45:07.262Z",
       "codeChanged": {
-        "count": 4,
+        "count": 14,
         "since": "2026-11-17",
         "paths": [
           "frontend/src/components/order",
           "frontend/src/components/vector"
         ],
         "branches": {
-          "develop": 4,
+          "develop": 14,
           "demo-silnas": 0
         },
         "latest": {
-          "sha": "eded613",
-          "date": "2026-11-24",
-          "msg": "feat(env-orders): regulation-driven environmental orders with a test plan from the selected standards (OGC-768) (#5166)",
+          "sha": "7e3051a",
+          "date": "2026-12-10",
+          "msg": "feat(locations): a facility names its supervising facility (OGC-1753) (#5467)",
           "branch": "develop"
         }
       }
@@ -565,21 +595,21 @@
       "status": "review",
       "missingAnchors": [],
       "routeErrors": [],
-      "checkedAt": "2026-11-28T09:34:34.315Z",
+      "checkedAt": "2026-12-12T09:34:01.303Z",
       "codeChanged": {
-        "count": 14,
+        "count": 19,
         "since": "2026-06-24",
         "paths": [
           "frontend/src/components/notebook"
         ],
         "branches": {
-          "develop": 14,
+          "develop": 19,
           "demo-silnas": 0
         },
         "latest": {
-          "sha": "2acf929",
-          "date": "2026-11-06",
-          "msg": "Remove legacy HTTP backups and secure notebook attachments (#4883)",
+          "sha": "bd6c719",
+          "date": "2026-12-09",
+          "msg": "feat(orders): retire Add Order; electronic orders, EQA panel receipts and old links open in the order flow (OGC-1239) (#",
           "branch": "develop"
         }
       }
@@ -593,22 +623,22 @@
       "status": "review",
       "missingAnchors": [],
       "routeErrors": [],
-      "checkedAt": "2026-11-28T09:34:39.569Z",
+      "checkedAt": "2026-12-12T09:34:10.084Z",
       "codeChanged": {
-        "count": 18,
+        "count": 25,
         "since": "2026-10-12",
         "paths": [
           "frontend/src/components/esignature",
           "frontend/src/components/validation"
         ],
         "branches": {
-          "develop": 18,
+          "develop": 25,
           "demo-silnas": 0
         },
         "latest": {
-          "sha": "ca357ee",
-          "date": "2026-11-24",
-          "msg": "feat(validation): record each automatic release with the rule that released it, and refuse a stale policy save (OGC-1017",
+          "sha": "bd6c719",
+          "date": "2026-12-09",
+          "msg": "feat(orders): retire Add Order; electronic orders, EQA panel receipts and old links open in the order flow (OGC-1239) (#",
           "branch": "develop"
         }
       }
@@ -625,9 +655,9 @@
         "/order/environmental/enter :: Applicable Compliance Standards"
       ],
       "routeErrors": [],
-      "checkedAt": "2026-11-28T09:34:47.537Z",
+      "checkedAt": "2026-12-12T09:34:24.246Z",
       "codeChanged": {
-        "count": 59,
+        "count": 65,
         "since": "2026-09-22",
         "paths": [
           "frontend/src/components/order",
@@ -635,13 +665,13 @@
           "frontend/src/components/compliance"
         ],
         "branches": {
-          "develop": 59,
+          "develop": 65,
           "demo-silnas": 0
         },
         "latest": {
-          "sha": "eded613",
-          "date": "2026-11-24",
-          "msg": "feat(env-orders): regulation-driven environmental orders with a test plan from the selected standards (OGC-768) (#5166)",
+          "sha": "7e3051a",
+          "date": "2026-12-10",
+          "msg": "feat(locations): a facility names its supervising facility (OGC-1753) (#5467)",
           "branch": "develop"
         }
       }
@@ -661,7 +691,7 @@
         "/LogbookResults :: redirected to /Results",
         "/ResultValidation :: redirected to /validation"
       ],
-      "checkedAt": "2026-11-28T09:35:32.957Z",
+      "checkedAt": "2026-12-12T09:35:48.556Z",
       "codeChanged": {
         "count": 110,
         "since": "2026-06-24",
@@ -675,9 +705,9 @@
           "demo-silnas": 20
         },
         "latest": {
-          "sha": "e19ed6c",
-          "date": "2026-11-26",
-          "msg": "feat(runs): a result saved on a row in no run is a run of one, and the row's sections show its run (OGC-1200) (#5197)",
+          "sha": "7e3051a",
+          "date": "2026-12-10",
+          "msg": "feat(locations): a facility names its supervising facility (OGC-1753) (#5467)",
           "branch": "develop"
         }
       }
@@ -692,7 +722,7 @@
       "status": "review",
       "missingAnchors": [],
       "routeErrors": [],
-      "checkedAt": "2026-11-28T09:41:14.529Z"
+      "checkedAt": "2026-12-12T09:44:34.946Z"
     },
     {
       "id": "eqa-participant",
@@ -704,21 +734,21 @@
       "status": "review",
       "missingAnchors": [],
       "routeErrors": [],
-      "checkedAt": "2026-11-28T09:39:24.935Z",
+      "checkedAt": "2026-12-12T09:41:22.751Z",
       "codeChanged": {
-        "count": 15,
+        "count": 19,
         "since": "2026-10-12",
         "paths": [
           "frontend/src/components/eqa"
         ],
         "branches": {
-          "develop": 15,
+          "develop": 19,
           "demo-silnas": 0
         },
         "latest": {
-          "sha": "ff4c9a6",
-          "date": "2026-11-23",
-          "msg": "feat(eqa): name the panel sample on each Scoring detail row, in sample order (OGC-1666) (#5153)",
+          "sha": "bd6c719",
+          "date": "2026-12-09",
+          "msg": "feat(orders): retire Add Order; electronic orders, EQA panel receipts and old links open in the order flow (OGC-1239) (#",
           "branch": "develop"
         }
       }
@@ -733,21 +763,21 @@
       "status": "review",
       "missingAnchors": [],
       "routeErrors": [],
-      "checkedAt": "2026-11-28T09:39:11.778Z",
+      "checkedAt": "2026-12-12T09:41:00.505Z",
       "codeChanged": {
-        "count": 15,
+        "count": 19,
         "since": "2026-10-12",
         "paths": [
           "frontend/src/components/eqa"
         ],
         "branches": {
-          "develop": 15,
+          "develop": 19,
           "demo-silnas": 0
         },
         "latest": {
-          "sha": "ff4c9a6",
-          "date": "2026-11-23",
-          "msg": "feat(eqa): name the panel sample on each Scoring detail row, in sample order (OGC-1666) (#5153)",
+          "sha": "bd6c719",
+          "date": "2026-12-09",
+          "msg": "feat(orders): retire Add Order; electronic orders, EQA panel receipts and old links open in the order flow (OGC-1239) (#",
           "branch": "develop"
         }
       }
@@ -759,24 +789,44 @@
       "instanceVersion": "3.4.0",
       "capturedVersion": "3.3.0",
       "manualDoc": "Confluence 1649082375 (draft under 1189609473)",
-      "status": "review",
-      "missingAnchors": [],
+      "status": "drift",
+      "missingAnchors": [
+        "/MasterListsPage/SampleEntryConfigurationMenu :: eqaEnabled",
+        "/MasterListsPage/SampleEntryConfigurationMenu :: validateAccessionNumber",
+        "/MasterListsPage/SampleEntryConfigurationMenu :: Patient sex required",
+        "/MasterListsPage/SampleEntryConfigurationMenu :: Patient age required",
+        "/MasterListsPage/PatientConfigurationMenu :: useNewAddressHierarchy",
+        "/MasterListsPage/PatientConfigurationMenu :: patientGpsCaptureEnabled",
+        "/MasterListsPage/PatientConfigurationMenu :: National ID required",
+        "/MasterListsPage/ValidationConfigurationMenu :: firstNameCharset",
+        "/MasterListsPage/ValidationConfigurationMenu :: patientIdCharset",
+        "/MasterListsPage/ValidationConfigurationMenu :: userNameCharset",
+        "/MasterListsPage/NonConformityConfigurationMenu :: Collection as unit",
+        "/MasterListsPage/NonConformityConfigurationMenu :: Reception as unit",
+        "/MasterListsPage/NonConformityConfigurationMenu :: sortQaEvents",
+        "/MasterListsPage/WorkPlanConfigurationMenu :: next visit on workplan",
+        "/MasterListsPage/WorkPlanConfigurationMenu :: results on workplan",
+        "/MasterListsPage/WorkPlanConfigurationMenu :: subject on workplan",
+        "/MasterListsPage/PrintedReportsConfigurationMenu :: reportPageNumbers",
+        "/MasterListsPage/PrintedReportsConfigurationMenu :: SiteName",
+        "/MasterListsPage/PrintedReportsConfigurationMenu :: headerLeftImage"
+      ],
       "routeErrors": [],
-      "checkedAt": "2026-11-28T09:38:34.847Z",
+      "checkedAt": "2026-12-12T09:39:55.018Z",
       "codeChanged": {
-        "count": 10,
+        "count": 25,
         "since": "2026-11-17",
         "paths": [
           "frontend/src/components/admin"
         ],
         "branches": {
-          "develop": 10,
+          "develop": 25,
           "demo-silnas": 0
         },
         "latest": {
-          "sha": "7909b7f",
-          "date": "2026-11-26",
-          "msg": "feat(runs): a result recorded in a run that carries a lot uses that lot, and the QC dashboard links a control to its run",
+          "sha": "f99e287",
+          "date": "2026-12-12",
+          "msg": "feat(analyzers): redesigned results worklist, setup page, mapping editor, types page and Bridge pairing (#4703)",
           "branch": "develop"
         }
       }
@@ -791,7 +841,7 @@
       "status": "review",
       "missingAnchors": [],
       "routeErrors": [],
-      "checkedAt": "2026-11-28T09:39:59.215Z"
+      "checkedAt": "2026-12-12T09:42:23.075Z"
     },
     {
       "id": "inventory-items",
@@ -803,7 +853,7 @@
       "status": "review",
       "missingAnchors": [],
       "routeErrors": [],
-      "checkedAt": "2026-11-28T09:40:50.830Z"
+      "checkedAt": "2026-12-12T09:43:53.216Z"
     },
     {
       "id": "inventory-receive-reports",
@@ -815,7 +865,7 @@
       "status": "review",
       "missingAnchors": [],
       "routeErrors": [],
-      "checkedAt": "2026-11-28T09:40:56.168Z"
+      "checkedAt": "2026-12-12T09:44:01.497Z"
     },
     {
       "id": "lab-number-management",
@@ -827,7 +877,7 @@
       "status": "review",
       "missingAnchors": [],
       "routeErrors": [],
-      "checkedAt": "2026-11-28T09:36:02.816Z"
+      "checkedAt": "2026-12-12T09:36:38.461Z"
     },
     {
       "id": "lab-unit-add",
@@ -836,24 +886,26 @@
       "instanceVersion": "3.4.0",
       "capturedVersion": "3.2.2.0",
       "manualDoc": "Confluence 1644691457 (draft under 1189609473)",
-      "status": "review",
-      "missingAnchors": [],
+      "status": "drift",
+      "missingAnchors": [
+        "/MasterListsPage/LabUnitManagement :: Configure lab units (lab sections), domain classification, test assignments, and display order."
+      ],
       "routeErrors": [],
-      "checkedAt": "2026-11-28T09:38:48.203Z",
+      "checkedAt": "2026-12-12T09:40:18.067Z",
       "codeChanged": {
-        "count": 10,
+        "count": 11,
         "since": "2026-09-15",
         "paths": [
           "frontend/src/components/admin/labUnitManagement"
         ],
         "branches": {
-          "develop": 10,
+          "develop": 11,
           "demo-silnas": 0
         },
         "latest": {
-          "sha": "e0ddcc1",
-          "date": "2026-11-19",
-          "msg": "fix(microbiology): bring the V3 follow-up fixes, #4996 to #5009, to develop (OGC-1607) (#5139)",
+          "sha": "9579779",
+          "date": "2026-12-10",
+          "msg": "fix(admin): settings and admin screens read in the user's language (OGC-556) (#5481)",
           "branch": "develop"
         }
       }
@@ -865,24 +917,26 @@
       "instanceVersion": "3.4.0",
       "capturedVersion": "3.2.2.0",
       "manualDoc": "Confluence 1668972546 (under the workflow overview 1437270018)",
-      "status": "review",
-      "missingAnchors": [],
+      "status": "drift",
+      "missingAnchors": [
+        "/MasterListsPage/LabUnitManagement :: Configure lab units (lab sections), domain classification, test assignments, and display order."
+      ],
       "routeErrors": [],
-      "checkedAt": "2026-11-28T09:38:56.097Z",
+      "checkedAt": "2026-12-12T09:40:32.110Z",
       "codeChanged": {
-        "count": 10,
+        "count": 11,
         "since": "2026-09-21",
         "paths": [
           "frontend/src/components/admin/labUnitManagement"
         ],
         "branches": {
-          "develop": 10,
+          "develop": 11,
           "demo-silnas": 0
         },
         "latest": {
-          "sha": "e0ddcc1",
-          "date": "2026-11-19",
-          "msg": "fix(microbiology): bring the V3 follow-up fixes, #4996 to #5009, to develop (OGC-1607) (#5139)",
+          "sha": "9579779",
+          "date": "2026-12-10",
+          "msg": "fix(admin): settings and admin screens read in the user's language (OGC-556) (#5481)",
           "branch": "develop"
         }
       }
@@ -897,21 +951,21 @@
       "status": "review",
       "missingAnchors": [],
       "routeErrors": [],
-      "checkedAt": "2026-11-28T09:39:53.995Z",
+      "checkedAt": "2026-12-12T09:42:12.983Z",
       "codeChanged": {
-        "count": 2,
+        "count": 5,
         "since": "2026-10-12",
         "paths": [
           "frontend/src/components/admin/labelPresets"
         ],
         "branches": {
-          "develop": 2,
+          "develop": 5,
           "demo-silnas": 0
         },
         "latest": {
-          "sha": "bddc182",
-          "date": "2026-11-17",
-          "msg": "refactor(frontend): exported components read their contexts from contexts.js, not Layout (OGC-1640) (#5104)",
+          "sha": "c68f519",
+          "date": "2026-12-04",
+          "msg": "fix(labels): print order and specimen labels at the preset's size (OGC-1445) (#5411)",
           "branch": "develop"
         }
       }
@@ -926,7 +980,7 @@
       "status": "review",
       "missingAnchors": [],
       "routeErrors": [],
-      "checkedAt": "2026-11-28T09:37:53.643Z"
+      "checkedAt": "2026-12-12T09:38:47.911Z"
     },
     {
       "id": "laporan-hasil-report",
@@ -938,7 +992,7 @@
       "status": "ok",
       "missingAnchors": [],
       "routeErrors": [],
-      "checkedAt": "2026-11-28T09:37:44.435Z",
+      "checkedAt": "2026-12-12T09:38:29.843Z",
       "codeChanged": {
         "count": 1,
         "since": "2026-11-17",
@@ -967,7 +1021,7 @@
       "status": "review",
       "missingAnchors": [],
       "routeErrors": [],
-      "checkedAt": "2026-11-28T09:39:56.593Z"
+      "checkedAt": "2026-12-12T09:42:17.275Z"
     },
     {
       "id": "logging-configuration",
@@ -979,7 +1033,7 @@
       "status": "review",
       "missingAnchors": [],
       "routeErrors": [],
-      "checkedAt": "2026-11-28T09:36:28.211Z"
+      "checkedAt": "2026-12-12T09:37:09.692Z"
     },
     {
       "id": "management-overview",
@@ -993,7 +1047,7 @@
         "/dashboards/management :: Management Dashboard"
       ],
       "routeErrors": [],
-      "checkedAt": "2026-11-28T09:41:38.300Z",
+      "checkedAt": "2026-12-12T09:45:16.605Z",
       "codeChanged": {
         "count": 0,
         "since": "2026-11-20",
@@ -1017,19 +1071,126 @@
       "status": "review",
       "missingAnchors": [],
       "routeErrors": [],
-      "checkedAt": "2026-11-28T09:37:20.785Z"
+      "checkedAt": "2026-12-12T09:37:51.542Z"
     },
     {
-      "id": "microbiology-v2",
-      "title": "Microbiology (pre-release): work a case from culture to release",
-      "base": "https://pngtest.openelis-global.org",
+      "id": "microbiology-ast-rules",
+      "title": "Admin: Set AST reporting rules",
+      "base": "https://testing.openelis-global.org",
       "instanceVersion": "3.4.0",
-      "capturedVersion": "3.3.0-SNAPSHOT (Microbiology V2 pre-release stack)",
-      "manualDoc": "Confluence 1729789973 (with 1729167362 admin and 1729331248 WHONET, review area)",
+      "capturedVersion": "3.4.0-SNAPSHOT",
+      "manualDoc": "docs-manual/publish/amr-v3/pub/rules/page.xhtml",
       "status": "review",
       "missingAnchors": [],
       "routeErrors": [],
-      "checkedAt": "2026-11-28T09:34:02.540Z"
+      "checkedAt": "2026-12-12T09:46:32.622Z",
+      "codeChanged": {
+        "count": 4,
+        "since": "2026-12-01",
+        "paths": [
+          "frontend/src/components/admin/microbiologyReference"
+        ],
+        "branches": {
+          "develop": 4,
+          "demo-silnas": 0
+        },
+        "latest": {
+          "sha": "9579779",
+          "date": "2026-12-10",
+          "msg": "fix(admin): settings and admin screens read in the user's language (OGC-556) (#5481)",
+          "branch": "develop"
+        }
+      }
+    },
+    {
+      "id": "microbiology-case",
+      "title": "Work a microbiology case from culture to release",
+      "base": "https://testing.openelis-global.org",
+      "instanceVersion": "3.4.0",
+      "capturedVersion": "3.4.0-SNAPSHOT",
+      "manualDoc": "docs-manual/publish/amr-v3/pub/case/page.xhtml",
+      "status": "review",
+      "missingAnchors": [],
+      "routeErrors": [],
+      "checkedAt": "2026-12-12T09:46:05.357Z",
+      "codeChanged": {
+        "count": 20,
+        "since": "2026-12-01",
+        "paths": [
+          "frontend/src/components/microbiology"
+        ],
+        "branches": {
+          "develop": 20,
+          "demo-silnas": 0
+        },
+        "latest": {
+          "sha": "4de7384",
+          "date": "2026-12-10",
+          "msg": "fix(microbiology): say which Program setting blocks final release (OGC-1701) (#5335)",
+          "branch": "develop"
+        }
+      }
+    },
+    {
+      "id": "microbiology-setup",
+      "title": "Admin: Set up microbiology tests and reference data",
+      "base": "https://testing.openelis-global.org",
+      "instanceVersion": "3.4.0",
+      "capturedVersion": "3.4.0-SNAPSHOT",
+      "manualDoc": "docs-manual/publish/amr-v3/pub/setup/page.xhtml",
+      "status": "review",
+      "missingAnchors": [],
+      "routeErrors": [],
+      "checkedAt": "2026-12-12T09:46:28.043Z",
+      "codeChanged": {
+        "count": 5,
+        "since": "2026-12-01",
+        "paths": [
+          "frontend/src/components/admin/microbiologyReference",
+          "frontend/src/components/program"
+        ],
+        "branches": {
+          "develop": 5,
+          "demo-silnas": 0
+        },
+        "latest": {
+          "sha": "9579779",
+          "date": "2026-12-10",
+          "msg": "fix(admin): settings and admin screens read in the user's language (OGC-556) (#5481)",
+          "branch": "develop"
+        }
+      }
+    },
+    {
+      "id": "microbiology-whonet",
+      "title": "Generate the WHONET export",
+      "base": "https://testing.openelis-global.org",
+      "instanceVersion": "3.4.0",
+      "capturedVersion": "3.4.0-SNAPSHOT",
+      "manualDoc": "docs-manual/publish/amr-v3/pub/whonet/page.xhtml",
+      "status": "review",
+      "missingAnchors": [],
+      "routeErrors": [],
+      "checkedAt": "2026-12-12T09:46:10.372Z",
+      "codeChanged": {
+        "count": 3,
+        "since": "2026-12-01",
+        "paths": [
+          "frontend/src/components/microbiology/WhonetExport.jsx",
+          "frontend/src/components/microbiology/WhonetService.js",
+          "frontend/src/components/microbiology/MicrobiologySurveillanceFilters.jsx"
+        ],
+        "branches": {
+          "develop": 3,
+          "demo-silnas": 0
+        },
+        "latest": {
+          "sha": "8cc4619",
+          "date": "2026-12-07",
+          "msg": "fix(amr): list every unfinished AST run and add an All status to the worklist (OGC-1526) (#5319)",
+          "branch": "develop"
+        }
+      }
     },
     {
       "id": "modify-order-requester",
@@ -1038,10 +1199,13 @@
       "instanceVersion": "3.4.0",
       "capturedVersion": "3.3.0",
       "manualDoc": "Confluence 1729462279",
-      "status": "review",
-      "missingAnchors": [],
+      "status": "drift",
+      "missingAnchors": [
+        "/SampleEdit :: Search By Accession Number",
+        "/MasterListsPage/SampleEntryConfigurationMenu :: requesterRequired"
+      ],
       "routeErrors": [],
-      "checkedAt": "2026-11-28T09:40:42.982Z"
+      "checkedAt": "2026-12-12T09:43:39.153Z"
     },
     {
       "id": "nce-capa",
@@ -1049,24 +1213,26 @@
       "base": "https://testing.openelis-global.org",
       "instanceVersion": "3.4.0",
       "capturedVersion": "3.2.1.10",
-      "status": "review",
-      "missingAnchors": [],
+      "status": "drift",
+      "missingAnchors": [
+        "/ReportNonConformingEvent :: Report Non-Conformity Event"
+      ],
       "routeErrors": [],
-      "checkedAt": "2026-11-28T09:34:55.314Z",
+      "checkedAt": "2026-12-12T09:34:37.012Z",
       "codeChanged": {
-        "count": 14,
+        "count": 16,
         "since": "2026-06-24",
         "paths": [
           "frontend/src/components/nonconform"
         ],
         "branches": {
-          "develop": 13,
+          "develop": 15,
           "demo-silnas": 1
         },
         "latest": {
-          "sha": "e3d826f",
-          "date": "2026-11-16",
-          "msg": "fix(dates): every date picker commits a typed date (OGC-1635 follow-up) (#5095)",
+          "sha": "5ac04c1",
+          "date": "2026-12-07",
+          "msg": "fix(nce): clear the corrective action form when another event is opened (#5315)",
           "branch": "develop"
         }
       }
@@ -1078,10 +1244,12 @@
       "instanceVersion": "3.4.0",
       "capturedVersion": "3.2.3.0",
       "manualDoc": "Confluence 1681260549 (draft under 1189609473)",
-      "status": "review",
-      "missingAnchors": [],
+      "status": "drift",
+      "missingAnchors": [
+        "/ReportNonConformingEvent :: Report Non-Conformity Event"
+      ],
       "routeErrors": [],
-      "checkedAt": "2026-11-28T09:39:43.417Z"
+      "checkedAt": "2026-12-12T09:41:54.142Z"
     },
     {
       "id": "notifications-admin",
@@ -1093,7 +1261,23 @@
       "status": "review",
       "missingAnchors": [],
       "routeErrors": [],
-      "checkedAt": "2026-11-28T09:41:24.875Z"
+      "checkedAt": "2026-12-12T09:44:51.615Z"
+    },
+    {
+      "id": "order-dashboards",
+      "title": "Find and follow orders on the order dashboards",
+      "base": "https://testing.openelis-global.org",
+      "instanceVersion": "3.4.0",
+      "capturedVersion": "3.4.0-SNAPSHOT",
+      "manualDoc": "Confluence 1809547272",
+      "status": "error",
+      "missingAnchors": [],
+      "routeErrors": [
+        "/order/clinical :: redirected to /order/clinical/collect",
+        "/order/environmental :: redirected to /order/environmental/label",
+        "/order/vector :: redirected to /order/vector/qa"
+      ],
+      "checkedAt": "2026-12-12T09:47:15.644Z"
     },
     {
       "id": "order-entry",
@@ -1102,12 +1286,14 @@
       "instanceVersion": "3.4.0",
       "capturedVersion": "3.2.1.10",
       "manualDoc": "OpenELIS Feature Design/clinical-order-entry-manual-draft.md",
-      "status": "review",
+      "status": "error",
       "missingAnchors": [],
-      "routeErrors": [],
-      "checkedAt": "2026-11-28T09:34:57.926Z",
+      "routeErrors": [
+        "/SamplePatientEntry :: redirected to /order/clinical/enter"
+      ],
+      "checkedAt": "2026-12-12T09:34:42.506Z",
       "codeChanged": {
-        "count": 76,
+        "count": 77,
         "since": "2026-06-30",
         "paths": [
           "frontend/src/components/order",
@@ -1115,13 +1301,13 @@
           "frontend/src/components/sample"
         ],
         "branches": {
-          "develop": 64,
+          "develop": 65,
           "demo-silnas": 12
         },
         "latest": {
-          "sha": "eded613",
-          "date": "2026-11-24",
-          "msg": "feat(env-orders): regulation-driven environmental orders with a test plan from the selected standards (OGC-768) (#5166)",
+          "sha": "7e3051a",
+          "date": "2026-12-10",
+          "msg": "feat(locations): a facility names its supervising facility (OGC-1753) (#5467)",
           "branch": "develop"
         }
       }
@@ -1133,10 +1319,12 @@
       "instanceVersion": "3.4.0",
       "capturedVersion": "3.2.2.0",
       "manualDoc": "Confluence 1440350210 (draft)",
-      "status": "review",
-      "missingAnchors": [],
+      "status": "drift",
+      "missingAnchors": [
+        "/SampleEdit?type=readwrite :: Search By Accession Number"
+      ],
       "routeErrors": [],
-      "checkedAt": "2026-11-28T09:37:28.560Z"
+      "checkedAt": "2026-12-12T09:38:04.197Z"
     },
     {
       "id": "organization-management-330",
@@ -1148,7 +1336,7 @@
       "status": "review",
       "missingAnchors": [],
       "routeErrors": [],
-      "checkedAt": "2026-11-28T09:39:51.366Z"
+      "checkedAt": "2026-12-12T09:42:08.458Z"
     },
     {
       "id": "organizations-management",
@@ -1159,7 +1347,7 @@
       "status": "review",
       "missingAnchors": [],
       "routeErrors": [],
-      "checkedAt": "2026-11-28T09:35:00.497Z",
+      "checkedAt": "2026-12-12T09:34:46.948Z",
       "codeChanged": {
         "count": 47,
         "since": "2026-06-24",
@@ -1171,9 +1359,9 @@
           "demo-silnas": 17
         },
         "latest": {
-          "sha": "7909b7f",
-          "date": "2026-11-26",
-          "msg": "feat(runs): a result recorded in a run that carries a lot uses that lot, and the QC dashboard links a control to its run",
+          "sha": "f99e287",
+          "date": "2026-12-12",
+          "msg": "feat(analyzers): redesigned results worklist, setup page, mapping editor, types page and Bridge pairing (#4703)",
           "branch": "develop"
         }
       }
@@ -1188,7 +1376,7 @@
       "status": "review",
       "missingAnchors": [],
       "routeErrors": [],
-      "checkedAt": "2026-11-28T09:38:45.495Z",
+      "checkedAt": "2026-12-12T09:40:13.312Z",
       "codeChanged": {
         "count": 30,
         "since": "2026-09-15",
@@ -1200,9 +1388,9 @@
           "demo-silnas": 0
         },
         "latest": {
-          "sha": "7909b7f",
-          "date": "2026-11-26",
-          "msg": "feat(runs): a result recorded in a run that carries a lot uses that lot, and the QC dashboard links a control to its run",
+          "sha": "9579779",
+          "date": "2026-12-10",
+          "msg": "fix(admin): settings and admin screens read in the user's language (OGC-556) (#5481)",
           "branch": "develop"
         }
       }
@@ -1217,7 +1405,7 @@
       "status": "review",
       "missingAnchors": [],
       "routeErrors": [],
-      "checkedAt": "2026-11-28T09:40:45.583Z"
+      "checkedAt": "2026-12-12T09:43:43.716Z"
     },
     {
       "id": "patient-management",
@@ -1229,7 +1417,7 @@
       "status": "review",
       "missingAnchors": [],
       "routeErrors": [],
-      "checkedAt": "2026-11-28T09:37:15.385Z"
+      "checkedAt": "2026-12-12T09:37:42.674Z"
     },
     {
       "id": "patient-merge",
@@ -1241,7 +1429,7 @@
       "status": "review",
       "missingAnchors": [],
       "routeErrors": [],
-      "checkedAt": "2026-11-28T09:37:36.514Z"
+      "checkedAt": "2026-12-12T09:38:17.268Z"
     },
     {
       "id": "patient-order-enhancements",
@@ -1252,21 +1440,21 @@
       "status": "review",
       "missingAnchors": [],
       "routeErrors": [],
-      "checkedAt": "2026-11-28T09:35:05.687Z",
+      "checkedAt": "2026-12-12T09:34:55.560Z",
       "codeChanged": {
-        "count": 23,
+        "count": 24,
         "since": "2026-06-24",
         "paths": [
           "frontend/src/components/patient"
         ],
         "branches": {
-          "develop": 21,
+          "develop": 22,
           "demo-silnas": 2
         },
         "latest": {
-          "sha": "bddc182",
-          "date": "2026-11-17",
-          "msg": "refactor(frontend): exported components read their contexts from contexts.js, not Layout (OGC-1640) (#5104)",
+          "sha": "dbb797a",
+          "date": "2026-12-01",
+          "msg": "chore(frontend): remove unused TypeScript bindings (#3459) (#4738)",
           "branch": "develop"
         }
       }
@@ -1278,10 +1466,13 @@
       "instanceVersion": "3.4.0",
       "capturedVersion": "3.3.0",
       "manualDoc": "Confluence 1732739089",
-      "status": "review",
-      "missingAnchors": [],
+      "status": "drift",
+      "missingAnchors": [
+        "/MasterListsPage/PrintedReportsConfigurationMenu :: SiteName",
+        "/MasterListsPage/PrintedReportsConfigurationMenu :: headerLeftImage"
+      ],
       "routeErrors": [],
-      "checkedAt": "2026-11-28T09:41:27.519Z"
+      "checkedAt": "2026-12-12T09:44:56.172Z"
     },
     {
       "id": "programs-v2",
@@ -1293,7 +1484,7 @@
       "status": "review",
       "missingAnchors": [],
       "routeErrors": [],
-      "checkedAt": "2026-11-28T09:39:27.528Z"
+      "checkedAt": "2026-12-12T09:41:27.180Z"
     },
     {
       "id": "provider-management",
@@ -1305,7 +1496,7 @@
       "status": "review",
       "missingAnchors": [],
       "routeErrors": [],
-      "checkedAt": "2026-11-28T09:36:00.233Z",
+      "checkedAt": "2026-12-12T09:36:33.977Z",
       "codeChanged": {
         "count": 0,
         "since": "2026-06-30",
@@ -1329,7 +1520,7 @@
       "status": "review",
       "missingAnchors": [],
       "routeErrors": [],
-      "checkedAt": "2026-11-28T09:41:04.151Z"
+      "checkedAt": "2026-12-12T09:44:16.542Z"
     },
     {
       "id": "qa-review-shared",
@@ -1341,7 +1532,7 @@
       "status": "review",
       "missingAnchors": [],
       "routeErrors": [],
-      "checkedAt": "2026-11-28T09:37:56.249Z"
+      "checkedAt": "2026-12-12T09:38:52.594Z"
     },
     {
       "id": "qc-control-lot",
@@ -1353,7 +1544,7 @@
       "status": "review",
       "missingAnchors": [],
       "routeErrors": [],
-      "checkedAt": "2026-11-28T09:39:32.956Z"
+      "checkedAt": "2026-12-12T09:41:36.588Z"
     },
     {
       "id": "qc-overview",
@@ -1362,10 +1553,26 @@
       "instanceVersion": "3.4.0",
       "capturedVersion": "3.3.0",
       "manualDoc": "Confluence 1680048163 (draft under 1189609473)",
+      "status": "drift",
+      "missingAnchors": [
+        "/qa/qc/dashboard :: Instruments In Control",
+        "/qa/qc/dashboard :: % Instruments In Control",
+        "/qa/qc/dashboard :: Instruments"
+      ],
+      "routeErrors": [],
+      "checkedAt": "2026-12-12T09:41:45.585Z"
+    },
+    {
+      "id": "qc-runs",
+      "title": "Record results in a run and read its QC verdict",
+      "base": "https://testing.openelis-global.org",
+      "instanceVersion": "3.4.0",
+      "capturedVersion": "3.4.0-SNAPSHOT",
+      "manualDoc": "Confluence 1810137092",
       "status": "review",
       "missingAnchors": [],
       "routeErrors": [],
-      "checkedAt": "2026-11-28T09:39:38.205Z"
+      "checkedAt": "2026-12-12T09:46:42.003Z"
     },
     {
       "id": "reference-lab-results",
@@ -1377,7 +1584,7 @@
       "status": "review",
       "missingAnchors": [],
       "routeErrors": [],
-      "checkedAt": "2026-11-28T09:37:47.039Z",
+      "checkedAt": "2026-12-12T09:38:34.434Z",
       "codeChanged": {
         "count": 7,
         "since": "2026-09-22",
@@ -1406,7 +1613,7 @@
       "status": "review",
       "missingAnchors": [],
       "routeErrors": [],
-      "checkedAt": "2026-11-28T09:36:36.396Z"
+      "checkedAt": "2026-12-12T09:37:23.653Z"
     },
     {
       "id": "register-new-patient",
@@ -1418,7 +1625,7 @@
       "status": "review",
       "missingAnchors": [],
       "routeErrors": [],
-      "checkedAt": "2026-11-28T09:37:39.110Z"
+      "checkedAt": "2026-12-12T09:38:21.385Z"
     },
     {
       "id": "report-print-queue",
@@ -1430,7 +1637,7 @@
       "status": "review",
       "missingAnchors": [],
       "routeErrors": [],
-      "checkedAt": "2026-11-28T09:40:29.831Z"
+      "checkedAt": "2026-12-12T09:43:16.874Z"
     },
     {
       "id": "result-reporting-configuration",
@@ -1442,7 +1649,7 @@
       "status": "review",
       "missingAnchors": [],
       "routeErrors": [],
-      "checkedAt": "2026-11-28T09:37:25.962Z"
+      "checkedAt": "2026-12-12T09:38:00.010Z"
     },
     {
       "id": "results-entry",
@@ -1454,7 +1661,7 @@
       "status": "review",
       "missingAnchors": [],
       "routeErrors": [],
-      "checkedAt": "2026-11-28T09:37:10.183Z"
+      "checkedAt": "2026-12-12T09:37:34.279Z"
     },
     {
       "id": "running-reports",
@@ -1466,7 +1673,7 @@
       "status": "review",
       "missingAnchors": [],
       "routeErrors": [],
-      "checkedAt": "2026-11-28T09:37:12.788Z"
+      "checkedAt": "2026-12-12T09:37:38.441Z"
     },
     {
       "id": "sample-acceptance-checklist",
@@ -1478,7 +1685,7 @@
       "status": "review",
       "missingAnchors": [],
       "routeErrors": [],
-      "checkedAt": "2026-11-28T09:35:57.636Z",
+      "checkedAt": "2026-12-12T09:36:29.898Z",
       "codeChanged": {
         "count": 0,
         "since": "2026-09-22",
@@ -1503,21 +1710,21 @@
       "routeErrors": [
         "/ReferredOutTests :: redirected to /api/OpenELIS-Global/ReferredOutTests"
       ],
-      "checkedAt": "2026-11-28T09:35:11.392Z",
+      "checkedAt": "2026-12-12T09:35:07.760Z",
       "codeChanged": {
-        "count": 15,
+        "count": 18,
         "since": "2026-06-24",
         "paths": [
           "frontend/src/components/shipment"
         ],
         "branches": {
-          "develop": 13,
+          "develop": 16,
           "demo-silnas": 2
         },
         "latest": {
-          "sha": "bddc182",
-          "date": "2026-11-17",
-          "msg": "refactor(frontend): exported components read their contexts from contexts.js, not Layout (OGC-1640) (#5104)",
+          "sha": "bd6c719",
+          "date": "2026-12-09",
+          "msg": "feat(orders): retire Add Order; electronic orders, EQA panel receipts and old links open in the order flow (OGC-1239) (#",
           "branch": "develop"
         }
       }
@@ -1529,10 +1736,12 @@
       "instanceVersion": "3.4.0",
       "capturedVersion": "3.2.2.0",
       "manualDoc": "Confluence 1440677908 (draft)",
-      "status": "review",
-      "missingAnchors": [],
+      "status": "drift",
+      "missingAnchors": [
+        "/Storage/sample-items :: Sample Accession"
+      ],
       "routeErrors": [],
-      "checkedAt": "2026-11-28T09:37:31.314Z"
+      "checkedAt": "2026-12-12T09:38:08.721Z"
     },
     {
       "id": "sample-storage-management",
@@ -1543,22 +1752,22 @@
       "status": "review",
       "missingAnchors": [],
       "routeErrors": [],
-      "checkedAt": "2026-11-28T09:35:19.450Z",
+      "checkedAt": "2026-12-12T09:35:22.586Z",
       "codeChanged": {
-        "count": 20,
+        "count": 23,
         "since": "2026-06-24",
         "paths": [
           "frontend/src/components/storage",
           "frontend/src/components/coldStorage"
         ],
         "branches": {
-          "develop": 19,
+          "develop": 22,
           "demo-silnas": 1
         },
         "latest": {
-          "sha": "efa4819",
-          "date": "2026-11-26",
-          "msg": "issue-3743: add Clear action for Active Alerts and improve Acknowledge functionality (#4008)",
+          "sha": "18a90f5",
+          "date": "2026-12-02",
+          "msg": "fix(storage,audit): show a removed or rejected sample item's real status, and record Generic Sample, TB and deconvolutio",
           "branch": "develop"
         }
       }
@@ -1573,7 +1782,7 @@
       "status": "review",
       "missingAnchors": [],
       "routeErrors": [],
-      "checkedAt": "2026-11-28T09:38:40.241Z",
+      "checkedAt": "2026-12-12T09:40:04.729Z",
       "codeChanged": {
         "count": 0,
         "since": "2026-09-15",
@@ -1597,7 +1806,7 @@
       "status": "review",
       "missingAnchors": [],
       "routeErrors": [],
-      "checkedAt": "2026-11-28T09:40:01.834Z"
+      "checkedAt": "2026-12-12T09:42:27.719Z"
     },
     {
       "id": "search-index-management",
@@ -1609,7 +1818,7 @@
       "status": "review",
       "missingAnchors": [],
       "routeErrors": [],
-      "checkedAt": "2026-11-28T09:36:10.611Z"
+      "checkedAt": "2026-12-12T09:36:51.671Z"
     },
     {
       "id": "sent-messages",
@@ -1621,7 +1830,7 @@
       "status": "review",
       "missingAnchors": [],
       "routeErrors": [],
-      "checkedAt": "2026-11-28T09:40:35.047Z"
+      "checkedAt": "2026-12-12T09:43:25.234Z"
     },
     {
       "id": "site-information",
@@ -1633,7 +1842,7 @@
       "status": "review",
       "missingAnchors": [],
       "routeErrors": [],
-      "checkedAt": "2026-11-28T09:37:17.982Z"
+      "checkedAt": "2026-12-12T09:37:47.087Z"
     },
     {
       "id": "test-accreditation",
@@ -1645,7 +1854,7 @@
       "status": "review",
       "missingAnchors": [],
       "routeErrors": [],
-      "checkedAt": "2026-11-28T09:40:04.452Z"
+      "checkedAt": "2026-12-12T09:42:33.107Z"
     },
     {
       "id": "test-catalog-editor",
@@ -1657,7 +1866,7 @@
       "status": "review",
       "missingAnchors": [],
       "routeErrors": [],
-      "checkedAt": "2026-11-28T09:38:53.479Z",
+      "checkedAt": "2026-12-12T09:40:27.615Z",
       "codeChanged": {
         "count": 30,
         "since": "2026-09-21",
@@ -1669,9 +1878,9 @@
           "demo-silnas": 0
         },
         "latest": {
-          "sha": "7909b7f",
-          "date": "2026-11-26",
-          "msg": "feat(runs): a result recorded in a run that carries a lot uses that lot, and the QC dashboard links a control to its run",
+          "sha": "9579779",
+          "date": "2026-12-10",
+          "msg": "fix(admin): settings and admin screens read in the user's language (OGC-556) (#5481)",
           "branch": "develop"
         }
       }
@@ -1686,7 +1895,7 @@
       "status": "review",
       "missingAnchors": [],
       "routeErrors": [],
-      "checkedAt": "2026-11-28T09:38:42.856Z",
+      "checkedAt": "2026-12-12T09:40:09.033Z",
       "codeChanged": {
         "count": 30,
         "since": "2026-09-15",
@@ -1698,9 +1907,9 @@
           "demo-silnas": 0
         },
         "latest": {
-          "sha": "7909b7f",
-          "date": "2026-11-26",
-          "msg": "feat(runs): a result recorded in a run that carries a lot uses that lot, and the QC dashboard links a control to its run",
+          "sha": "9579779",
+          "date": "2026-12-10",
+          "msg": "fix(admin): settings and admin screens read in the user's language (OGC-556) (#5481)",
           "branch": "develop"
         }
       }
@@ -1715,7 +1924,7 @@
       "status": "review",
       "missingAnchors": [],
       "routeErrors": [],
-      "checkedAt": "2026-11-28T09:36:08.032Z"
+      "checkedAt": "2026-12-12T09:36:47.382Z"
     },
     {
       "id": "user-management",
@@ -1727,7 +1936,7 @@
       "status": "review",
       "missingAnchors": [],
       "routeErrors": [],
-      "checkedAt": "2026-11-28T09:36:30.865Z"
+      "checkedAt": "2026-12-12T09:37:13.907Z"
     },
     {
       "id": "validation-v4",
@@ -1739,7 +1948,7 @@
       "status": "review",
       "missingAnchors": [],
       "routeErrors": [],
-      "checkedAt": "2026-11-28T09:37:58.850Z"
+      "checkedAt": "2026-12-12T09:38:56.835Z"
     },
     {
       "id": "vector-surveillance",
@@ -1751,7 +1960,7 @@
       "status": "review",
       "missingAnchors": [],
       "routeErrors": [],
-      "checkedAt": "2026-11-28T09:35:25.115Z",
+      "checkedAt": "2026-12-12T09:35:33.380Z",
       "codeChanged": {
         "count": 39,
         "since": "2026-06-24",
@@ -1764,9 +1973,9 @@
           "demo-silnas": 9
         },
         "latest": {
-          "sha": "eded613",
-          "date": "2026-11-24",
-          "msg": "feat(env-orders): regulation-driven environmental orders with a test plan from the selected standards (OGC-768) (#5166)",
+          "sha": "7e3051a",
+          "date": "2026-12-10",
+          "msg": "feat(locations): a facility names its supervising facility (OGC-1753) (#5467)",
           "branch": "develop"
         }
       }
@@ -1781,7 +1990,7 @@
       "status": "review",
       "missingAnchors": [],
       "routeErrors": [],
-      "checkedAt": "2026-11-28T09:37:41.833Z",
+      "checkedAt": "2026-12-12T09:38:25.687Z",
       "codeChanged": {
         "count": 1,
         "since": "2026-09-22",
@@ -1810,7 +2019,7 @@
       "status": "review",
       "missingAnchors": [],
       "routeErrors": [],
-      "checkedAt": "2026-11-28T09:40:26.745Z"
+      "checkedAt": "2026-12-12T09:43:09.320Z"
     }
   ],
   "note": "indonesiademo unreachable (auth setup failed all retries) on 2026-09-23; its sections carried over from previous published report",

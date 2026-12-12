@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-11-28T09:42:48Z",
-  "reportAt": "2026-11-28T09:42:03.322Z",
-  "sections": 95,
-  "contracts": 95,
+  "generatedAt": "2026-12-12T09:48:44Z",
+  "reportAt": "2026-12-12T09:47:15.652Z",
+  "sections": 101,
+  "contracts": 101,
   "ok": 2,
-  "review": 86,
-  "errors": 3,
+  "review": 76,
+  "errors": 5,
   "stale": [
     "add-patient",
     "admin-compliance-standards",
@@ -31,6 +31,7 @@
     "concept-order-lifecycle",
     "concept-results",
     "concept-why-different",
+    "container-types",
     "custom-data-export",
     "dictionary-menu",
     "electronic-lab-notebook",
@@ -53,11 +54,15 @@
     "logging-configuration",
     "management-overview",
     "menu-configuration",
-    "microbiology-v2",
+    "microbiology-ast-rules",
+    "microbiology-case",
+    "microbiology-setup",
+    "microbiology-whonet",
     "modify-order-requester",
     "nce-capa",
     "nce-report",
     "notifications-admin",
+    "order-dashboards",
     "order-entry",
     "order-search",
     "organization-management-330",
@@ -74,6 +79,7 @@
     "qa-review-shared",
     "qc-control-lot",
     "qc-overview",
+    "qc-runs",
     "reference-lab-results",
     "reflex-testing",
     "register-new-patient",
@@ -100,31 +106,58 @@
     "vector-surveillance-report",
     "workplans"
   ],
-  "capturedOld": 78,
+  "capturedOld": 84,
   "unchecked": [],
   "instances": {
-    "pngtest.openelis-global.org": {
-      "contracts": 1,
-      "checked": 1,
-      "ok": 0,
-      "review": 1,
-      "drift": 0,
-      "error": 0,
-      "version": "3.4.0",
-      "checkedAt": "2026-11-28T09:34:02.540Z"
-    },
     "testing.openelis-global.org": {
-      "contracts": 94,
-      "checked": 94,
+      "contracts": 101,
+      "checked": 101,
       "ok": 2,
-      "review": 85,
-      "drift": 4,
-      "error": 3,
+      "review": 76,
+      "drift": 18,
+      "error": 5,
       "version": "3.4.0",
-      "checkedAt": "2026-11-28T09:42:03.315Z"
+      "checkedAt": "2026-12-12T09:47:15.644Z"
     }
   },
   "drift": [
+    {
+      "id": "aliquot",
+      "base": "testing.openelis-global.org",
+      "missing": [
+        "/Aliquot :: Enter Accession Number"
+      ],
+      "page": null
+    },
+    {
+      "id": "analyzer-framework",
+      "base": "testing.openelis-global.org",
+      "missing": [
+        "/analyzers/types :: Duplicate Profile",
+        "/analyzers/types :: Create Profile"
+      ],
+      "page": null
+    },
+    {
+      "id": "analyzer-mapping-qc",
+      "base": "testing.openelis-global.org",
+      "missing": [
+        "/analyzers/11/mapping :: Apply mappings and retry held results",
+        "/analyzers/11/mapping :: Tests mapped",
+        "/analyzers/11/mapping :: Results mapped",
+        "/analyzers/11/mapping :: Confirmation"
+      ],
+      "page": "1648590851"
+    },
+    {
+      "id": "analyzer-setup",
+      "base": "testing.openelis-global.org",
+      "missing": [
+        "/analyzers?setup=instrument :: Instrument",
+        "/analyzers?setup=instrument :: Instrument not listed?"
+      ],
+      "page": "1648361491"
+    },
     {
       "id": "concept-results",
       "base": "testing.openelis-global.org",
@@ -150,12 +183,114 @@
       "page": null
     },
     {
+      "id": "general-configurations",
+      "base": "testing.openelis-global.org",
+      "missing": [
+        "/MasterListsPage/SampleEntryConfigurationMenu :: eqaEnabled",
+        "/MasterListsPage/SampleEntryConfigurationMenu :: validateAccessionNumber",
+        "/MasterListsPage/SampleEntryConfigurationMenu :: Patient sex required",
+        "/MasterListsPage/SampleEntryConfigurationMenu :: Patient age required",
+        "/MasterListsPage/PatientConfigurationMenu :: useNewAddressHierarchy",
+        "/MasterListsPage/PatientConfigurationMenu :: patientGpsCaptureEnabled",
+        "/MasterListsPage/PatientConfigurationMenu :: National ID required",
+        "/MasterListsPage/ValidationConfigurationMenu :: firstNameCharset",
+        "/MasterListsPage/ValidationConfigurationMenu :: patientIdCharset",
+        "/MasterListsPage/ValidationConfigurationMenu :: userNameCharset",
+        "/MasterListsPage/NonConformityConfigurationMenu :: Collection as unit",
+        "/MasterListsPage/NonConformityConfigurationMenu :: Reception as unit",
+        "/MasterListsPage/NonConformityConfigurationMenu :: sortQaEvents",
+        "/MasterListsPage/WorkPlanConfigurationMenu :: next visit on workplan",
+        "/MasterListsPage/WorkPlanConfigurationMenu :: results on workplan",
+        "/MasterListsPage/WorkPlanConfigurationMenu :: subject on workplan",
+        "/MasterListsPage/PrintedReportsConfigurationMenu :: reportPageNumbers",
+        "/MasterListsPage/PrintedReportsConfigurationMenu :: SiteName",
+        "/MasterListsPage/PrintedReportsConfigurationMenu :: headerLeftImage"
+      ],
+      "page": "1649082375"
+    },
+    {
+      "id": "lab-unit-add",
+      "base": "testing.openelis-global.org",
+      "missing": [
+        "/MasterListsPage/LabUnitManagement :: Configure lab units (lab sections), domain classification, test assignments, and display order."
+      ],
+      "page": "1644691457"
+    },
+    {
+      "id": "lab-units-editor",
+      "base": "testing.openelis-global.org",
+      "missing": [
+        "/MasterListsPage/LabUnitManagement :: Configure lab units (lab sections), domain classification, test assignments, and display order."
+      ],
+      "page": "1668972546"
+    },
+    {
       "id": "management-overview",
       "base": "testing.openelis-global.org",
       "missing": [
         "/dashboards/management :: Management Dashboard"
       ],
       "page": "1787002882"
+    },
+    {
+      "id": "modify-order-requester",
+      "base": "testing.openelis-global.org",
+      "missing": [
+        "/SampleEdit :: Search By Accession Number",
+        "/MasterListsPage/SampleEntryConfigurationMenu :: requesterRequired"
+      ],
+      "page": "1729462279"
+    },
+    {
+      "id": "nce-capa",
+      "base": "testing.openelis-global.org",
+      "missing": [
+        "/ReportNonConformingEvent :: Report Non-Conformity Event"
+      ],
+      "page": null
+    },
+    {
+      "id": "nce-report",
+      "base": "testing.openelis-global.org",
+      "missing": [
+        "/ReportNonConformingEvent :: Report Non-Conformity Event"
+      ],
+      "page": "1681260549"
+    },
+    {
+      "id": "order-search",
+      "base": "testing.openelis-global.org",
+      "missing": [
+        "/SampleEdit?type=readwrite :: Search By Accession Number"
+      ],
+      "page": null
+    },
+    {
+      "id": "printed-report-header",
+      "base": "testing.openelis-global.org",
+      "missing": [
+        "/MasterListsPage/PrintedReportsConfigurationMenu :: SiteName",
+        "/MasterListsPage/PrintedReportsConfigurationMenu :: headerLeftImage"
+      ],
+      "page": "1732739089"
+    },
+    {
+      "id": "qc-overview",
+      "base": "testing.openelis-global.org",
+      "missing": [
+        "/qa/qc/dashboard :: Instruments In Control",
+        "/qa/qc/dashboard :: % Instruments In Control",
+        "/qa/qc/dashboard :: Instruments"
+      ],
+      "page": "1680048163"
+    },
+    {
+      "id": "sample-storage",
+      "base": "testing.openelis-global.org",
+      "missing": [
+        "/Storage/sample-items :: Sample Accession"
+      ],
+      "page": null
     }
   ],
   "errorRoutes": [
@@ -177,6 +312,24 @@
       "page": "1427898372"
     },
     {
+      "id": "order-dashboards",
+      "base": "testing.openelis-global.org",
+      "routes": [
+        "/order/clinical :: redirected to /order/clinical/collect",
+        "/order/environmental :: redirected to /order/environmental/label",
+        "/order/vector :: redirected to /order/vector/qa"
+      ],
+      "page": "1809547272"
+    },
+    {
+      "id": "order-entry",
+      "base": "testing.openelis-global.org",
+      "routes": [
+        "/SamplePatientEntry :: redirected to /order/clinical/enter"
+      ],
+      "page": null
+    },
+    {
       "id": "sample-shipment-referral",
       "base": "testing.openelis-global.org",
       "routes": [
@@ -185,5 +338,5 @@
       "page": null
     }
   ],
-  "summary": "95 of 95 contracts checked: 2 ok, 86 review, 4 drift, 3 route errors."
+  "summary": "101 of 101 contracts checked: 2 ok, 76 review, 18 drift, 5 route errors."
 }

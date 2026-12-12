@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-28T09:42:48Z",
+  "generatedAt": "2026-12-12T09:48:44Z",
   "repo": "DIGI-UW/OpenELIS-Global-2",
   "branchesWatched": [
     "develop",
@@ -7,8 +7,8 @@
   ],
   "windows": {
     "develop": {
-      "base": "c8539adc",
-      "head": "8f151cab",
+      "base": "668b335e",
+      "head": "cafae027",
       "commitCount": 250,
       "windowDays": 30
     },
@@ -19,5 +19,46 @@
       "windowDays": 30
     }
   },
-  "uncovered": []
+  "uncovered": [
+    {
+      "componentDir": "frontend/src/components/Home.jsx",
+      "branches": [
+        "develop"
+      ],
+      "fileCount": 1,
+      "files": [
+        "frontend/src/components/Home.jsx"
+      ]
+    },
+    {
+      "componentDir": "frontend/src/components/Login.jsx",
+      "branches": [
+        "develop"
+      ],
+      "fileCount": 1,
+      "files": [
+        "frontend/src/components/Login.jsx"
+      ]
+    },
+    {
+      "componentDir": "frontend/src/components/Login.test.jsx",
+      "branches": [
+        "develop"
+      ],
+      "fileCount": 1,
+      "files": [
+        "frontend/src/components/Login.test.jsx"
+      ]
+    },
+    {
+      "componentDir": "frontend/src/components/Style.css",
+      "branches": [
+        "develop"
+      ],
+      "fileCount": 1,
+      "files": [
+        "frontend/src/components/Style.css"
+      ]
+    }
+  ]
 }
