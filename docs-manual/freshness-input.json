@@ -1,12 +1,12 @@
 {
-  "generated": "2026-12-07",
+  "generated": "2026-12-14",
   "counts": {
     "total": 73,
     "by_maturity": {
-      "production": 47,
+      "production": 51,
       "planned": 4,
       "in-development": 5,
-      "beta": 12,
+      "beta": 8,
       "available": 5
     },
     "with_manual_page": 24,
@@ -535,7 +535,8 @@
       "jira": [
         "OGC-324",
         "OGC-325",
-        "OGC-1054"
+        "OGC-1054",
+        "OGC-138"
       ],
       "manual_page": "https://uwdigi.atlassian.net/wiki/spaces/oeg/pages/1186365449",
       "manual_status": null,
@@ -696,7 +697,7 @@
       "domain": [
         "clinical"
       ],
-      "maturity": "beta",
+      "maturity": "production",
       "since": "3.2.1.x",
       "jira": [
         "OGC-431",
@@ -714,7 +715,7 @@
       "domain": [
         "clinical"
       ],
-      "maturity": "beta",
+      "maturity": "production",
       "since": "3.3.0",
       "jira": [
         "OGC-302",
@@ -769,7 +770,7 @@
       "domain": [
         "cross-cutting"
       ],
-      "maturity": "beta",
+      "maturity": "production",
       "since": "3.3.0",
       "jira": [
         "OGC-436",
@@ -1036,7 +1037,7 @@
         "environmental",
         "vector"
       ],
-      "maturity": "beta",
+      "maturity": "production",
       "since": "3.2.3.0",
       "jira": [
         "OGC-781"
@@ -1231,7 +1232,9 @@
       ],
       "maturity": "production",
       "since": "3.2.2.0",
-      "jira": [],
+      "jira": [
+        "OGC-1507"
+      ],
       "manual_page": null,
       "manual_status": null,
       "last_change_release": "3.2.3.0",
