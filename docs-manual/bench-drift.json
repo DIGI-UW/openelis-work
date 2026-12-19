@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-12-12T09:48:44Z",
-  "reportAt": "2026-12-12T09:47:15.652Z",
-  "sections": 101,
-  "contracts": 101,
+  "generatedAt": "2026-12-19T09:42:27Z",
+  "reportAt": "2026-12-19T09:41:37.853Z",
+  "sections": 102,
+  "contracts": 102,
   "ok": 2,
-  "review": 76,
+  "review": 77,
   "errors": 5,
   "stale": [
     "add-patient",
@@ -16,6 +16,7 @@
     "analyzer-bridge-install",
     "analyzer-file-import",
     "analyzer-framework",
+    "analyzer-genexpert-local-bridge",
     "analyzer-mapping-qc",
     "analyzer-setup",
     "application-properties",
@@ -106,9 +107,19 @@
     "vector-surveillance-report",
     "workplans"
   ],
-  "capturedOld": 84,
+  "capturedOld": 85,
   "unchecked": [],
   "instances": {
+    "analyzers.openelis-global.org": {
+      "contracts": 1,
+      "checked": 1,
+      "ok": 0,
+      "review": 1,
+      "drift": 0,
+      "error": 0,
+      "version": "3.4.0",
+      "checkedAt": "2026-12-19T09:32:49.884Z"
+    },
     "testing.openelis-global.org": {
       "contracts": 101,
       "checked": 101,
@@ -117,7 +128,7 @@
       "drift": 18,
       "error": 5,
       "version": "3.4.0",
-      "checkedAt": "2026-12-12T09:47:15.644Z"
+      "checkedAt": "2026-12-19T09:41:37.845Z"
     }
   },
   "drift": [
@@ -338,5 +349,5 @@
       "page": null
     }
   ],
-  "summary": "101 of 101 contracts checked: 2 ok, 76 review, 18 drift, 5 route errors."
+  "summary": "102 of 102 contracts checked: 2 ok, 77 review, 18 drift, 5 route errors."
 }

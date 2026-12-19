@@ -3427,6 +3427,47 @@
       "updateTrigger": "Order dashboard columns, filters or row actions change (OGC-1413)",
       "grade": "C",
       "notes": "1 Dec 2026: new page."
+    },
+    {
+      "id": "analyzer-genexpert-local-bridge",
+      "title": "Connect a GeneXpert through an Analyzer Bridge on the lab network",
+      "confluencePageId": "1846018061",
+      "manualDoc": "Confluence 1846018061 (work in progress, review OGC-1804)",
+      "captureSpec": "pending",
+      "base": "https://analyzers.openelis-global.org",
+      "capturedVersion": "3.4.0-SNAPSHOT",
+      "capturedDate": "2026-12-16",
+      "routes": [
+        {
+          "path": "/analyzers",
+          "anchors": [
+            "Paired with the Analyzer Bridge",
+            "Add Bridge",
+            "Bridge HTTPS address",
+            "Pair again"
+          ]
+        },
+        {
+          "path": "/analyzers?setup=instrument",
+          "anchors": [
+            "Bridge",
+            "Default Bridge",
+            "Analyzer type",
+            "Analyzer name",
+            "Lab units",
+            "Continue to Connect"
+          ]
+        }
+      ],
+      "uiPaths": [
+        "frontend/src/components/analyzers"
+      ],
+      "notes": "16 Dec 2026: new page for the Indonesia GeneXpert setup. Add Bridge and the Bridge list exist only on the analyzers host (open analyzer PRs), not on develop or testing; re-point to testing once merged.",
+      "docType": "task",
+      "audience": "admin",
+      "updateTrigger": "release",
+      "grade": "C",
+      "gradedDate": "2026-12-16"
     }
   ]
 }
