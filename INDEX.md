@@ -55,6 +55,13 @@ Master index of all designs. Each feature has a co-located `.jsx` mockup and `.m
 | Vector Testing & Identification [Completed] | [vector-testing-identification.jsx](designs/vector-surveillance/vector-testing-identification.jsx) · [preview](designs/vector-surveillance/vector-testing-identification.html) | [vector-testing-identification.md](designs/vector-surveillance/vector-testing-identification.md) |
 | Vector Surveillance Reporting [Completed] | [vector-surveillance-reporting.jsx](designs/vector-surveillance/vector-surveillance-reporting.jsx) · [preview](designs/vector-surveillance/vector-surveillance-reporting.html) | [vector-surveillance-reporting.md](designs/vector-surveillance/vector-surveillance-reporting.md) · [FHIR considerations](designs/vector-surveillance/vector-surveillance-reporting-fhir-considerations.md) |
 
+## Veterinary
+
+| Feature | Mockup | Spec |
+|---------|--------|------|
+| Veterinary Samples and Animal Health | No mockup yet | [veterinary-samples-animal-health.md](designs/veterinary/veterinary-samples-animal-health.md) |
+| Veterinary Screens and Reuse Review | No mockup yet | [veterinary-screens-reuse-review.md](designs/veterinary/veterinary-screens-reuse-review.md) |
+
 ## Analyzer Integration
 
 | Feature | Mockup | Spec |

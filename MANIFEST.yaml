@@ -4917,3 +4917,29 @@
     gallery: https://digi-uw.github.io/openelis-work/#/sample-collection/solaura-phase-1-order-entry-and-patient-workflow-updates
     preview: https://digi-uw.github.io/openelis-work/designs/sample-collection/solaura-phase1-workflow-updates.html
   added: "2026-12-10"
+
+- id: veterinary-samples-animal-health
+  type: spec
+  path: designs/veterinary/veterinary-samples-animal-health.md
+  category: veterinary
+  description: >
+    Veterinary Samples and Animal Health FRS v0.3: a Veterinary domain with animal and herd
+    subjects, owners and premises, species-aware tests and ranges, notifiable and zoonotic
+    alerts to authorities, animal-host AMR and WHONET animal fields, WAHIS presets and One
+    Health referral over FHIR. Reuse review: only the Animals and Herds page is a new screen.
+  paired_with: veterinary-screens-and-reuse-review
+  links:
+    gallery: https://digi-uw.github.io/openelis-work/#/veterinary/veterinary-samples-and-animal-health
+  added: "2026-12-23"
+
+- id: veterinary-screens-and-reuse-review
+  type: spec
+  path: designs/veterinary/veterinary-screens-reuse-review.md
+  category: veterinary
+  description: >
+    The 21 candidate screens for the Veterinary FRS (S1 to S21) with a per-screen reuse
+    verdict: 2 new (one Animals and Herds page), 1 configuration only, 18 extend existing.
+  paired_with: veterinary-samples-animal-health
+  links:
+    gallery: https://digi-uw.github.io/openelis-work/#/veterinary/veterinary-screens-and-reuse-review
+  added: "2026-12-23"
