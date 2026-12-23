@@ -2112,6 +2112,28 @@ export const MOCKUP_REGISTRY = [
     tags: ['vector', 'surveillance', 'reporting', 'superset', 'dashboard', 'fhir', 'ohs', 'analytics', 'MIR', 'Indonesia', 'mosquito', 'manual-entry', 'silantor', 'kemenkes', 'data-entry-helper'],
   },
 
+  // ─── Veterinary ───
+  {
+    name: 'Veterinary Samples and Animal Health',
+    category: 'veterinary',
+    component: null,
+    description: 'FRS v0.3 for a Veterinary domain: animal and herd subjects with owners and premises, veterinary order entry on the domain switcher, species-aware test applicability and normal ranges, a WOAH-seeded disease list, notifiable and zoonotic alerts routed to veterinary and public health authorities, animal-host AMR breakpoints and WHONET animal fields, WAHIS export presets, and One Health referral to human labs over FHIR. Benchmarked against veterinary LIMS and shaped for One Health funders such as STRIDES. A reuse review found only one truly new screen (Animals and Herds); everything else extends existing OpenELIS screens. Proposes a fourth Domain value (amends D-004).',
+    specPath: 'designs/veterinary/veterinary-samples-animal-health.md',
+    added: '2026-12-23',
+    status: 'draft',
+    tags: ['veterinary', 'animal-health', 'one-health', 'domain', 'species', 'notifiable', 'zoonotic', 'AMR', 'WHONET', 'WAHIS', 'FHIR', 'STRIDES', 'global'],
+  },
+  {
+    name: 'Veterinary Screens and Reuse Review',
+    category: 'veterinary',
+    component: null,
+    description: 'The 21 candidate screens the Veterinary FRS needs (S1 to S21: Animals and Herds, premises, vet order entry, sample check, species and breeds, species ranges, disease list, notifiable rules, alerts, results and report, breakpoints, WHONET and InFARM export, presets, referral, label), each with purpose, route, fields and actions, plus a reuse review verdict per screen: 2 new (merged into one Animals and Herds page), 1 configuration only, 18 extend an existing screen.',
+    specPath: 'designs/veterinary/veterinary-screens-reuse-review.md',
+    added: '2026-12-23',
+    status: 'draft',
+    tags: ['veterinary', 'screens', 'reuse-review', 'animal-health', 'global'],
+  },
+
   // ─── Results & Validation — v4 redesign ───
   {
     name: 'Results Entry v4 [Superseded]',
@@ -3445,6 +3467,7 @@ export const categories = [
   'patient',
   'sample-collection',
   'vector-surveillance',
+  'veterinary',
   'portal',
   'system',
   'other',
@@ -3466,6 +3489,7 @@ export const categoryLabels = {
   'patient': 'Patient',
   'sample-collection': 'Sample Collection',
   'vector-surveillance': 'Vector Surveillance',
+  'veterinary': 'Veterinary',
   'portal': 'Results Portal',
   'system': 'System',
   'other': 'Other',
