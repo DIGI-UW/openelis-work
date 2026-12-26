@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-19T09:42:27Z",
+  "generatedAt": "2026-12-26T09:35:33Z",
   "repo": "DIGI-UW/OpenELIS-Global-2",
   "branchesWatched": [
     "develop",
@@ -7,8 +7,8 @@
   ],
   "windows": {
     "develop": {
-      "base": "d0c891d2",
-      "head": "2139c68b",
+      "base": "04520fe7",
+      "head": "244c8ea0",
       "commitCount": 250,
       "windowDays": 30
     },
@@ -31,16 +31,6 @@
       ]
     },
     {
-      "componentDir": "frontend/src/components/Login.jsx",
-      "branches": [
-        "develop"
-      ],
-      "fileCount": 1,
-      "files": [
-        "frontend/src/components/Login.jsx"
-      ]
-    },
-    {
       "componentDir": "frontend/src/components/Login.test.jsx",
       "branches": [
         "develop"
@@ -48,6 +38,26 @@
       "fileCount": 1,
       "files": [
         "frontend/src/components/Login.test.jsx"
+      ]
+    },
+    {
+      "componentDir": "frontend/src/components/Login.test.tsx",
+      "branches": [
+        "develop"
+      ],
+      "fileCount": 1,
+      "files": [
+        "frontend/src/components/Login.test.tsx"
+      ]
+    },
+    {
+      "componentDir": "frontend/src/components/Login.tsx",
+      "branches": [
+        "develop"
+      ],
+      "fileCount": 1,
+      "files": [
+        "frontend/src/components/Login.tsx"
       ]
     },
     {
